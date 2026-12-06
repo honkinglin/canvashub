@@ -23,7 +23,27 @@ type LocaleText = {
   notFoundButton: string;
   tabConfig: string;
   tabCode: string;
-  panelTitle: string;
+  backToGallery: string;
+  pagePreview: string;
+  pagePreviewHint: string;
+  dimLabel: string;
+  resetConfig: string;
+  randomizeConfig: string;
+  shareLink: string;
+  linkCopied: string;
+  showControls: string;
+  hideControls: string;
+  groupContent: string;
+  groupColors: string;
+  groupSettings: string;
+  groupToggles: string;
+  codeFullHtml: string;
+  codeJsOnly: string;
+  mockNav: string[];
+  mockTitle: string;
+  mockSubtitle: string;
+  mockPrimary: string;
+  mockSecondary: string;
   codeHint: string;
   detailCopy: string;
   detailCopied: string;
@@ -52,8 +72,28 @@ export const localeText: Record<Language, LocaleText> = {
     notFoundButton: '返回作品库',
     tabConfig: '参数',
     tabCode: '代码',
-    panelTitle: '控制面板',
-    codeHint: '支持直接复制 HTML 或 JavaScript 代码。建议先在当前页面调好参数，再粘贴到你的项目。',
+    backToGallery: '返回作品库',
+    pagePreview: '放到页面上',
+    pagePreviewHint: '在效果上叠一个示例落地页，看看文字压在上面是否清楚',
+    dimLabel: '压暗',
+    resetConfig: '重置',
+    randomizeConfig: '随机',
+    shareLink: '分享',
+    linkCopied: '链接已复制',
+    showControls: '调参',
+    hideControls: '收起面板',
+    groupContent: '内容',
+    groupColors: '颜色',
+    groupSettings: '参数',
+    groupToggles: '开关',
+    codeFullHtml: '完整 HTML',
+    codeJsOnly: '仅 JS',
+    mockNav: ['产品', '价格', '博客'],
+    mockTitle: '把想法变成让人记住的产品',
+    mockSubtitle: '这是一段示例文案，用来检查背景特效上的文字是否清晰易读。',
+    mockPrimary: '免费开始',
+    mockSecondary: '了解更多',
+    codeHint: '完整 HTML 可以直接保存成文件打开；仅 JS 需要页面里有一个 id 为 canvas 的 <canvas> 元素。',
     detailCopy: '复制',
     detailCopied: '已复制',
   },
@@ -79,8 +119,28 @@ export const localeText: Record<Language, LocaleText> = {
     notFoundButton: 'Return to Gallery',
     tabConfig: 'Config',
     tabCode: 'Code',
-    panelTitle: 'Control Panel',
-    codeHint: 'Copy either the HTML or JavaScript snippet directly. Tune the visual parameters first, then paste into your project.',
+    backToGallery: 'Back to gallery',
+    pagePreview: 'On a page',
+    pagePreviewHint: 'Overlay a sample landing page to check that text stays readable on top',
+    dimLabel: 'Dim',
+    resetConfig: 'Reset',
+    randomizeConfig: 'Shuffle',
+    shareLink: 'Share',
+    linkCopied: 'Link copied',
+    showControls: 'Controls',
+    hideControls: 'Hide panel',
+    groupContent: 'Content',
+    groupColors: 'Colors',
+    groupSettings: 'Settings',
+    groupToggles: 'Switches',
+    codeFullHtml: 'Full HTML',
+    codeJsOnly: 'JS only',
+    mockNav: ['Product', 'Pricing', 'Blog'],
+    mockTitle: 'Turn ideas into products people remember',
+    mockSubtitle: 'Sample copy to check how readable text is on top of the background effect.',
+    mockPrimary: 'Get started',
+    mockSecondary: 'Learn more',
+    codeHint: 'Full HTML runs as-is when saved to a file. JS only expects a <canvas id="canvas"> on your page.',
     detailCopy: 'Copy',
     detailCopied: 'Copied!',
   },
