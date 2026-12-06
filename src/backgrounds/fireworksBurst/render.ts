@@ -67,7 +67,8 @@ const makePalette = (config: FireworksBurstConfig): Rgb[] => [
   hexToRgb(config.colorD),
 ];
 
-export const render: CanvasRenderFunction<FireworksBurstConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<FireworksBurstConfig> = (canvas, ctx, initialConfig, options) => {
+  const pointerTarget = (options?.pointerTarget ?? canvas) as HTMLCanvasElement;
   let config = { ...initialConfig };
   let palette = makePalette(config);
   let animationId = 0;
@@ -80,7 +81,7 @@ export const render: CanvasRenderFunction<FireworksBurstConfig> = (canvas, ctx, 
   const bursts: Burst[] = [];
 
   const updateSize = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
   };
@@ -142,8 +143,8 @@ export const render: CanvasRenderFunction<FireworksBurstConfig> = (canvas, ctx, 
   const onClick = (event: MouseEvent) => pointerBurst(event);
   const onTouchStart = (event: TouchEvent) => pointerBurst(event);
 
-  canvas.addEventListener('mousedown', onClick);
-  canvas.addEventListener('touchstart', onTouchStart, { passive: true });
+  pointerTarget.addEventListener('mousedown', onClick);
+  pointerTarget.addEventListener('touchstart', onTouchStart, { passive: true });
 
   const rebuild = () => {
     updateSize();
@@ -227,8 +228,8 @@ export const render: CanvasRenderFunction<FireworksBurstConfig> = (canvas, ctx, 
   return {
     cleanup: () => {
       cancelAnimationFrame(animationId);
-      canvas.removeEventListener('mousedown', onClick);
-      canvas.removeEventListener('touchstart', onTouchStart);
+      pointerTarget.removeEventListener('mousedown', onClick);
+      pointerTarget.removeEventListener('touchstart', onTouchStart);
     },
     updateConfig: (newConfig) => {
       const prev = config;

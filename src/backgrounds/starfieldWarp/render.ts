@@ -45,7 +45,7 @@ const createStar = (width: number, height: number, depth: number, minOpacity: nu
   opacity: randomBetween(minOpacity, maxOpacity),
 });
 
-export const render: CanvasRenderFunction<StarfieldWarpConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<StarfieldWarpConfig> = (canvas, ctx, initialConfig, options) => {
   let config = { ...initialConfig };
   let animationId = 0;
   let lastTime = performance.now();
@@ -58,7 +58,7 @@ export const render: CanvasRenderFunction<StarfieldWarpConfig> = (canvas, ctx, i
   let stars: Star[] = [];
 
   const updateSize = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
     centerX = width * 0.5;

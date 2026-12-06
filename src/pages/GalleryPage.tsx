@@ -201,6 +201,7 @@ export default function GalleryPage() {
                       config={bg.defaultConfig as ConfigRecord}
                       renderFn={bg.render as CanvasRenderFunction<ConfigRecord>}
                       autoplay={bg.interaction}
+                      renderScale={2}
                       pauseWhenOffscreen
                     />
                     <span className="pointer-events-none absolute right-3 top-3 inline-flex translate-y-1 items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white opacity-0 backdrop-blur transition duration-200 group-hover:translate-y-0 group-hover:opacity-100">

@@ -74,7 +74,7 @@ const pickDirection = (parent: { nx: number; ny: number }) => {
   return dir;
 };
 
-export const render: CanvasRenderFunction<BranchLinesConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<BranchLinesConfig> = (canvas, ctx, initialConfig, options) => {
   let config = { ...initialConfig };
   let animationId = 0;
   let lastTime = performance.now();
@@ -98,7 +98,7 @@ export const render: CanvasRenderFunction<BranchLinesConfig> = (canvas, ctx, ini
   };
 
   const updateSize = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
   };

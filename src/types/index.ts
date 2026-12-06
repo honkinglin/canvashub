@@ -18,10 +18,16 @@ export interface ConfigSchemaItem {
 
 export interface RenderOptions {
   /**
-   * Where effects that follow the pointer across the whole page listen for mouse/touch events.
-   * Defaults to `window`; gallery thumbnails pass their own canvas so cards don't react to each other.
+   * Where the effect listens for mouse/touch events. Defaults to where it normally listens
+   * (its canvas, or `window` for effects that follow the pointer across the page). The gallery
+   * passes its own target and forwards scaled events into it.
    */
-  pointerTarget?: Window | HTMLElement;
+  pointerTarget?: Window | HTMLElement | EventTarget;
+  /**
+   * Backing-store pixels per CSS pixel. Defaults to `window.devicePixelRatio`; the gallery
+   * passes its own so a card can render a page-sized scene into a small, scaled-down canvas.
+   */
+  pixelRatio?: number;
 }
 
 export type CanvasRenderFunction<T = ConfigRecord> = (

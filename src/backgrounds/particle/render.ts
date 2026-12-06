@@ -188,7 +188,7 @@ export const render: CanvasRenderFunction<ParticleConfig> = (canvas, ctx, initia
   };
 
   const updateSize = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
   };

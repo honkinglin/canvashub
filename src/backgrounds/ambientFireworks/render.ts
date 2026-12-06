@@ -49,7 +49,8 @@ const randomBrightColor = () => {
   return `rgb(${r}, ${g}, ${b})`;
 };
 
-export const render: CanvasRenderFunction<AmbientFireworksConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<AmbientFireworksConfig> = (canvas, ctx, initialConfig, options) => {
+  const pointerTarget = (options?.pointerTarget ?? canvas) as HTMLCanvasElement;
   let config = { ...initialConfig };
   let animationId = 0;
   let width = 0;
@@ -62,7 +63,7 @@ export const render: CanvasRenderFunction<AmbientFireworksConfig> = (canvas, ctx
   const pool: Particle[] = [];
 
   const updateSize = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
   };
@@ -139,8 +140,8 @@ export const render: CanvasRenderFunction<AmbientFireworksConfig> = (canvas, ctx
     onPointerDown(touch.clientX - rect.left, touch.clientY - rect.top);
   };
 
-  canvas.addEventListener('mousedown', handleMouseDown);
-  canvas.addEventListener('touchstart', handleTouchStart, { passive: true });
+  pointerTarget.addEventListener('mousedown', handleMouseDown);
+  pointerTarget.addEventListener('touchstart', handleTouchStart, { passive: true });
 
   const rebuild = () => {
     updateSize();
@@ -226,8 +227,8 @@ export const render: CanvasRenderFunction<AmbientFireworksConfig> = (canvas, ctx
   return {
     cleanup: () => {
       cancelAnimationFrame(animationId);
-      canvas.removeEventListener('mousedown', handleMouseDown);
-      canvas.removeEventListener('touchstart', handleTouchStart);
+      pointerTarget.removeEventListener('mousedown', handleMouseDown);
+      pointerTarget.removeEventListener('touchstart', handleTouchStart);
     },
     updateConfig: (newConfig) => {
       config = { ...newConfig };

@@ -85,7 +85,8 @@ const resizeTrail = (trail: Point[], length: number, x: number, y: number) => {
   }
 };
 
-export const render: CanvasRenderFunction<ClassicFireworksConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<ClassicFireworksConfig> = (canvas, ctx, initialConfig, options) => {
+  const pointerTarget = (options?.pointerTarget ?? canvas) as HTMLCanvasElement;
   let config = { ...initialConfig };
   let animationId = 0;
   let lastTime = performance.now();
@@ -105,7 +106,7 @@ export const render: CanvasRenderFunction<ClassicFireworksConfig> = (canvas, ctx
   let my = 0;
 
   const updateSize = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
   };
@@ -193,13 +194,13 @@ export const render: CanvasRenderFunction<ClassicFireworksConfig> = (canvas, ctx
     pointerDown = false;
   };
 
-  canvas.addEventListener('mousemove', onMouseMove, { passive: true });
-  canvas.addEventListener('mousedown', onMouseDown);
-  canvas.addEventListener('mouseup', onMouseUp);
-  canvas.addEventListener('mouseleave', onMouseLeave);
-  canvas.addEventListener('touchstart', onTouchStart, { passive: true });
-  canvas.addEventListener('touchmove', onTouchMove, { passive: true });
-  canvas.addEventListener('touchend', onTouchEnd);
+  pointerTarget.addEventListener('mousemove', onMouseMove, { passive: true });
+  pointerTarget.addEventListener('mousedown', onMouseDown);
+  pointerTarget.addEventListener('mouseup', onMouseUp);
+  pointerTarget.addEventListener('mouseleave', onMouseLeave);
+  pointerTarget.addEventListener('touchstart', onTouchStart, { passive: true });
+  pointerTarget.addEventListener('touchmove', onTouchMove, { passive: true });
+  pointerTarget.addEventListener('touchend', onTouchEnd);
 
   updateSize();
   sizeSignature = `${Math.round(width)}x${Math.round(height)}`;
@@ -319,13 +320,13 @@ export const render: CanvasRenderFunction<ClassicFireworksConfig> = (canvas, ctx
   return {
     cleanup: () => {
       cancelAnimationFrame(animationId);
-      canvas.removeEventListener('mousemove', onMouseMove);
-      canvas.removeEventListener('mousedown', onMouseDown);
-      canvas.removeEventListener('mouseup', onMouseUp);
-      canvas.removeEventListener('mouseleave', onMouseLeave);
-      canvas.removeEventListener('touchstart', onTouchStart);
-      canvas.removeEventListener('touchmove', onTouchMove);
-      canvas.removeEventListener('touchend', onTouchEnd);
+      pointerTarget.removeEventListener('mousemove', onMouseMove);
+      pointerTarget.removeEventListener('mousedown', onMouseDown);
+      pointerTarget.removeEventListener('mouseup', onMouseUp);
+      pointerTarget.removeEventListener('mouseleave', onMouseLeave);
+      pointerTarget.removeEventListener('touchstart', onTouchStart);
+      pointerTarget.removeEventListener('touchmove', onTouchMove);
+      pointerTarget.removeEventListener('touchend', onTouchEnd);
     },
     updateConfig: (newConfig) => {
       const prev = config;

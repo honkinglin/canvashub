@@ -60,7 +60,8 @@ const makePalette = (config: StardustBurstConfig): Rgb[] => [
   hexToRgb(config.colorD),
 ];
 
-export const render: CanvasRenderFunction<StardustBurstConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<StardustBurstConfig> = (canvas, ctx, initialConfig, options) => {
+  const pointerTarget = (options?.pointerTarget ?? canvas) as HTMLCanvasElement;
   let config = { ...initialConfig };
   let animationId = 0;
   let width = 0;
@@ -73,7 +74,7 @@ export const render: CanvasRenderFunction<StardustBurstConfig> = (canvas, ctx, i
   const particles: Particle[] = [];
 
   const updateSize = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
   };
@@ -126,8 +127,8 @@ export const render: CanvasRenderFunction<StardustBurstConfig> = (canvas, ctx, i
     spawnBurst(x, y);
   };
 
-  canvas.addEventListener('click', handlePointerDown);
-  canvas.addEventListener('touchstart', handleTouchStart, { passive: true });
+  pointerTarget.addEventListener('click', handlePointerDown);
+  pointerTarget.addEventListener('touchstart', handleTouchStart, { passive: true });
 
   const rebuild = () => {
     updateSize();
@@ -207,8 +208,8 @@ export const render: CanvasRenderFunction<StardustBurstConfig> = (canvas, ctx, i
   return {
     cleanup: () => {
       cancelAnimationFrame(animationId);
-      canvas.removeEventListener('click', handlePointerDown);
-      canvas.removeEventListener('touchstart', handleTouchStart);
+      pointerTarget.removeEventListener('click', handlePointerDown);
+      pointerTarget.removeEventListener('touchstart', handleTouchStart);
     },
     updateConfig: (newConfig) => {
       const prev = config;

@@ -13,7 +13,7 @@ interface Circle {
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
 
-export const render: CanvasRenderFunction<BubbleBounceConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<BubbleBounceConfig> = (canvas, ctx, initialConfig, options) => {
   let config = { ...initialConfig };
   let animationId = 0;
   let width = 0;
@@ -31,7 +31,7 @@ export const render: CanvasRenderFunction<BubbleBounceConfig> = (canvas, ctx, in
   };
 
   const updateSize = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
   };

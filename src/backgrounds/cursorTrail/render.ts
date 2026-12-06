@@ -36,7 +36,7 @@ export const render: CanvasRenderFunction<CursorTrailConfig> = (canvas, ctx, ini
   let particles: Particle[] = [];
 
   const updateSize = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
   };

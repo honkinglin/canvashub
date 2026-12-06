@@ -13,7 +13,8 @@ interface Particle {
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
 
-export const render: CanvasRenderFunction<PixelGridTrailConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<PixelGridTrailConfig> = (canvas, ctx, initialConfig, options) => {
+  const pointerTarget = (options?.pointerTarget ?? canvas) as HTMLCanvasElement;
   let config = { ...initialConfig };
   let animationId = 0;
   let lastTime = performance.now();
@@ -87,7 +88,7 @@ export const render: CanvasRenderFunction<PixelGridTrailConfig> = (canvas, ctx, 
   };
 
   const rebuild = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
     sizeSignature = `${Math.round(width)}x${Math.round(height)}:${config.gridStep}:${config.cellSize}:${config.particleLimit}`;
@@ -114,8 +115,8 @@ export const render: CanvasRenderFunction<PixelGridTrailConfig> = (canvas, ctx, 
     pointerMove(touch.clientX, touch.clientY);
   };
 
-  canvas.addEventListener('mousemove', onMouseMove, { passive: true });
-  canvas.addEventListener('touchmove', onTouchMove, { passive: true });
+  pointerTarget.addEventListener('mousemove', onMouseMove, { passive: true });
+  pointerTarget.addEventListener('touchmove', onTouchMove, { passive: true });
 
   const launchParticle = () => {
     if (!particles.length) return;
@@ -140,7 +141,7 @@ export const render: CanvasRenderFunction<PixelGridTrailConfig> = (canvas, ctx, 
     const frameScale = dt * 60;
     lastTime = now;
 
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     const nextW = canvas.width / dpr;
     const nextH = canvas.height / dpr;
     const nextSignature = `${Math.round(nextW)}x${Math.round(nextH)}:${config.gridStep}:${config.cellSize}:${config.particleLimit}`;
@@ -221,8 +222,8 @@ export const render: CanvasRenderFunction<PixelGridTrailConfig> = (canvas, ctx, 
   return {
     cleanup: () => {
       cancelAnimationFrame(animationId);
-      canvas.removeEventListener('mousemove', onMouseMove);
-      canvas.removeEventListener('touchmove', onTouchMove);
+      pointerTarget.removeEventListener('mousemove', onMouseMove);
+      pointerTarget.removeEventListener('touchmove', onTouchMove);
     },
     updateConfig: (newConfig) => {
       const prev = config;

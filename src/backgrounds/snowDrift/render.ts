@@ -43,7 +43,8 @@ const hexToRgb = (hex: string, fallback: Rgb): Rgb => {
   };
 };
 
-export const render: CanvasRenderFunction<SnowDriftConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<SnowDriftConfig> = (canvas, ctx, initialConfig, options) => {
+  const pointerTarget = (options?.pointerTarget ?? canvas) as HTMLCanvasElement;
   let config = { ...initialConfig };
   let animationId = 0;
   let width = 0;
@@ -61,7 +62,7 @@ export const render: CanvasRenderFunction<SnowDriftConfig> = (canvas, ctx, initi
   let pointerNormX = 0.5;
 
   const updateSize = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
   };
@@ -137,11 +138,11 @@ export const render: CanvasRenderFunction<SnowDriftConfig> = (canvas, ctx, initi
     pointerNormX = 0.5;
   };
 
-  canvas.addEventListener('mousemove', handleMouseMove, { passive: true });
-  canvas.addEventListener('mouseleave', handleMouseLeave);
-  canvas.addEventListener('touchmove', handleTouchMove, { passive: true });
-  canvas.addEventListener('touchend', handleTouchEnd);
-  canvas.addEventListener('touchcancel', handleTouchEnd);
+  pointerTarget.addEventListener('mousemove', handleMouseMove, { passive: true });
+  pointerTarget.addEventListener('mouseleave', handleMouseLeave);
+  pointerTarget.addEventListener('touchmove', handleTouchMove, { passive: true });
+  pointerTarget.addEventListener('touchend', handleTouchEnd);
+  pointerTarget.addEventListener('touchcancel', handleTouchEnd);
 
   const rebuild = () => {
     updateSize();
@@ -217,11 +218,11 @@ export const render: CanvasRenderFunction<SnowDriftConfig> = (canvas, ctx, initi
   return {
     cleanup: () => {
       cancelAnimationFrame(animationId);
-      canvas.removeEventListener('mousemove', handleMouseMove);
-      canvas.removeEventListener('mouseleave', handleMouseLeave);
-      canvas.removeEventListener('touchmove', handleTouchMove);
-      canvas.removeEventListener('touchend', handleTouchEnd);
-      canvas.removeEventListener('touchcancel', handleTouchEnd);
+      pointerTarget.removeEventListener('mousemove', handleMouseMove);
+      pointerTarget.removeEventListener('mouseleave', handleMouseLeave);
+      pointerTarget.removeEventListener('touchmove', handleTouchMove);
+      pointerTarget.removeEventListener('touchend', handleTouchEnd);
+      pointerTarget.removeEventListener('touchcancel', handleTouchEnd);
     },
     updateConfig: (newConfig) => {
       const prev = config;

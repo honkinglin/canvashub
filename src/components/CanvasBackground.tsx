@@ -13,6 +13,11 @@ interface CanvasBackgroundProps<T = ConfigRecord> {
    * while the visitor is not hovering it, is driven by a simulated pointer.
    */
   autoplay?: EffectInteraction;
+  /**
+   * Render a scene this many times larger than the element and shrink it to fit, so a small
+   * card shows the effect roughly as it looks behind a full page. Only used with `autoplay`.
+   */
+  renderScale?: number;
 }
 
 export default function CanvasBackground<T>({
@@ -22,6 +27,7 @@ export default function CanvasBackground<T>({
   pauseWhenOffscreen = false,
   offscreenRootMargin = '220px',
   autoplay,
+  renderScale = 1,
 }: CanvasBackgroundProps<T>) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -64,20 +70,27 @@ export default function CanvasBackground<T>({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const thumbnail = Boolean(autoplay);
+    const scale = thumbnail ? Math.max(1, renderScale) : 1;
+    // Keep the backing store about the size it would be unscaled: a 2x scene on a 2x screen
+    // costs the same pixels as before. Never below 0.5 so 1x screens stay reasonably sharp.
+    const pixelRatio = scale === 1 ? undefined : Math.max(0.5, (window.devicePixelRatio || 1) / scale);
+
     const resizeObserver = new ResizeObserver((entries) => {
       if (!entries.length || !entries[0].target) return;
       const target = entries[0].target as HTMLElement;
-      const dpr = window.devicePixelRatio || 1;
+      const ratio = pixelRatio ?? (window.devicePixelRatio || 1);
       const rect = target.getBoundingClientRect();
-      
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      canvas.style.width = `${rect.width}px`;
-      canvas.style.height = `${rect.height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      
-      // Optionally notify controller of resize if needed,
-      // but usually the render loop handles drawing to current canvas size.
+      const width = rect.width * scale;
+      const height = rect.height * scale;
+
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      canvas.style.transform = scale === 1 ? '' : `scale(${1 / scale})`;
+      canvas.style.transformOrigin = '0 0';
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     });
 
     const parent = canvas.parentElement;
@@ -95,28 +108,55 @@ export default function CanvasBackground<T>({
       };
     }
 
-    const controller = renderFn(canvas, ctx, config, autoplay ? { pointerTarget: canvas } : undefined);
+    // Thumbnails listen on a private target: real pointer events from this card and the
+    // simulated ones are forwarded into it in scene coordinates, and nothing else reaches it.
+    const pointerTarget = thumbnail ? new EventTarget() : undefined;
+    const controller = renderFn(canvas, ctx, config, thumbnail ? { pointerTarget, pixelRatio } : undefined);
     controllerRef.current = controller;
 
     const wrapper = wrapperRef.current;
-    const driver = autoplay ? startAutoplay(canvas, autoplay) : null;
-    const onEnter = () => driver?.pause();
-    const onLeave = () => driver?.resume();
-    if (driver && wrapper) {
-      wrapper.addEventListener('pointerenter', onEnter);
-      wrapper.addEventListener('pointerleave', onLeave);
+    const driver = autoplay && pointerTarget ? startAutoplay(canvas, autoplay, pointerTarget, scale) : null;
+
+    const forward = (event: MouseEvent) => {
+      if (!pointerTarget) return;
+      const rect = canvas.getBoundingClientRect();
+      pointerTarget.dispatchEvent(
+        new MouseEvent(event.type, {
+          clientX: rect.left + (event.clientX - rect.left) * scale,
+          clientY: rect.top + (event.clientY - rect.top) * scale,
+          buttons: event.buttons,
+          cancelable: true,
+        })
+      );
+    };
+    const onEnter = (event: MouseEvent) => {
+      driver?.pause();
+      forward(event);
+    };
+    const onLeave = (event: MouseEvent) => {
+      forward(event);
+      driver?.resume();
+    };
+    const forwarded = ['mousemove', 'mousedown', 'mouseup', 'click'] as const;
+    if (pointerTarget && wrapper) {
+      wrapper.addEventListener('mouseenter', onEnter);
+      wrapper.addEventListener('mouseleave', onLeave);
+      for (const type of forwarded) wrapper.addEventListener(type, forward);
     }
 
     return () => {
       resizeObserver.disconnect();
       driver?.stop();
-      wrapper?.removeEventListener('pointerenter', onEnter);
-      wrapper?.removeEventListener('pointerleave', onLeave);
+      if (wrapper) {
+        wrapper.removeEventListener('mouseenter', onEnter);
+        wrapper.removeEventListener('mouseleave', onLeave);
+        for (const type of forwarded) wrapper.removeEventListener(type, forward);
+      }
       controller.cleanup();
       controllerRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [renderFn, shouldRun, autoplay]);
+  }, [renderFn, shouldRun, autoplay, renderScale]);
 
   useEffect(() => {
     if (shouldRun && controllerRef.current) {

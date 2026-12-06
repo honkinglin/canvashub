@@ -51,7 +51,8 @@ const hexToRgb = (hex: string): Rgb => {
 
 const pickColor = (palette: Rgb[]) => palette[Math.floor(Math.random() * palette.length)];
 
-export const render: CanvasRenderFunction<MagicDustConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<MagicDustConfig> = (canvas, ctx, initialConfig, options) => {
+  const pointerTarget = (options?.pointerTarget ?? canvas) as HTMLCanvasElement;
   let config = { ...initialConfig };
   let palette = [hexToRgb(config.colorA), hexToRgb(config.colorB), hexToRgb(config.colorC)];
 
@@ -67,7 +68,7 @@ export const render: CanvasRenderFunction<MagicDustConfig> = (canvas, ctx, initi
   const dusts: Dust[] = [];
 
   const updateSize = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
   };
@@ -139,8 +140,8 @@ export const render: CanvasRenderFunction<MagicDustConfig> = (canvas, ctx, initi
     onPointerMove(touch.clientX, touch.clientY);
   };
 
-  canvas.addEventListener('mousemove', onMouseMove, { passive: true });
-  canvas.addEventListener('touchmove', onTouchMove, { passive: true });
+  pointerTarget.addEventListener('mousemove', onMouseMove, { passive: true });
+  pointerTarget.addEventListener('touchmove', onTouchMove, { passive: true });
 
   const rebuild = (hard = false) => {
     updateSize();
@@ -233,8 +234,8 @@ export const render: CanvasRenderFunction<MagicDustConfig> = (canvas, ctx, initi
   return {
     cleanup: () => {
       cancelAnimationFrame(animationId);
-      canvas.removeEventListener('mousemove', onMouseMove);
-      canvas.removeEventListener('touchmove', onTouchMove);
+      pointerTarget.removeEventListener('mousemove', onMouseMove);
+      pointerTarget.removeEventListener('touchmove', onTouchMove);
     },
     updateConfig: (newConfig) => {
       const prev = config;

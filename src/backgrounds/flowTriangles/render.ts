@@ -82,7 +82,7 @@ export const render: CanvasRenderFunction<FlowTrianglesConfig> = (canvas, ctx, i
   const emitter: Vec2 = { x: 0, y: 0 };
 
   const updateSize = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
     cols = Math.max(1, Math.ceil(width / clamp(config.cellSize, 8, 64)));

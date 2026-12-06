@@ -29,7 +29,8 @@ const hexToRgb = (hex: string, fallback: Rgb): Rgb => {
   };
 };
 
-export const render: CanvasRenderFunction<PixelFieldConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<PixelFieldConfig> = (canvas, ctx, initialConfig, options) => {
+  const pointerTarget = (options?.pointerTarget ?? canvas) as HTMLCanvasElement;
   let config = { ...initialConfig };
   let animationId = 0;
   let viewW = 0;
@@ -84,11 +85,11 @@ export const render: CanvasRenderFunction<PixelFieldConfig> = (canvas, ctx, init
     manual = false;
   };
 
-  canvas.addEventListener('mousemove', onMouseMove, { passive: true });
-  canvas.addEventListener('mouseleave', onMouseLeave);
-  canvas.addEventListener('touchmove', onTouchMove, { passive: true });
-  canvas.addEventListener('touchend', onTouchEnd);
-  canvas.addEventListener('touchcancel', onTouchEnd);
+  pointerTarget.addEventListener('mousemove', onMouseMove, { passive: true });
+  pointerTarget.addEventListener('mouseleave', onMouseLeave);
+  pointerTarget.addEventListener('touchmove', onTouchMove, { passive: true });
+  pointerTarget.addEventListener('touchend', onTouchEnd);
+  pointerTarget.addEventListener('touchcancel', onTouchEnd);
 
   const buildGrid = () => {
     rows = clamp(Math.round(config.rows), 4, 280);
@@ -129,7 +130,7 @@ export const render: CanvasRenderFunction<PixelFieldConfig> = (canvas, ctx, init
   };
 
   const rebuild = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     viewW = Math.max(1, Math.round(canvas.width / dpr));
     viewH = Math.max(1, Math.round(canvas.height / dpr));
 
@@ -201,7 +202,7 @@ export const render: CanvasRenderFunction<PixelFieldConfig> = (canvas, ctx, init
   rebuild();
 
   const animate = (time: number) => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     const w = Math.max(1, Math.round(canvas.width / dpr));
     const h = Math.max(1, Math.round(canvas.height / dpr));
     const nextSignature = `${w}x${h}:${config.rows}x${config.cols}:${config.spacing}:${config.margin}`;
@@ -229,11 +230,11 @@ export const render: CanvasRenderFunction<PixelFieldConfig> = (canvas, ctx, init
   return {
     cleanup: () => {
       cancelAnimationFrame(animationId);
-      canvas.removeEventListener('mousemove', onMouseMove);
-      canvas.removeEventListener('mouseleave', onMouseLeave);
-      canvas.removeEventListener('touchmove', onTouchMove);
-      canvas.removeEventListener('touchend', onTouchEnd);
-      canvas.removeEventListener('touchcancel', onTouchEnd);
+      pointerTarget.removeEventListener('mousemove', onMouseMove);
+      pointerTarget.removeEventListener('mouseleave', onMouseLeave);
+      pointerTarget.removeEventListener('touchmove', onTouchMove);
+      pointerTarget.removeEventListener('touchend', onTouchEnd);
+      pointerTarget.removeEventListener('touchcancel', onTouchEnd);
     },
     updateConfig: (newConfig) => {
       const prev = config;

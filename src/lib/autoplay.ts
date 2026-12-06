@@ -7,10 +7,16 @@ const CLICK_INTERVAL_MS = 1300;
  * Drives an interactive effect with a simulated pointer so gallery thumbnails show
  * what the effect does without waiting for the visitor to hover or click.
  *
- * Events are dispatched on the canvas only (no bubbling), so effects must be rendered
- * with `pointerTarget: canvas`; other cards never see them.
+ * Events go to `target` (the effect's `pointerTarget`), never to the page, so other cards
+ * never see them. Positions are picked on the visible canvas and multiplied by `scale`
+ * to match a canvas that renders a larger scene and is shrunk with a CSS transform.
  */
-export function startAutoplay(canvas: HTMLCanvasElement, interaction: EffectInteraction) {
+export function startAutoplay(
+  canvas: HTMLCanvasElement,
+  interaction: EffectInteraction,
+  target: EventTarget,
+  scale = 1
+) {
   if (interaction === 'none') {
     return { pause: () => {}, resume: () => {}, stop: () => {} };
   }
@@ -22,8 +28,8 @@ export function startAutoplay(canvas: HTMLCanvasElement, interaction: EffectInte
 
   const fire = (type: string, x: number, y: number) => {
     const rect = canvas.getBoundingClientRect();
-    canvas.dispatchEvent(
-      new MouseEvent(type, { clientX: rect.left + x, clientY: rect.top + y, bubbles: false, cancelable: true })
+    target.dispatchEvent(
+      new MouseEvent(type, { clientX: rect.left + x * scale, clientY: rect.top + y * scale, cancelable: true })
     );
   };
 

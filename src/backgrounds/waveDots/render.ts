@@ -3,7 +3,8 @@ import type { WaveDotsConfig } from './types';
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-export const render: CanvasRenderFunction<WaveDotsConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<WaveDotsConfig> = (canvas, ctx, initialConfig, options) => {
+  const pointerTarget = (options?.pointerTarget ?? canvas) as HTMLCanvasElement;
   let config = { ...initialConfig };
   let animationId = 0;
   let width = 0;
@@ -31,7 +32,7 @@ export const render: CanvasRenderFunction<WaveDotsConfig> = (canvas, ctx, initia
   };
 
   const updateSize = () => {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = (options?.pixelRatio ?? window.devicePixelRatio) || 1;
     width = canvas.width / dpr;
     height = canvas.height / dpr;
   };
@@ -85,11 +86,11 @@ export const render: CanvasRenderFunction<WaveDotsConfig> = (canvas, ctx, initia
     mouse.manual = false;
   };
 
-  canvas.addEventListener('mousemove', onMouseMove, { passive: true });
-  canvas.addEventListener('touchmove', onTouchMove, { passive: true });
-  canvas.addEventListener('mouseleave', onLeave);
-  canvas.addEventListener('touchend', onLeave);
-  canvas.addEventListener('touchcancel', onLeave);
+  pointerTarget.addEventListener('mousemove', onMouseMove, { passive: true });
+  pointerTarget.addEventListener('touchmove', onTouchMove, { passive: true });
+  pointerTarget.addEventListener('mouseleave', onLeave);
+  pointerTarget.addEventListener('touchend', onLeave);
+  pointerTarget.addEventListener('touchcancel', onLeave);
 
   rebuild();
 
@@ -170,11 +171,11 @@ export const render: CanvasRenderFunction<WaveDotsConfig> = (canvas, ctx, initia
   return {
     cleanup: () => {
       cancelAnimationFrame(animationId);
-      canvas.removeEventListener('mousemove', onMouseMove);
-      canvas.removeEventListener('touchmove', onTouchMove);
-      canvas.removeEventListener('mouseleave', onLeave);
-      canvas.removeEventListener('touchend', onLeave);
-      canvas.removeEventListener('touchcancel', onLeave);
+      pointerTarget.removeEventListener('mousemove', onMouseMove);
+      pointerTarget.removeEventListener('touchmove', onTouchMove);
+      pointerTarget.removeEventListener('mouseleave', onLeave);
+      pointerTarget.removeEventListener('touchend', onLeave);
+      pointerTarget.removeEventListener('touchcancel', onLeave);
     },
     updateConfig: (newConfig) => {
       const prev = config;
