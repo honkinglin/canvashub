@@ -37,7 +37,16 @@ export type CanvasRenderFunction<T = ConfigRecord> = (
   options?: RenderOptions
 ) => { cleanup: () => void; updateConfig: (newConfig: T) => void };
 
-export type EffectCategory = 'particles' | 'fireworks' | 'nature' | 'lines' | 'pixel' | 'text' | 'space';
+export type EffectCategory =
+  | 'gradient'
+  | 'particles'
+  | 'fireworks'
+  | 'nature'
+  | 'lines'
+  | 'geometry'
+  | 'pixel'
+  | 'text'
+  | 'space';
 
 /** Input the effect responds to: nothing, pointer movement, or clicks/taps. */
 export type EffectInteraction = 'none' | 'hover' | 'click';

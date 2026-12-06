@@ -7,7 +7,7 @@ import { categoryLabels, costLabels, getBackgroundLocalized, interactionLabels, 
 import { useUI } from '../ui/UIContext';
 import type { CanvasRenderFunction, ConfigRecord, EffectCategory, EffectCost, EffectInteraction } from '../types';
 
-const CATEGORY_ORDER: EffectCategory[] = ['particles', 'fireworks', 'nature', 'lines', 'pixel', 'text', 'space'];
+const CATEGORY_ORDER: EffectCategory[] = ['gradient', 'particles', 'fireworks', 'nature', 'lines', 'geometry', 'pixel', 'text', 'space'];
 const INTERACTION_ORDER: EffectInteraction[] = ['none', 'hover', 'click'];
 
 const INTERACTION_ICON = {

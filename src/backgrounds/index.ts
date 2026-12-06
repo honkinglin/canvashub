@@ -1,3 +1,7 @@
+import { meshGlowModule } from './meshGlow';
+import { topoLinesModule } from './topoLines';
+import { retroHorizonModule } from './retroHorizon';
+import { glyphRainModule } from './glyphRain';
 import { confettiModule } from './confetti';
 import { textFlowModule } from './textFlow';
 import { cursorTrailModule } from './cursorTrail';
@@ -22,6 +26,10 @@ import { bubbleDriftModule } from './bubbleDrift';
 import { bubbleBounceModule } from './bubbleBounce';
 
 export const backgrounds = [
+  meshGlowModule,
+  topoLinesModule,
+  retroHorizonModule,
+  glyphRainModule,
   confettiModule,
   textFlowModule,
   cursorTrailModule,

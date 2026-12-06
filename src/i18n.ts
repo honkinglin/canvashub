@@ -147,8 +147,8 @@ export const localeText: Record<Language, LocaleText> = {
 };
 
 export const categoryLabels: Record<Language, Record<EffectCategory, string>> = {
-  zh: { particles: '粒子', fireworks: '烟花', nature: '自然', lines: '线条', pixel: '像素', text: '文字', space: '太空' },
-  en: { particles: 'Particles', fireworks: 'Fireworks', nature: 'Nature', lines: 'Lines', pixel: 'Pixel', text: 'Text', space: 'Space' },
+  zh: { gradient: '渐变', particles: '粒子', fireworks: '烟花', nature: '自然', lines: '线条', geometry: '几何', pixel: '像素', text: '文字', space: '太空' },
+  en: { gradient: 'Gradient', particles: 'Particles', fireworks: 'Fireworks', nature: 'Nature', lines: 'Lines', geometry: 'Geometry', pixel: 'Pixel', text: 'Text', space: 'Space' },
 };
 
 export const interactionLabels: Record<Language, Record<EffectInteraction, string>> = {
@@ -162,6 +162,22 @@ export const costLabels: Record<Language, Record<EffectCost, string>> = {
 };
 
 const zhBackgroundText: Record<string, { name: string; description: string }> = {
+  'mesh-glow': {
+    name: '流光渐变',
+    description: '大块柔和色斑缓慢漂移、相互融合，像流动的网格渐变，并轻轻跟随鼠标。很适合放在文字后面。',
+  },
+  'topo-lines': {
+    name: '等高线地形',
+    description: '缓慢变化的噪声地形被实时描成等高线，鼠标会隆起一座小山，线条随之绕行。',
+  },
+  'retro-horizon': {
+    name: '复古地平线',
+    description: '发光的透视网格向你滚动而来，远处是一轮条纹落日；鼠标会左右平移视角。',
+  },
+  'glyph-rain': {
+    name: '字符雨',
+    description: '一列列字符带着亮色头部落下并留下渐隐尾迹；可选字符集，鼠标附近的字符会被点亮。',
+  },
   particles: {
     name: '粒子网络',
     description: '可交互的连接粒子网络，适合科技感与数据感场景。',
@@ -269,6 +285,30 @@ const zhBackgroundText: Record<string, { name: string; description: string }> = 
 };
 
 const zhConfigLabelMap: Record<string, string> = {
+  'Accent Color': '强调色',
+  'Accent Every': '强调线间隔',
+  'Blob Count': '色斑数量',
+  'Blob Size': '色斑大小',
+  'Character Set': '字符集',
+  'Contour Levels': '等高线数量',
+  'Font Size': '字号',
+  'Glow': '辉光',
+  'Glyph Color': '字符颜色',
+  'Grain': '颗粒感',
+  'Grid Color': '网格颜色',
+  'Grid Scale': '网格间距',
+  'Head Color': '头部颜色',
+  'Horizon Height': '地平线高度',
+  'Intensity': '强度',
+  'Line Opacity': '线条透明度',
+  'Parallax': '视差',
+  'Pointer Hill': '鼠标山丘高度',
+  'Pointer Pull': '鼠标吸引',
+  'Show Sun': '显示太阳',
+  'Sky Color': '天空颜色',
+  'Sun Bottom Color': '太阳底部颜色',
+  'Sun Size': '太阳大小',
+  'Sun Top Color': '太阳顶部颜色',
   'Background Color': '背景颜色',
   'Particle Color': '粒子颜色',
   'Particle Count': '粒子数量',
