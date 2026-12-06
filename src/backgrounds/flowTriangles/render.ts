@@ -63,7 +63,9 @@ const resetVec = (v: Vec2, x: number, y: number) => {
   v.y = y;
 };
 
-export const render: CanvasRenderFunction<FlowTrianglesConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<FlowTrianglesConfig> = (canvas, ctx, initialConfig, options) => {
+  // Listen on the window by default so the effect still reacts when page content covers the canvas.
+  const pointerTarget = (options?.pointerTarget ?? window) as Window;
   let config = { ...initialConfig };
   let animationId = 0;
   let width = 0;
@@ -192,8 +194,8 @@ export const render: CanvasRenderFunction<FlowTrianglesConfig> = (canvas, ctx, i
     onPointer(touch.clientX, touch.clientY);
   };
 
-  window.addEventListener('mousemove', onMouseMove, { passive: true });
-  window.addEventListener('touchmove', onTouchMove, { passive: true });
+  pointerTarget.addEventListener('mousemove', onMouseMove, { passive: true });
+  pointerTarget.addEventListener('touchmove', onTouchMove, { passive: true });
 
   const rebuild = (hard = true) => {
     updateSize();
@@ -270,8 +272,8 @@ export const render: CanvasRenderFunction<FlowTrianglesConfig> = (canvas, ctx, i
   return {
     cleanup: () => {
       cancelAnimationFrame(animationId);
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('touchmove', onTouchMove);
+      pointerTarget.removeEventListener('mousemove', onMouseMove);
+      pointerTarget.removeEventListener('touchmove', onTouchMove);
     },
     updateConfig: (newConfig) => {
       const prev = config;

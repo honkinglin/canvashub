@@ -52,7 +52,9 @@ const createParticle = (mouseX: number, mouseY: number, config: OrbitTrailsConfi
   };
 };
 
-export const render: CanvasRenderFunction<OrbitTrailsConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<OrbitTrailsConfig> = (canvas, ctx, initialConfig, options) => {
+  // Listen on the window by default so the effect still reacts when page content covers the canvas.
+  const pointerTarget = (options?.pointerTarget ?? window) as Window;
   let config = { ...initialConfig };
   let animationId = 0;
   let lastTime = performance.now();
@@ -124,12 +126,12 @@ export const render: CanvasRenderFunction<OrbitTrailsConfig> = (canvas, ctx, ini
     pointerDown = false;
   };
 
-  window.addEventListener('mousemove', onMouseMove, { passive: true });
-  window.addEventListener('mousedown', onMouseDown);
-  window.addEventListener('mouseup', onMouseUp);
-  window.addEventListener('touchstart', onTouchStart, { passive: true });
-  window.addEventListener('touchmove', onTouchMove, { passive: true });
-  window.addEventListener('touchend', onTouchEnd);
+  pointerTarget.addEventListener('mousemove', onMouseMove, { passive: true });
+  pointerTarget.addEventListener('mousedown', onMouseDown);
+  pointerTarget.addEventListener('mouseup', onMouseUp);
+  pointerTarget.addEventListener('touchstart', onTouchStart, { passive: true });
+  pointerTarget.addEventListener('touchmove', onTouchMove, { passive: true });
+  pointerTarget.addEventListener('touchend', onTouchEnd);
 
   rebuild();
 
@@ -220,12 +222,12 @@ export const render: CanvasRenderFunction<OrbitTrailsConfig> = (canvas, ctx, ini
   return {
     cleanup: () => {
       cancelAnimationFrame(animationId);
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('mouseup', onMouseUp);
-      window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchmove', onTouchMove);
-      window.removeEventListener('touchend', onTouchEnd);
+      pointerTarget.removeEventListener('mousemove', onMouseMove);
+      pointerTarget.removeEventListener('mousedown', onMouseDown);
+      pointerTarget.removeEventListener('mouseup', onMouseUp);
+      pointerTarget.removeEventListener('touchstart', onTouchStart);
+      pointerTarget.removeEventListener('touchmove', onTouchMove);
+      pointerTarget.removeEventListener('touchend', onTouchEnd);
     },
     updateConfig: (newConfig) => {
       const prev = config;

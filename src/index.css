@@ -17,12 +17,10 @@
   --surface-soft: rgba(255, 255, 255, 0.62);
   --topbar-bg: rgba(255, 255, 255, 0.72);
   --ring: oklch(0.708 0 0);
+  --accent-strong: #0864ef;
   --hero-gradient:
-    radial-gradient(circle at 14% 20%, rgba(6, 100, 239, 0.18), transparent 40%),
-    radial-gradient(circle at 84% 14%, rgba(255, 120, 75, 0.2), transparent 34%),
-    radial-gradient(circle at 65% 82%, rgba(0, 170, 138, 0.18), transparent 40%),
-    linear-gradient(140deg, #fbfaf7 0%, #f4f7fb 44%, #f8f3ec 100%);
-  --soft-dot-opacity: 0.55;
+    radial-gradient(ellipse at 50% -10%, rgba(8, 100, 239, 0.08), transparent 55%),
+    linear-gradient(180deg, #f8f8f6 0%, #f3f4f6 100%);
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -65,12 +63,10 @@
   --surface-soft: rgba(12, 17, 27, 0.58);
   --topbar-bg: rgba(8, 11, 20, 0.74);
   --ring: rgba(99, 170, 255, 0.34);
+  --accent-strong: #3d8bff;
   --hero-gradient:
-    radial-gradient(circle at 12% 18%, rgba(15, 123, 255, 0.28), transparent 36%),
-    radial-gradient(circle at 85% 12%, rgba(255, 95, 68, 0.2), transparent 35%),
-    radial-gradient(circle at 65% 84%, rgba(29, 191, 161, 0.2), transparent 44%),
-    linear-gradient(140deg, #05070f 0%, #081227 45%, #11111f 100%);
-  --soft-dot-opacity: 0.45;
+    radial-gradient(ellipse at 50% -10%, rgba(61, 139, 255, 0.12), transparent 55%),
+    linear-gradient(180deg, #05070f 0%, #070912 100%);
 }
 
 body {
@@ -121,12 +117,19 @@ button, input, select {
   animation: reveal-up 0.55s ease-out forwards;
 }
 
-.soft-dot {
-  position: absolute;
-  border-radius: 999px;
-  filter: blur(50px);
-  opacity: var(--soft-dot-opacity);
-  pointer-events: none;
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
 }
 
 .ui-pill {

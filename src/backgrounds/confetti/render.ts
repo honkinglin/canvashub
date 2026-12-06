@@ -59,7 +59,9 @@ const respawnParticle = (
   particle.seed = Math.random() * Math.PI * 2;
 };
 
-export const render: CanvasRenderFunction<ConfettiConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<ConfettiConfig> = (canvas, ctx, initialConfig, options) => {
+  // Listen on the window by default so the effect still reacts when page content covers the canvas.
+  const pointerTarget = (options?.pointerTarget ?? window) as Window;
   let config = { ...initialConfig };
   let palette = createPalette(config);
   let animationId = 0;
@@ -131,10 +133,10 @@ export const render: CanvasRenderFunction<ConfettiConfig> = (canvas, ctx, initia
     pointer.targetXNorm = 0.5;
   };
 
-  window.addEventListener('mousemove', onMouseMove, { passive: true });
-  window.addEventListener('touchmove', onTouchMove, { passive: true });
-  window.addEventListener('mouseleave', onLeave);
-  window.addEventListener('touchend', onLeave);
+  pointerTarget.addEventListener('mousemove', onMouseMove, { passive: true });
+  pointerTarget.addEventListener('touchmove', onTouchMove, { passive: true });
+  pointerTarget.addEventListener('mouseleave', onLeave);
+  pointerTarget.addEventListener('touchend', onLeave);
 
   rebuildAll();
 
@@ -206,10 +208,10 @@ export const render: CanvasRenderFunction<ConfettiConfig> = (canvas, ctx, initia
   return {
     cleanup: () => {
       cancelAnimationFrame(animationId);
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('touchmove', onTouchMove);
-      window.removeEventListener('mouseleave', onLeave);
-      window.removeEventListener('touchend', onLeave);
+      pointerTarget.removeEventListener('mousemove', onMouseMove);
+      pointerTarget.removeEventListener('touchmove', onTouchMove);
+      pointerTarget.removeEventListener('mouseleave', onLeave);
+      pointerTarget.removeEventListener('touchend', onLeave);
     },
     updateConfig: (newConfig) => {
       const prev = config;

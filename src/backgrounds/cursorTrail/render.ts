@@ -23,7 +23,9 @@ const hexToRgb = (hex: string) => {
   };
 };
 
-export const render: CanvasRenderFunction<CursorTrailConfig> = (canvas, ctx, initialConfig) => {
+export const render: CanvasRenderFunction<CursorTrailConfig> = (canvas, ctx, initialConfig, options) => {
+  // Listen on the window by default so the effect still reacts when page content covers the canvas.
+  const pointerTarget = (options?.pointerTarget ?? window) as Window;
   let config = { ...initialConfig };
   let animationId = 0;
   let width = 0;
@@ -78,10 +80,10 @@ export const render: CanvasRenderFunction<CursorTrailConfig> = (canvas, ctx, ini
     mouse.active = false;
   };
 
-  window.addEventListener('mousemove', handleMouseMove, { passive: true });
-  window.addEventListener('touchmove', handleTouchMove, { passive: true });
-  window.addEventListener('mouseleave', handleLeave);
-  window.addEventListener('touchend', handleLeave);
+  pointerTarget.addEventListener('mousemove', handleMouseMove, { passive: true });
+  pointerTarget.addEventListener('touchmove', handleTouchMove, { passive: true });
+  pointerTarget.addEventListener('mouseleave', handleLeave);
+  pointerTarget.addEventListener('touchend', handleLeave);
 
   updateSize();
   sizeSignature = `${Math.round(width)}x${Math.round(height)}`;
@@ -160,10 +162,10 @@ export const render: CanvasRenderFunction<CursorTrailConfig> = (canvas, ctx, ini
   return {
     cleanup: () => {
       cancelAnimationFrame(animationId);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('mouseleave', handleLeave);
-      window.removeEventListener('touchend', handleLeave);
+      pointerTarget.removeEventListener('mousemove', handleMouseMove);
+      pointerTarget.removeEventListener('touchmove', handleTouchMove);
+      pointerTarget.removeEventListener('mouseleave', handleLeave);
+      pointerTarget.removeEventListener('touchend', handleLeave);
     },
     updateConfig: (newConfig) => {
       const oldCount = config.particleCount;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CanvasRenderFunction, ConfigRecord } from '../types';
+import type { CanvasRenderFunction, ConfigRecord, EffectInteraction } from '../types';
+import { startAutoplay } from '../lib/autoplay';
 
 interface CanvasBackgroundProps<T = ConfigRecord> {
   config: T;
@@ -7,6 +8,11 @@ interface CanvasBackgroundProps<T = ConfigRecord> {
   className?: string;
   pauseWhenOffscreen?: boolean;
   offscreenRootMargin?: string;
+  /**
+   * Thumbnail mode: the effect only listens to pointer events on its own canvas and,
+   * while the visitor is not hovering it, is driven by a simulated pointer.
+   */
+  autoplay?: EffectInteraction;
 }
 
 export default function CanvasBackground<T>({
@@ -15,6 +21,7 @@ export default function CanvasBackground<T>({
   className = '',
   pauseWhenOffscreen = false,
   offscreenRootMargin = '220px',
+  autoplay,
 }: CanvasBackgroundProps<T>) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -88,16 +95,28 @@ export default function CanvasBackground<T>({
       };
     }
 
-    const controller = renderFn(canvas, ctx, config);
+    const controller = renderFn(canvas, ctx, config, autoplay ? { pointerTarget: canvas } : undefined);
     controllerRef.current = controller;
+
+    const wrapper = wrapperRef.current;
+    const driver = autoplay ? startAutoplay(canvas, autoplay) : null;
+    const onEnter = () => driver?.pause();
+    const onLeave = () => driver?.resume();
+    if (driver && wrapper) {
+      wrapper.addEventListener('pointerenter', onEnter);
+      wrapper.addEventListener('pointerleave', onLeave);
+    }
 
     return () => {
       resizeObserver.disconnect();
+      driver?.stop();
+      wrapper?.removeEventListener('pointerenter', onEnter);
+      wrapper?.removeEventListener('pointerleave', onLeave);
       controller.cleanup();
       controllerRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [renderFn, shouldRun]);
+  }, [renderFn, shouldRun, autoplay]);
 
   useEffect(() => {
     if (shouldRun && controllerRef.current) {

@@ -27,7 +27,8 @@ const getInitialLanguage = (): Language => {
 const getInitialTheme = (): ThemeMode => {
   const saved = localStorage.getItem(THEME_KEY);
   if (saved === 'light' || saved === 'dark') return saved;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  // Effects are designed for dark backdrops, so the gallery starts dark unless the visitor picks light.
+  return 'dark';
 };
 
 export function UIProvider({ children }: { children: ReactNode }) {

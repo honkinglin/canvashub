@@ -1,7 +1,7 @@
 import type { Language } from './ui/UIContext';
+import type { EffectCategory, EffectCost, EffectInteraction } from './types';
 
 type LocaleText = {
-  navGallery: string;
   navGithubLabel: string;
   navLanguageToggle: string;
   navThemeToggle: string;
@@ -9,12 +9,16 @@ type LocaleText = {
   langEn: string;
   themeLight: string;
   themeDark: string;
-  heroBadge: string;
-  heroTitleLine1: string;
-  heroTitleLine2: string;
-  heroDescription: string;
-  livePreview: string;
-  exploreTemplate: string;
+  galleryEyebrow: string;
+  galleryTitle: string;
+  gallerySubtitle: string;
+  randomEffect: string;
+  filterAll: string;
+  filterLightOnly: string;
+  filterLightOnlyHint: string;
+  noResults: string;
+  resetFilters: string;
+  openEffect: string;
   notFoundTitle: string;
   notFoundButton: string;
   tabConfig: string;
@@ -23,12 +27,10 @@ type LocaleText = {
   codeHint: string;
   detailCopy: string;
   detailCopied: string;
-  modeLabel: string;
 };
 
 export const localeText: Record<Language, LocaleText> = {
   zh: {
-    navGallery: '作品库',
     navGithubLabel: '打开 GitHub 仓库',
     navLanguageToggle: '切换语言',
     navThemeToggle: '切换明暗模式',
@@ -36,12 +38,16 @@ export const localeText: Record<Language, LocaleText> = {
     langEn: 'EN',
     themeLight: '浅色',
     themeDark: '夜间',
-    heroBadge: 'Canvas 动效灵感库',
-    heroTitleLine1: '让你的首页第一屏',
-    heroTitleLine2: '更有动态质感',
-    heroDescription: '直接预览、实时调参、复制代码。每个背景都面向展示型网站优化，适合品牌官网、作品集和活动落地页。',
-    livePreview: '实时预览',
-    exploreTemplate: '查看模板',
+    galleryEyebrow: '个效果 · 可直接复制使用',
+    galleryTitle: '给网页背景挑一个会动的特效',
+    gallerySubtitle: '每个效果都能实时调参，然后复制一段独立的 HTML/JS 放进你的页面。鼠标悬停在卡片上可以亲手试试交互。',
+    randomEffect: '随机来一个',
+    filterAll: '全部',
+    filterLightOnly: '仅轻量',
+    filterLightOnlyHint: '只显示每帧开销低的效果，适合手机和低配设备',
+    noResults: '没有符合条件的效果',
+    resetFilters: '清除筛选',
+    openEffect: '打开',
     notFoundTitle: '未找到该背景',
     notFoundButton: '返回作品库',
     tabConfig: '参数',
@@ -50,10 +56,8 @@ export const localeText: Record<Language, LocaleText> = {
     codeHint: '支持直接复制 HTML 或 JavaScript 代码。建议先在当前页面调好参数，再粘贴到你的项目。',
     detailCopy: '复制',
     detailCopied: '已复制',
-    modeLabel: '模式',
   },
   en: {
-    navGallery: 'Gallery',
     navGithubLabel: 'Open GitHub repository',
     navLanguageToggle: 'Toggle language',
     navThemeToggle: 'Toggle theme',
@@ -61,12 +65,16 @@ export const localeText: Record<Language, LocaleText> = {
     langEn: 'EN',
     themeLight: 'Light',
     themeDark: 'Dark',
-    heroBadge: 'Canvas Motion Library',
-    heroTitleLine1: 'Make your website hero',
-    heroTitleLine2: 'feel alive and premium',
-    heroDescription: 'Preview instantly, tweak controls in real time, then copy the React snippet. Built for portfolios, product sites, and campaign landing pages.',
-    livePreview: 'Live Preview',
-    exploreTemplate: 'Explore Template',
+    galleryEyebrow: 'effects · copy-ready',
+    galleryTitle: 'Pick a moving background for your page',
+    gallerySubtitle: 'Tune every effect live, then copy a standalone HTML/JS snippet into your site. Hover a card to try its interaction.',
+    randomEffect: 'Surprise me',
+    filterAll: 'All',
+    filterLightOnly: 'Lightweight',
+    filterLightOnlyHint: 'Only effects with a low per-frame cost, good for phones and low-end devices',
+    noResults: 'No effects match these filters',
+    resetFilters: 'Clear filters',
+    openEffect: 'Open',
     notFoundTitle: 'Background not found',
     notFoundButton: 'Return to Gallery',
     tabConfig: 'Config',
@@ -75,8 +83,22 @@ export const localeText: Record<Language, LocaleText> = {
     codeHint: 'Copy either the HTML or JavaScript snippet directly. Tune the visual parameters first, then paste into your project.',
     detailCopy: 'Copy',
     detailCopied: 'Copied!',
-    modeLabel: 'Mode',
   },
+};
+
+export const categoryLabels: Record<Language, Record<EffectCategory, string>> = {
+  zh: { particles: '粒子', fireworks: '烟花', nature: '自然', lines: '线条', pixel: '像素', text: '文字', space: '太空' },
+  en: { particles: 'Particles', fireworks: 'Fireworks', nature: 'Nature', lines: 'Lines', pixel: 'Pixel', text: 'Text', space: 'Space' },
+};
+
+export const interactionLabels: Record<Language, Record<EffectInteraction, string>> = {
+  zh: { none: '自动播放', hover: '跟随鼠标', click: '点击触发' },
+  en: { none: 'Ambient', hover: 'Pointer', click: 'Click' },
+};
+
+export const costLabels: Record<Language, Record<EffectCost, string>> = {
+  zh: { low: '轻量', medium: '中等', high: '较重' },
+  en: { low: 'Light', medium: 'Medium', high: 'Heavy' },
 };
 
 const zhBackgroundText: Record<string, { name: string; description: string }> = {

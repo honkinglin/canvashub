@@ -9,8 +9,6 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen flex flex-col relative">
-      <div className="soft-dot w-64 h-64 bg-[#9ec4ff] -top-12 -left-10" />
-      <div className="soft-dot w-72 h-72 bg-[#ffc2a8] top-10 right-0" />
       <header className="sticky top-0 z-50 w-full border-b bg-[var(--topbar-bg)] border-[color:var(--surface-border)] backdrop-blur-xl">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-2">
           <Link to="/" className="flex items-center gap-3 text-[var(--text-main)] hover:text-[#0864ef] transition-colors">
@@ -58,7 +56,7 @@ export default function Layout() {
         </div>
       </header>
 
-      <main className="flex-1 overflow-hidden relative">
+      <main className="flex-1 relative">
         <Outlet />
       </main>
     </div>
