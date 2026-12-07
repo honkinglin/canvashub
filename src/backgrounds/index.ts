@@ -1,3 +1,7 @@
+import { auroraVeilModule } from './auroraVeil';
+import { flowFieldModule } from './flowField';
+import { ripplePondModule } from './ripplePond';
+import { spiralGalaxyModule } from './spiralGalaxy';
 import { meshGlowModule } from './meshGlow';
 import { topoLinesModule } from './topoLines';
 import { retroHorizonModule } from './retroHorizon';
@@ -26,6 +30,10 @@ import { bubbleDriftModule } from './bubbleDrift';
 import { bubbleBounceModule } from './bubbleBounce';
 
 export const backgrounds = [
+  auroraVeilModule,
+  flowFieldModule,
+  ripplePondModule,
+  spiralGalaxyModule,
   meshGlowModule,
   topoLinesModule,
   retroHorizonModule,

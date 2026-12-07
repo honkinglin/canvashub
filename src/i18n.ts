@@ -162,6 +162,22 @@ export const costLabels: Record<Language, Record<EffectCost, string>> = {
 };
 
 const zhBackgroundText: Record<string, { name: string; description: string }> = {
+  'aurora-veil': {
+    name: '极光幕帘',
+    description: '由细密光束组成的北极光幕帘在星空下缓缓摇曳，柔和地向上消散。',
+  },
+  'flow-field': {
+    name: '流场丝线',
+    description: '数百个粒子沿着看不见的噪声流场游走，织出丝绸般的轨迹；鼠标会搅出一个漩涡。',
+  },
+  'ripple-pond': {
+    name: '雨落池塘',
+    description: '雨滴和点击在幽暗的水面上激起一圈圈涟漪，彼此交叠后渐渐散去。',
+  },
+  'spiral-galaxy': {
+    name: '旋涡星系',
+    description: '数千颗恒星沿旋臂绕着发光的核心旋转；移动鼠标可以倾斜星系盘面。',
+  },
   'mesh-glow': {
     name: '流光渐变',
     description: '大块柔和色斑缓慢漂移、相互融合，像流动的网格渐变，并轻轻跟随鼠标。很适合放在文字后面。',
@@ -285,6 +301,29 @@ const zhBackgroundText: Record<string, { name: string; description: string }> = 
 };
 
 const zhConfigLabelMap: Record<string, string> = {
+  'Top Color': '顶部颜色',
+  'Ribbons': '光带数量',
+  'Curtain Height': '光幕高度',
+  'Waviness': '波动幅度',
+  'Turbulence': '湍流强度',
+  'Pointer Swirl': '鼠标漩涡',
+  'Surface Color': '水面颜色',
+  'Deep Color': '深水颜色',
+  'Ring Color': '涟漪颜色',
+  'Highlight Color': '高光颜色',
+  'Raindrops per Second': '每秒雨滴数',
+  'Ripple Speed': '涟漪速度',
+  'Ripple Size': '涟漪大小',
+  'Rings per Ripple': '每次涟漪圈数',
+  'Perspective': '透视压扁',
+  'Pointer Wake': '鼠标尾波',
+  'Arm Color': '旋臂颜色',
+  'Arms': '旋臂数量',
+  'Twist': '旋臂缠绕',
+  'Arm Spread': '旋臂发散',
+  'Galaxy Size': '星系大小',
+  'Tilt': '倾斜角度',
+  'Pointer Tilt': '鼠标倾斜幅度',
   'Accent Color': '强调色',
   'Accent Every': '强调线间隔',
   'Blob Count': '色斑数量',
