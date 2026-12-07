@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, orbitTrailsConfigSchema, type OrbitTrailsConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const orbitTrailsModule: BackgroundModule<OrbitTrailsConfig> = {
   id: 'orbit-trails',
@@ -13,5 +12,5 @@ export const orbitTrailsModule: BackgroundModule<OrbitTrailsConfig> = {
   defaultConfig,
   configSchema: orbitTrailsConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

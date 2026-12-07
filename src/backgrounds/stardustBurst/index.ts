@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, stardustBurstConfigSchema, type StardustBurstConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const stardustBurstModule: BackgroundModule<StardustBurstConfig> = {
   id: 'stardust-burst',
@@ -13,5 +12,5 @@ export const stardustBurstModule: BackgroundModule<StardustBurstConfig> = {
   defaultConfig,
   configSchema: stardustBurstConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

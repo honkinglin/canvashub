@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, retroHorizonConfigSchema, type RetroHorizonConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const retroHorizonModule: BackgroundModule<RetroHorizonConfig> = {
   id: 'retro-horizon',
@@ -13,5 +12,5 @@ export const retroHorizonModule: BackgroundModule<RetroHorizonConfig> = {
   defaultConfig,
   configSchema: retroHorizonConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

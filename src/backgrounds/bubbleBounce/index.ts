@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, bubbleBounceConfigSchema, type BubbleBounceConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const bubbleBounceModule: BackgroundModule<BubbleBounceConfig> = {
   id: 'bubble-bounce',
@@ -13,5 +12,5 @@ export const bubbleBounceModule: BackgroundModule<BubbleBounceConfig> = {
   defaultConfig,
   configSchema: bubbleBounceConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

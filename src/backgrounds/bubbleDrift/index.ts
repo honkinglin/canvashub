@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, bubbleDriftConfigSchema, type BubbleDriftConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const bubbleDriftModule: BackgroundModule<BubbleDriftConfig> = {
   id: 'bubble-drift',
@@ -13,5 +12,5 @@ export const bubbleDriftModule: BackgroundModule<BubbleDriftConfig> = {
   defaultConfig,
   configSchema: bubbleDriftConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

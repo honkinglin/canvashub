@@ -65,5 +65,6 @@ export interface BackgroundModule<T = ConfigRecord> {
   configSchema: ConfigSchemaItem[];
   defaultConfig: T;
   render: CanvasRenderFunction<T>;
-  generateCode: (config: T) => string;
+  /** Loads the snippet generator on demand: it embeds the bundled runtime source as a string. */
+  loadCodegen: () => Promise<(config: T) => string>;
 }

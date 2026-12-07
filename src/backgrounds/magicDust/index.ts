@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, magicDustConfigSchema, type MagicDustConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const magicDustModule: BackgroundModule<MagicDustConfig> = {
   id: 'magic-dust',
@@ -13,5 +12,5 @@ export const magicDustModule: BackgroundModule<MagicDustConfig> = {
   defaultConfig,
   configSchema: magicDustConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

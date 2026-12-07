@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, confettiConfigSchema, type ConfettiConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const confettiModule: BackgroundModule<ConfettiConfig> = {
   id: 'confetti',
@@ -13,5 +12,5 @@ export const confettiModule: BackgroundModule<ConfettiConfig> = {
   defaultConfig,
   configSchema: confettiConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

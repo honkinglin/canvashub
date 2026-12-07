@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, snowDriftConfigSchema, type SnowDriftConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const snowDriftModule: BackgroundModule<SnowDriftConfig> = {
   id: 'snow-drift',
@@ -13,5 +12,5 @@ export const snowDriftModule: BackgroundModule<SnowDriftConfig> = {
   defaultConfig,
   configSchema: snowDriftConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

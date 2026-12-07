@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, topoLinesConfigSchema, type TopoLinesConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const topoLinesModule: BackgroundModule<TopoLinesConfig> = {
   id: 'topo-lines',
@@ -13,5 +12,5 @@ export const topoLinesModule: BackgroundModule<TopoLinesConfig> = {
   defaultConfig,
   configSchema: topoLinesConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

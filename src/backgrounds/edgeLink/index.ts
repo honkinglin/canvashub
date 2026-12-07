@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, edgeLinkConfigSchema, type EdgeLinkConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const edgeLinkModule: BackgroundModule<EdgeLinkConfig> = {
   id: 'edge-link',
@@ -13,5 +12,5 @@ export const edgeLinkModule: BackgroundModule<EdgeLinkConfig> = {
   defaultConfig,
   configSchema: edgeLinkConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

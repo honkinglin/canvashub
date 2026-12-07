@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, dotCountdownConfigSchema, type DotCountdownConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const dotCountdownModule: BackgroundModule<DotCountdownConfig> = {
   id: 'dot-countdown',
@@ -13,5 +12,5 @@ export const dotCountdownModule: BackgroundModule<DotCountdownConfig> = {
   defaultConfig,
   configSchema: dotCountdownConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

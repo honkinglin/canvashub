@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, waveDotsConfigSchema, type WaveDotsConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const waveDotsModule: BackgroundModule<WaveDotsConfig> = {
   id: 'wave-dots',
@@ -13,5 +12,5 @@ export const waveDotsModule: BackgroundModule<WaveDotsConfig> = {
   defaultConfig,
   configSchema: waveDotsConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

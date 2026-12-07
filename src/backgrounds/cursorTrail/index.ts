@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, cursorTrailConfigSchema, type CursorTrailConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const cursorTrailModule: BackgroundModule<CursorTrailConfig> = {
   id: 'cursor-trail',
@@ -13,5 +12,5 @@ export const cursorTrailModule: BackgroundModule<CursorTrailConfig> = {
   defaultConfig,
   configSchema: cursorTrailConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

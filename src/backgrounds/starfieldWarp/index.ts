@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, starfieldWarpConfigSchema, type StarfieldWarpConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const starfieldWarpModule: BackgroundModule<StarfieldWarpConfig> = {
   id: 'starfield-warp',
@@ -13,5 +12,5 @@ export const starfieldWarpModule: BackgroundModule<StarfieldWarpConfig> = {
   defaultConfig,
   configSchema: starfieldWarpConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

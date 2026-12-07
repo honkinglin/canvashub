@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, particleConfigSchema, type ParticleConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const particleModule: BackgroundModule<ParticleConfig> = {
   id: 'particles',
@@ -13,5 +12,5 @@ export const particleModule: BackgroundModule<ParticleConfig> = {
   defaultConfig,
   configSchema: particleConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

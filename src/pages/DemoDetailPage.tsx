@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, Code, LayoutTemplate, Link2, PanelRightClose, RotateCcw, Settings2, SlidersHorizontal, Shuffle } from 'lucide-react';
 import { getBackgroundById } from '../backgrounds';
 import CanvasBackground from '../components/CanvasBackground';
 import ConfigPanel from '../components/ConfigPanel';
-import CodeRenderer from '../components/CodeRenderer';
 import { costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI, type Language } from '../ui/UIContext';
 import { configFromParams, configToParams, isDarkColor, randomizeConfig } from '../lib/effectConfig';
@@ -15,6 +14,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 type CodeFormat = 'html' | 'javascript';
 type Text = (typeof localeText)[Language];
+
+// The code view (syntax highlighter and each effect's snippet generator) loads only when opened.
+const CodeRenderer = lazy(() => import('../components/CodeRenderer'));
+
+const CodeSkeleton = () => <div className="min-h-48 flex-1 animate-pulse rounded-xl bg-[var(--surface-border)]" />;
 
 const extractScript = (code: string) => code.match(/<script>([\s\S]*?)<\/script>/i)?.[1]?.trim() ?? code;
 
@@ -63,6 +67,8 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const [pagePreview, setPagePreview] = useState(false);
   const [dim, setDim] = useState(20);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [codegen, setCodegen] = useState<{ id: string; generate: (config: ConfigRecord) => string } | null>(null);
+  const [wantCode, setWantCode] = useState(false);
 
   // Keep the URL in step with the controls so any state can be shared or bookmarked.
   useEffect(() => {
@@ -71,6 +77,22 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
     }, 250);
     return () => window.clearTimeout(timer);
   }, [config, bgModule.configSchema, defaults, setParams]);
+
+  // Fetch the snippet generator the first time the code tab is opened or hovered.
+  const codeRequested = wantCode || activeTab === 'code';
+  useEffect(() => {
+    if (!codeRequested) return;
+    let cancelled = false;
+    bgModule
+      .loadCodegen()
+      .then((generate) => {
+        if (!cancelled) setCodegen({ id: bgModule.id, generate });
+      })
+      .catch((error) => console.error('Failed to load code generator', error));
+    return () => {
+      cancelled = true;
+    };
+  }, [codeRequested, bgModule]);
 
   const handleConfigChange = (key: string, value: ConfigValue) => {
     setConfig((prev) => ({ ...prev, [key]: value }));
@@ -89,8 +111,8 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   };
 
   const localized = getBackgroundLocalized(language, bgModule.id, bgModule.name, bgModule.description);
-  const generatedCode = bgModule.generateCode(config);
-  const code = codeFormat === 'html' ? generatedCode : extractScript(generatedCode);
+  const generatedCode = codegen?.id === bgModule.id ? codegen.generate(config) : null;
+  const code = generatedCode && (codeFormat === 'html' ? generatedCode : extractScript(generatedCode));
   const background = typeof config.backgroundColor === 'string' ? config.backgroundColor : '#000000';
   const darkBackground = isDarkColor(background);
 
@@ -157,7 +179,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                   <Settings2 className="h-4 w-4" />
                   {text.tabConfig}
                 </TabsTrigger>
-                <TabsTrigger value="code" className="gap-1.5">
+                <TabsTrigger value="code" className="gap-1.5" onPointerEnter={() => setWantCode(true)} onFocus={() => setWantCode(true)}>
                   <Code className="h-4 w-4" />
                   {text.tabCode}
                 </TabsTrigger>
@@ -203,7 +225,13 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                 ))}
               </div>
               <p className="text-[13px] leading-relaxed text-[var(--text-muted)]">{text.codeHint}</p>
-              <CodeRenderer code={code} language={codeFormat} copyLabel={text.detailCopy} copiedLabel={text.detailCopied} />
+              {code ? (
+                <Suspense fallback={<CodeSkeleton />}>
+                  <CodeRenderer code={code} language={codeFormat} copyLabel={text.detailCopy} copiedLabel={text.detailCopied} />
+                </Suspense>
+              ) : (
+                <CodeSkeleton />
+              )}
             </TabsContent>
           </Tabs>
         </aside>

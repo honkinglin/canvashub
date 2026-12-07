@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, ambientFireworksConfigSchema, type AmbientFireworksConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const ambientFireworksModule: BackgroundModule<AmbientFireworksConfig> = {
   id: 'ambient-fireworks',
@@ -13,5 +12,5 @@ export const ambientFireworksModule: BackgroundModule<AmbientFireworksConfig> = 
   defaultConfig,
   configSchema: ambientFireworksConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

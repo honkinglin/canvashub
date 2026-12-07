@@ -1,7 +1,6 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, pixelGridTrailConfigSchema, type PixelGridTrailConfig } from './types';
 import { render } from './render';
-import { generateCode } from './codegen';
 
 export const pixelGridTrailModule: BackgroundModule<PixelGridTrailConfig> = {
   id: 'pixel-grid-trail',
@@ -13,5 +12,5 @@ export const pixelGridTrailModule: BackgroundModule<PixelGridTrailConfig> = {
   defaultConfig,
   configSchema: pixelGridTrailConfigSchema,
   render,
-  generateCode,
+  loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };
