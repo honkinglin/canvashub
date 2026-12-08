@@ -5,7 +5,11 @@
 </p>
 
 <p align="center">
-  A curated gallery of interactive canvas backgrounds, built for modern landing pages.
+  A collection of animated canvas backgrounds for websites. Tune each one live, then copy a standalone snippet into your page.
+</p>
+
+<p align="center">
+  <a href="https://honkinglin.github.io/canvashub/"><strong>Open the gallery →</strong></a>
 </p>
 
 <div style="display: flex; gap: 1rem;">
@@ -14,29 +18,65 @@
   <img width="30%" src="./docs/cursor-trail.png" alt="cursor-trail" />
 </div>
 
-## Why CanvasHub
+## What you get
 
-CanvasHub is designed as both:
+- **30 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
+- **Live controls** for colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
+- **Shareable state**: every change is kept in the URL, so a tuned effect is one link away.
+- **Copy-ready code**: a full HTML page or just the script, with no dependencies. It mounts on any `<canvas>` and follows the window size.
+- **Metadata to choose by**: each effect is tagged with how it reacts (ambient, pointer, click) and its per-frame cost, so you can filter for light effects on phones.
 
-- A **visual playground** for trying animated canvas backgrounds.
-- A **code generator** that outputs copy-ready HTML/JavaScript.
-- A **scalable architecture** for adding new effects with consistent APIs.
+## Effects
 
-If you are building portfolio sites, product pages, or campaign pages, this repo helps you ship high-quality background motion faster.
+| Effect | Category | Interaction | Cost | Description |
+| --- | --- | --- | --- | --- |
+| [Aurora Veil](https://honkinglin.github.io/canvashub/bg/aurora-veil) | Gradient | Ambient | Medium | Northern-lights curtains of thin glowing rays ripple slowly over a twinkling star field. |
+| [Mesh Glow](https://honkinglin.github.io/canvashub/bg/mesh-glow) | Gradient | Pointer | Medium | Large soft color blobs drift and blend like a living mesh gradient, gently following the pointer. Made to sit behind text. |
+| [Confetti Drift](https://honkinglin.github.io/canvashub/bg/confetti) | Particles | Pointer | Light | Colorful floating particles with gentle wind and mouse-driven horizontal flow. |
+| [Cursor Trail](https://honkinglin.github.io/canvashub/bg/cursor-trail) | Particles | Pointer | Medium | High-density micro particles with mouse-follow turbulence and cinematic trails. |
+| [Magic Dust](https://honkinglin.github.io/canvashub/bg/magic-dust) | Particles | Pointer | Light | Glowing dust blooms follow pointer movement while ambient particles drift softly in the background. |
+| [Orbit Trails](https://honkinglin.github.io/canvashub/bg/orbit-trails) | Particles | Pointer | Light | Mouse-following orbit particles with responsive radius boost and smooth motion trails. |
+| [Ambient Fireworks](https://honkinglin.github.io/canvashub/bg/ambient-fireworks) | Fireworks | Click | Light | Auto-bursting particle fireworks with trail fade, additive blending, and object pooling. |
+| [Classic Fireworks](https://honkinglin.github.io/canvashub/bg/classic-fireworks) | Fireworks | Click | Light | Rockets launch from the ground, burst into particles, and blend with bright additive trails. |
+| [Fireworks Burst](https://honkinglin.github.io/canvashub/bg/fireworks-burst) | Fireworks | Click | Light | Tap or click to emit colorful burst particles with an expanding shockwave ring. |
+| [Stardust Burst](https://honkinglin.github.io/canvashub/bg/stardust-burst) | Fireworks | Click | Light | Click or tap to trigger soft cosmic particle explosions with configurable glow and drift. |
+| [Bubble Bounce](https://honkinglin.github.io/canvashub/bg/bubble-bounce) | Nature | Ambient | Light | Outlined blue bubbles bounce across the viewport with clean kinetic motion and configurable glow-trail persistence. |
+| [Bubble Drift](https://honkinglin.github.io/canvashub/bg/bubble-drift) | Nature | Pointer | Medium | Soft glowing bubbles rise upward and gently repel from cursor movement for a calm ocean-like atmosphere. |
+| [Rain Shower](https://honkinglin.github.io/canvashub/bg/rain-shower) | Nature | Pointer | Medium | High-performance rain simulation with wind interaction, splash droplets, and object pooling. |
+| [Ripple Pond](https://honkinglin.github.io/canvashub/bg/ripple-pond) | Nature | Click | Light | Raindrops and clicks send rings spreading across dark still water, overlapping as they fade. |
+| [Snow Drift](https://honkinglin.github.io/canvashub/bg/snow-drift) | Nature | Pointer | Light | Soft snow particles drifting down with wind, sway, and optional pointer interaction. |
+| [Branch Lines](https://honkinglin.github.io/canvashub/bg/branch-lines) | Lines | Ambient | Heavy | Neon branching lines grow from center, split recursively, and paint colorful trails. |
+| [Edge Link](https://honkinglin.github.io/canvashub/bg/edge-link) | Lines | Pointer | Light | Dots drift in from the edges, pulse in alpha, and connect with nearby nodes plus cursor. |
+| [Flow Field](https://honkinglin.github.io/canvashub/bg/flow-field) | Lines | Pointer | Light | Hundreds of particles ride an invisible noise current, weaving silky trails; the pointer stirs a whirlpool. |
+| [Flow Triangles](https://honkinglin.github.io/canvashub/bg/flow-triangles) | Lines | Pointer | Light | Pointer-driven triangle particles flow through a procedural vector field with smooth color drift. |
+| [Network Particles](https://honkinglin.github.io/canvashub/bg/particles) | Lines | Pointer | Light | Interactive point-grid network with smooth drifting motion and cursor-aware glow. |
+| [Topographic Contours](https://honkinglin.github.io/canvashub/bg/topo-lines) | Lines | Pointer | Light | Contour lines of a slowly shifting noise terrain, traced live; the pointer raises a hill the lines flow around. |
+| [Retro Horizon](https://honkinglin.github.io/canvashub/bg/retro-horizon) | Geometry | Pointer | Medium | A glowing perspective grid scrolls toward you under a striped sun; the pointer slides the camera sideways. |
+| [Pixel Field](https://honkinglin.github.io/canvashub/bg/pixel-field) | Pixel | Pointer | Medium | Dense pixel grid that bends away from cursor force, with spring-back motion and optional interlaced rendering. |
+| [Pixel Grid Trail](https://honkinglin.github.io/canvashub/bg/pixel-grid-trail) | Pixel | Pointer | Medium | Dark pixel grid lit by colorful mouse trails that fade and spread across nearby cells. |
+| [Wave Dots](https://honkinglin.github.io/canvashub/bg/wave-dots) | Pixel | Pointer | Heavy | Oscillating dot matrix that expands around cursor proximity and flows like a living wave field. |
+| [Dot Countdown](https://honkinglin.github.io/canvashub/bg/dot-countdown) | Text | Ambient | Medium | Color dots scatter, gather into countdown numbers, then break apart in a loop. |
+| [Glyph Rain](https://honkinglin.github.io/canvashub/bg/glyph-rain) | Text | Pointer | Light | Columns of falling characters with bright heads and fading trails; choose the character set, and glyphs near the pointer light up. |
+| [Text Flow](https://honkinglin.github.io/canvashub/bg/text-flow) | Text | Ambient | Medium | Particles emit from text and drift through a configurable flow field and gravity. |
+| [Spiral Galaxy](https://honkinglin.github.io/canvashub/bg/spiral-galaxy) | Space | Pointer | Medium | Thousands of stars wheel around a glowing core in spiral arms; move the pointer to tilt the disk. |
+| [Starfield Warp](https://honkinglin.github.io/canvashub/bg/starfield-warp) | Space | Ambient | Medium | Retro 3D star tunnel with optional warp trails and depth-based perspective motion. |
 
-## Included Effects
+Cost is measured per frame on an 800×450 canvas against the other effects: **Light** is fine anywhere, **Medium** is fine on most devices, **Heavy** is best kept to desktop or small areas.
 
-| ID | Effect | Description |
-| --- | --- | --- |
-| `confetti` | Confetti Drift | Floating colorful particles with wind + pointer influence |
-| `text-flow` | Text Flow | Particles emitted from text in a flow-field |
-| `cursor-trail` | Cursor Trail | Dense micro-particles with cinematic trailing |
-| `edge-link` | Edge Link | Edge-spawned dots that pulse and connect by distance |
-| `particles` | Network Particles | Interactive point network with drift and cursor response |
-| `stardust-burst` | Stardust Burst | Soft cosmic burst particles with configurable decay |
-| `fireworks-burst` | Fireworks Burst | Click/tap explosion with ring shockwave |
+## Using an effect
 
-## Quick Start
+1. Open an effect in the [gallery](https://honkinglin.github.io/canvashub/) and adjust it.
+2. Open the **Code** tab and copy **Full HTML** for a standalone page, or **JS only** to paste into your own.
+3. The script exposes `CanvasHub.mount(canvas, config)`, which sizes the canvas to the window and returns `{ updateConfig, destroy }`.
+
+```html
+<canvas id="canvas" style="position: fixed; inset: 0; z-index: -1"></canvas>
+<script>
+  // pasted from the "JS only" view
+</script>
+```
+
+## Development
 
 ```bash
 npm install
@@ -45,8 +85,6 @@ npm run dev
 
 Then open the local Vite URL (usually `http://localhost:5173`).
 
-### Useful Scripts
-
 ```bash
 npm run dev      # local development
 npm run lint     # eslint
@@ -54,38 +92,44 @@ npm run build    # type-check + production build
 npm run preview  # preview production build
 ```
 
-## Project Structure
+## Project structure
 
 ```text
+plugins/
+  standalone-effect.ts  # `render.ts?standalone`: bundles an effect into a dependency-free script
+  route-pages.ts        # build step: a static page per effect, 404 fallback, sitemap
 src/
   backgrounds/
     <effect-name>/
-      types.ts     # typed config + control schema
-      render.ts    # runtime canvas renderer
-      codegen.ts   # copy-ready HTML/JS output
-      index.ts     # BackgroundModule registration
-    index.ts       # all effect modules
-  components/
-    CanvasBackground.tsx
-    ConfigPanel.tsx
-    CodeRenderer.tsx
-  pages/
-    GalleryPage.tsx
-    DemoDetailPage.tsx
-  i18n.ts
+      types.ts     # typed config, defaults and control schema
+      render.ts    # canvas renderer: the single source for both the site and the export
+      codegen.ts   # wraps the bundled renderer into a copy-ready HTML page
+      index.ts     # BackgroundModule: metadata, render, lazy codegen
+    index.ts       # registry of all effects
+  runtime/         # helpers shared by renderers and exports (math, color, noise, mount)
+  components/      # CanvasBackground, ConfigPanel, CodeRenderer, ...
+  lib/             # gallery autoplay, config <-> URL helpers
+  pages/           # GalleryPage, DemoDetailPage
+  i18n.ts          # English / Chinese text
   types/index.ts
 ```
 
-## Add Your Own Effect
+## Add your own effect
 
-1. Create `src/backgrounds/<your-effect>/`.
-2. Implement:
-   - `types.ts`: config interface + default config + config schema
-   - `render.ts`: animation loop + cleanup + `updateConfig`
-   - `codegen.ts`: copy-ready standalone snippet
-   - `index.ts`: export `BackgroundModule`
-3. Register module in [`src/backgrounds/index.ts`](./src/backgrounds/index.ts).
-4. Add i18n labels in [`src/i18n.ts`](./src/i18n.ts) if needed.
+1. Create `src/backgrounds/<your-effect>/` with:
+   - `types.ts`: config interface, `defaultConfig` and the control schema.
+   - `render.ts`: `render(canvas, ctx, config, options)` returning `{ cleanup, updateConfig }`. Read the size as `canvas.width / pixelRatio` and listen for pointer events on `options.pointerTarget` (falling back to the canvas), so gallery thumbnails can drive it.
+   - `codegen.ts`: `createStandaloneHtml({ title, config, runtime, backgroundColor })` with `runtime` imported from `./render.ts?standalone`.
+   - `index.ts`: the `BackgroundModule`, with `category`, `interaction`, `cost` and `loadCodegen: () => import('./codegen').then((m) => m.generateCode)`.
+2. Register it in [`src/backgrounds/index.ts`](./src/backgrounds/index.ts).
+3. Add the Chinese name, description and any new control labels in [`src/i18n.ts`](./src/i18n.ts).
+
+## Deployment
+
+Every push to `main` builds the site and publishes it to GitHub Pages through [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml). The build reads two optional environment variables:
+
+- `BASE_PATH`: the sub-path the site is served from, such as `/canvashub/` (defaults to `/`).
+- `SITE_URL`: the public URL, used for canonical links, share tags and `sitemap.xml`.
 
 ## Contributing
 
@@ -93,7 +137,7 @@ Issues and PRs are welcome.
 
 - Keep each new effect self-contained inside its own folder.
 - Avoid `any` where possible.
-- Ensure `npm run lint` and `npm run build` pass before PR.
+- Ensure `npm run lint` and `npm run build` pass before opening a PR.
 
 ## License
 

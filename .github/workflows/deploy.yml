@@ -28,8 +28,9 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-      # GitHub Pages has no SPA rewrites: serve the app for unknown paths such as /bg/<id>.
-      - run: cp dist/index.html dist/404.html
+          # Used for canonical links, share tags and sitemap.xml; the build also writes
+          # bg/<id>.html pages and the 404.html fallback (plugins/route-pages.ts).
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

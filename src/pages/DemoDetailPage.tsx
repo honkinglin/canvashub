@@ -22,6 +22,8 @@ const CodeSkeleton = () => <div className="min-h-48 flex-1 animate-pulse rounded
 
 const extractScript = (code: string) => code.match(/<script>([\s\S]*?)<\/script>/i)?.[1]?.trim() ?? code;
 
+const SITE_TITLE = 'CanvasHub - Beautiful Canvas Backgrounds';
+
 const glass =
   'border border-white/10 bg-[rgba(10,12,20,0.62)] text-white shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl';
 
@@ -111,6 +113,14 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   };
 
   const localized = getBackgroundLocalized(language, bgModule.id, bgModule.name, bgModule.description);
+
+  // Match the per-effect title its static page is served with (plugins/route-pages.ts).
+  useEffect(() => {
+    document.title = `${localized.name} - CanvasHub`;
+    return () => {
+      document.title = SITE_TITLE;
+    };
+  }, [localized.name]);
   const generatedCode = codegen?.id === bgModule.id ? codegen.generate(config) : null;
   const code = generatedCode && (codeFormat === 'html' ? generatedCode : extractScript(generatedCode));
   const background = typeof config.backgroundColor === 'string' ? config.backgroundColor : '#000000';

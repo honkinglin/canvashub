@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 import { standaloneEffect } from './plugins/standalone-effect'
+import { routePages } from './plugins/route-pages'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -13,5 +14,5 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
-  plugins: [standaloneEffect(), react(), tailwindcss()],
+  plugins: [standaloneEffect(), react(), tailwindcss(), routePages()],
 })
