@@ -6,6 +6,8 @@ import { standaloneEffect } from './plugins/standalone-effect'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Served from a sub-path on GitHub Pages (BASE_PATH=/canvashub/); root everywhere else.
+  base: process.env.BASE_PATH || '/',
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

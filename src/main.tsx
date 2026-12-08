@@ -8,7 +8,7 @@ import { UIProvider } from './ui/UIContext.tsx'
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <UIProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <App />
       </BrowserRouter>
     </UIProvider>

@@ -12,7 +12,7 @@ export default function Layout() {
       <header className="sticky top-0 z-50 w-full border-b bg-[var(--topbar-bg)] border-[color:var(--surface-border)] backdrop-blur-xl">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-2">
           <Link to="/" className="flex items-center gap-3 text-[var(--text-main)] hover:text-[#0864ef] transition-colors">
-            <img src="/logo.png" alt="CanvasHub Logo" className="w-8 h-8 rounded" />
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="CanvasHub Logo" className="w-8 h-8 rounded" />
             <span className="font-semibold text-lg tracking-tight">CanvasHub</span>
           </Link>
 
