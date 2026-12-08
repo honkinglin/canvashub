@@ -1,8 +1,9 @@
 import { useMemo, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, Feather, MousePointer2, MousePointerClick, Shuffle, Sparkles } from 'lucide-react';
+import { MousePointer2, MousePointerClick, Shuffle, Sparkles } from 'lucide-react';
 import { backgrounds } from '../backgrounds';
 import CanvasBackground from '../components/CanvasBackground';
+import ScreeningHero from '../components/ScreeningHero';
 import { categoryLabels, costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI } from '../ui/UIContext';
 import type { CanvasRenderFunction, ConfigRecord, EffectCategory, EffectCost, EffectInteraction } from '../types';
@@ -16,19 +17,14 @@ const INTERACTION_ICON = {
   click: MousePointerClick,
 } satisfies Record<EffectInteraction, unknown>;
 
-const COST_BARS: Record<EffectCost, number> = { low: 1, medium: 2, high: 3 };
-const COST_COLOR: Record<EffectCost, string> = {
-  low: 'bg-emerald-400',
-  medium: 'bg-amber-400',
-  high: 'bg-rose-400',
-};
+const COST_LEVEL: Record<EffectCost, number> = { low: 1, medium: 2, high: 3 };
 
 const isCategory = (value: string | null): value is EffectCategory =>
   CATEGORY_ORDER.includes(value as EffectCategory);
 const isInteraction = (value: string | null): value is EffectInteraction =>
   INTERACTION_ORDER.includes(value as EffectInteraction);
 
-function Chip({
+function Filter({
   active,
   onClick,
   children,
@@ -45,10 +41,10 @@ function Chip({
       onClick={onClick}
       title={title}
       aria-pressed={active}
-      className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] transition-colors ${
+      className={`shrink-0 inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1.5 text-[14px] transition-colors ${
         active
-          ? 'border-transparent bg-[var(--text-main)] text-[var(--bg-main)]'
-          : 'border-[var(--surface-border)] text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-[var(--text-muted)]'
+          ? 'bg-[var(--text-main)] text-[var(--bg-main)]'
+          : 'text-[var(--text-muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--text-main)]'
       }`}
     >
       {children}
@@ -56,19 +52,17 @@ function Chip({
   );
 }
 
-function CostMeter({ cost, label }: { cost: EffectCost; label: string }) {
+/** Three short bars, as many lit as the effect's cost level. */
+function CostMark({ cost, label }: { cost: EffectCost; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5" title={label}>
-      <span className="flex items-end gap-[2px]" aria-hidden>
-        {[1, 2, 3].map((bar) => (
-          <span
-            key={bar}
-            className={`w-[3px] rounded-full ${bar <= COST_BARS[cost] ? COST_COLOR[cost] : 'bg-[var(--surface-border)]'}`}
-            style={{ height: 4 + bar * 3 }}
-          />
-        ))}
-      </span>
-      <span>{label}</span>
+    <span className="inline-flex items-end gap-[2px]" title={label} aria-label={label} role="img">
+      {[1, 2, 3].map((bar) => (
+        <span
+          key={bar}
+          className={`w-[3px] ${bar <= COST_LEVEL[cost] ? 'bg-white' : 'bg-white/25'}`}
+          style={{ height: 3 + bar * 3 }}
+        />
+      ))}
     </span>
   );
 }
@@ -89,7 +83,7 @@ export default function GalleryPage() {
     const next = new URLSearchParams(params);
     if (value === null) next.delete(key);
     else next.set(key, value);
-    setParams(next, { replace: true });
+    setParams(next, { replace: true, preventScrollReset: true });
   };
 
   const categoryCounts = useMemo(() => {
@@ -112,124 +106,104 @@ export default function GalleryPage() {
   };
 
   return (
-    <div className="pb-20">
-      <section className="container mx-auto px-4 pt-10 md:pt-14 pb-6">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-3xl">
-            <p className={`font-mono text-[11px] text-[var(--text-muted)] ${language === 'en' ? 'uppercase tracking-[0.18em]' : 'tracking-wide'}`}>
-              {backgrounds.length} {text.galleryEyebrow}
-            </p>
-            <h1 className="display-title mt-3 text-3xl md:text-[44px] leading-[1.1] text-[var(--text-main)]">
-              {text.galleryTitle}
-            </h1>
-            <p className="mt-3 text-[15px] leading-relaxed text-[var(--text-muted)]">{text.gallerySubtitle}</p>
-          </div>
-          <button
-            type="button"
-            onClick={goRandom}
-            className="self-start md:self-auto inline-flex items-center gap-2 rounded-full bg-[var(--accent-strong)] px-4 py-2 text-sm font-medium text-white transition hover:brightness-110"
-          >
-            <Shuffle className="h-4 w-4" />
-            {text.randomEffect}
-          </button>
-        </div>
-      </section>
+    <div className="pb-px">
+      <ScreeningHero language={language} total={backgrounds.length} />
 
-      <div className="sticky top-16 z-40 border-y border-[var(--surface-border)] bg-[var(--topbar-bg)] backdrop-blur-xl">
-        <div className="container mx-auto px-4 py-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar">
-            <Chip active={!category} onClick={() => setFilter('category', null)}>
+      <div id="effects" className="sticky top-16 z-40 scroll-mt-16 border-b border-[var(--line)] bg-[var(--topbar-bg)] backdrop-blur-xl">
+        <div className="flex flex-col gap-1 px-3 py-2 md:px-8 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+          <div className="-mx-3 flex gap-0.5 overflow-x-auto px-3 no-scrollbar">
+            <Filter active={!category} onClick={() => setFilter('category', null)}>
               {text.filterAll}
-              <span className="font-mono text-[11px] opacity-60">{backgrounds.length}</span>
-            </Chip>
+              <sup className="text-[10px] opacity-60">{backgrounds.length}</sup>
+            </Filter>
             {CATEGORY_ORDER.filter((key) => categoryCounts.has(key)).map((key) => (
-              <Chip key={key} active={category === key} onClick={() => setFilter('category', category === key ? null : key)}>
+              <Filter key={key} active={category === key} onClick={() => setFilter('category', category === key ? null : key)}>
                 {categoryLabels[language][key]}
-                <span className="font-mono text-[11px] opacity-60">{categoryCounts.get(key)}</span>
-              </Chip>
+                <sup className="text-[10px] opacity-60">{categoryCounts.get(key)}</sup>
+              </Filter>
             ))}
           </div>
-          <div className="-mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar">
+          <div className="-mx-3 flex items-center gap-0.5 overflow-x-auto px-3 no-scrollbar">
             {INTERACTION_ORDER.map((key) => {
               const Icon = INTERACTION_ICON[key];
               return (
-                <Chip
+                <Filter
                   key={key}
                   active={interaction === key}
                   onClick={() => setFilter('interaction', interaction === key ? null : key)}
                 >
                   <Icon className="h-3.5 w-3.5" />
                   {interactionLabels[language][key]}
-                </Chip>
+                </Filter>
               );
             })}
-            <span className="mx-1 w-px shrink-0 self-stretch bg-[var(--surface-border)]" />
-            <Chip active={lightOnly} onClick={() => setFilter('light', lightOnly ? null : '1')} title={text.filterLightOnlyHint}>
-              <Feather className="h-3.5 w-3.5" />
+            <span className="mx-2 h-4 w-px shrink-0 bg-[var(--line)]" />
+            <Filter active={lightOnly} onClick={() => setFilter('light', lightOnly ? null : '1')} title={text.filterLightOnlyHint}>
               {text.filterLightOnly}
-            </Chip>
+            </Filter>
+            <span className="mx-2 h-4 w-px shrink-0 bg-[var(--line)]" />
+            <button
+              type="button"
+              onClick={goRandom}
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1.5 text-[14px] text-[var(--text-main)] transition-colors hover:bg-[var(--surface-soft)]"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+              {text.randomEffect}
+            </button>
           </div>
         </div>
       </div>
 
-      <section className="container mx-auto px-4 pt-8">
-        {visible.length === 0 ? (
-          <div className="py-24 text-center">
-            <p className="text-[var(--text-muted)]">{text.noResults}</p>
-            <button
-              type="button"
-              onClick={() => setParams(new URLSearchParams(), { replace: true })}
-              className="mt-4 text-sm font-medium text-[var(--accent-strong)] hover:underline"
-            >
-              {text.resetFilters}
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
-            {visible.map((bg, index) => {
-              const localized = getBackgroundLocalized(language, bg.id, bg.name, bg.description);
-              const InteractionIcon = INTERACTION_ICON[bg.interaction];
-              return (
+      {visible.length === 0 ? (
+        <div className="px-5 py-28 text-center">
+          <p className="text-[var(--text-muted)]">{text.noResults}</p>
+          <button
+            type="button"
+            onClick={() => setParams(new URLSearchParams(), { replace: true, preventScrollReset: true })}
+            className="mt-4 rounded-[3px] bg-[var(--text-main)] px-4 py-2 text-sm font-medium text-[var(--bg-main)]"
+          >
+            {text.resetFilters}
+          </button>
+        </div>
+      ) : (
+        <ul className="grid grid-cols-1 gap-[2px] pt-[2px] sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          {visible.map((bg) => {
+            const localized = getBackgroundLocalized(language, bg.id, bg.name, bg.description);
+            const InteractionIcon = INTERACTION_ICON[bg.interaction];
+            return (
+              <li key={bg.id}>
                 <Link
-                  key={bg.id}
                   to={`/bg/${bg.id}`}
-                  className="group reveal block outline-none"
-                  style={{ animationDelay: `${Math.min(index, 9) * 45}ms` }}
+                  className="group relative block aspect-[16/11] overflow-hidden bg-black text-white outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
                 >
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#05070f] ring-1 ring-[var(--surface-border)] transition duration-300 group-hover:ring-2 group-hover:ring-[var(--accent-strong)] group-focus-visible:ring-2 group-focus-visible:ring-[var(--accent-strong)]">
-                    <CanvasBackground
-                      config={bg.defaultConfig as ConfigRecord}
-                      renderFn={bg.render as CanvasRenderFunction<ConfigRecord>}
-                      autoplay={bg.interaction}
-                      renderScale={2}
-                      pauseWhenOffscreen
-                    />
-                    <span className="pointer-events-none absolute right-3 top-3 inline-flex translate-y-1 items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white opacity-0 backdrop-blur transition duration-200 group-hover:translate-y-0 group-hover:opacity-100">
-                      {text.openEffect}
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                  <div className="mt-3">
-                    <div className="flex items-center justify-between gap-4">
-                      <h2 className="truncate font-medium text-[var(--text-main)] transition-colors group-hover:text-[var(--accent-strong)]">
-                        {localized.name}
-                      </h2>
-                      <div className="flex shrink-0 items-center gap-3 font-mono text-[11px] text-[var(--text-muted)]">
-                        <span className="inline-flex items-center gap-1" title={interactionLabels[language][bg.interaction]}>
-                          <InteractionIcon className="h-3.5 w-3.5" />
-                          {interactionLabels[language][bg.interaction]}
-                        </span>
-                        <CostMeter cost={bg.cost} label={costLabels[language][bg.cost]} />
-                      </div>
+                  <CanvasBackground
+                    config={bg.defaultConfig as ConfigRecord}
+                    renderFn={bg.render as CanvasRenderFunction<ConfigRecord>}
+                    autoplay={bg.interaction}
+                    renderScale={2}
+                    pauseWhenOffscreen
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/85 to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-4 pb-3.5">
+                    <div className="min-w-0">
+                      <h2 className="display-title truncate text-[30px] font-bold leading-none tracking-wide">{localized.name}</h2>
+                      <p className="mt-1.5 line-clamp-1 max-h-0 text-[13px] text-white/75 opacity-0 transition-all duration-300 group-hover:max-h-6 group-hover:opacity-100 group-focus-visible:max-h-6 group-focus-visible:opacity-100">
+                        {localized.description}
+                      </p>
                     </div>
-                    <p className="mt-1 line-clamp-1 text-[13px] text-[var(--text-muted)]">{localized.description}</p>
+                    <div className="flex shrink-0 items-center gap-3 pb-1 text-white/80">
+                      <span title={interactionLabels[language][bg.interaction]} aria-label={interactionLabels[language][bg.interaction]} role="img">
+                        <InteractionIcon className="h-4 w-4" />
+                      </span>
+                      <CostMark cost={bg.cost} label={costLabels[language][bg.cost]} />
+                    </div>
                   </div>
                 </Link>
-              );
-            })}
-          </div>
-        )}
-      </section>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

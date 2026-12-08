@@ -9,6 +9,12 @@ interface CodeRendererProps {
   copiedLabel?: string;
 }
 
+const FILE_NAMES: Record<NonNullable<CodeRendererProps['language']>, string> = {
+  html: 'index.html',
+  javascript: 'canvashub.js',
+  tsx: 'Background.tsx',
+};
+
 export default function CodeRenderer({ code, language = 'tsx', copyLabel = 'Copy', copiedLabel = 'Copied!' }: CodeRendererProps) {
   const [copied, setCopied] = useState(false);
 
@@ -23,21 +29,19 @@ export default function CodeRenderer({ code, language = 'tsx', copyLabel = 'Copy
   };
 
   return (
-    <div className="relative group rounded-2xl overflow-hidden bg-[#0b1220] border border-black/10 shadow-[0_8px_30px_rgba(15,23,42,0.2)]">
-      <div className="flex items-center justify-between px-4 py-2 bg-[#111827] border-b border-white/10">
-        <div className="flex gap-2">
-          <div className="w-3 h-3 rounded-full bg-[#f97316]"></div>
-          <div className="w-3 h-3 rounded-full bg-[#facc15]"></div>
-          <div className="w-3 h-3 rounded-full bg-[#22c55e]"></div>
-        </div>
+    <div className="relative overflow-hidden rounded-[3px] bg-[#0d0d0c] text-[#edebe6]">
+      <div className="flex items-center justify-between border-b border-white/10 py-1.5 pl-4 pr-1.5">
+        <span className="text-[13px] text-white/60">{FILE_NAMES[language]}</span>
         <button
           onClick={handleCopy}
-          className="text-slate-300 hover:text-white transition-colors flex items-center gap-1.5 text-xs font-medium bg-white/5 hover:bg-white/10 px-2.5 py-1 rounded-md"
+          className={`flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-[13px] font-medium transition-colors ${
+            copied ? 'bg-[#edebe6] text-black' : 'text-white/85 hover:bg-white/10 hover:text-white'
+          }`}
         >
           {copied ? (
             <>
-              <Check className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-emerald-400">{copiedLabel}</span>
+              <Check className="w-3.5 h-3.5" />
+              <span>{copiedLabel}</span>
             </>
           ) : (
             <>
@@ -47,8 +51,8 @@ export default function CodeRenderer({ code, language = 'tsx', copyLabel = 'Copy
           )}
         </button>
       </div>
-      <div className="p-4 overflow-x-auto text-sm font-mono">
-        <Highlight theme={themes.nightOwl} code={code} language={language}>
+      <div className="overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed">
+        <Highlight theme={themes.vsDark} code={code} language={language}>
           {({ className, style, tokens, getLineProps, getTokenProps }) => (
             <pre className={className} style={{ ...style, backgroundColor: 'transparent' }}>
               {tokens.map((line, i) => (

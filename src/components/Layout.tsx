@@ -1,4 +1,5 @@
-import { Outlet, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Github, MoonStar, SunMedium } from 'lucide-react';
 import { localeText } from '../i18n';
 import { useUI } from '../ui/UIContext';
@@ -6,30 +7,52 @@ import { useUI } from '../ui/UIContext';
 export default function Layout() {
   const { language, setLanguage, theme, toggleTheme } = useUI();
   const text = localeText[language];
+  const { pathname } = useLocation();
+  const isHome = pathname === '/';
+  const [atTop, setAtTop] = useState(true);
+  const overHero = isHome && atTop;
+
+  // On the home page the header floats transparently over the top of the screening hero
+  // and turns solid as soon as the page scrolls, before it can run into the wordmark.
+  useEffect(() => {
+    if (!isHome) return;
+    const update = () => setAtTop(window.scrollY < 24);
+    const frame = requestAnimationFrame(update);
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [isHome]);
+
+  const toggleClass = (active: boolean) =>
+    `px-1.5 py-1 transition-colors ${active ? 'text-[var(--text-main)]' : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'}`;
 
   return (
     <div className="min-h-screen flex flex-col relative">
-      <header className="sticky top-0 z-50 w-full border-b bg-[var(--topbar-bg)] border-[color:var(--surface-border)] backdrop-blur-xl">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-2">
-          <Link to="/" className="flex items-center gap-3 text-[var(--text-main)] hover:text-[#0864ef] transition-colors">
-            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="CanvasHub Logo" className="w-8 h-8 rounded" />
-            <span className="font-semibold text-lg tracking-tight">CanvasHub</span>
+      <header
+        data-over-hero={overHero ? '' : undefined}
+        className={`site-header top-0 z-50 w-full transition-colors duration-300 ${isHome ? 'fixed' : 'sticky'} ${
+          overHero ? 'border-b border-transparent bg-transparent' : 'border-b border-[var(--line)] bg-[var(--topbar-bg)] backdrop-blur-xl'
+        }`}
+      >
+        <div className="flex h-16 items-center justify-between gap-4 px-5 md:px-10">
+          <Link to="/" className="flex items-center gap-2.5 text-[var(--text-main)]">
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="h-7 w-7 rounded-[3px]" />
+            <span className="display-title text-[26px] font-bold leading-none tracking-wide">CanvasHub</span>
           </Link>
 
-          <nav className="flex items-center gap-2 md:gap-3">
-            <div className="ui-pill rounded-full p-1 flex items-center gap-1">
-              <button
-                onClick={() => setLanguage('zh')}
-                aria-label={text.navLanguageToggle}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${language === 'zh' ? 'ui-pill-active' : ''}`}
-              >
+          <nav className="flex items-center gap-3 text-[14px] md:gap-5">
+            <div className="flex items-center" role="group" aria-label={text.navLanguageToggle}>
+              <button onClick={() => setLanguage('zh')} aria-pressed={language === 'zh'} className={toggleClass(language === 'zh')}>
                 {text.langZh}
               </button>
-              <button
-                onClick={() => setLanguage('en')}
-                aria-label={text.navLanguageToggle}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors ${language === 'en' ? 'ui-pill-active' : ''}`}
-              >
+              <span className="text-[var(--text-muted)]" aria-hidden>
+                /
+              </span>
+              <button onClick={() => setLanguage('en')} aria-pressed={language === 'en'} className={toggleClass(language === 'en')}>
                 {text.langEn}
               </button>
             </div>
@@ -37,10 +60,10 @@ export default function Layout() {
             <button
               onClick={toggleTheme}
               aria-label={text.navThemeToggle}
-              className="ui-pill rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors hover:text-[var(--text-main)] flex items-center gap-1.5"
+              title={theme === 'dark' ? text.themeDark : text.themeLight}
+              className="p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)]"
             >
-              {theme === 'dark' ? <MoonStar className="w-3.5 h-3.5" /> : <SunMedium className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">{theme === 'dark' ? text.themeDark : text.themeLight}</span>
+              {theme === 'dark' ? <MoonStar className="h-4 w-4" /> : <SunMedium className="h-4 w-4" />}
             </button>
 
             <a
@@ -48,9 +71,9 @@ export default function Layout() {
               target="_blank"
               rel="noreferrer"
               aria-label={text.navGithubLabel}
-              className="text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors ui-pill p-2 rounded-full"
+              className="p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)]"
             >
-              <Github className="w-5 h-5" />
+              <Github className="h-[18px] w-[18px]" />
             </a>
           </nav>
         </div>

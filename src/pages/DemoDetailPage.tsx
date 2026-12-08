@@ -1,16 +1,15 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, Code, LayoutTemplate, Link2, PanelRightClose, RotateCcw, Settings2, SlidersHorizontal, Shuffle } from 'lucide-react';
+import { ArrowLeft, Check, LayoutTemplate, Link2, MousePointer2, MousePointerClick, PanelRightClose, RotateCcw, SlidersHorizontal, Shuffle, Sparkles } from 'lucide-react';
 import { getBackgroundById } from '../backgrounds';
 import CanvasBackground from '../components/CanvasBackground';
 import ConfigPanel from '../components/ConfigPanel';
 import { costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI, type Language } from '../ui/UIContext';
 import { configFromParams, configToParams, isDarkColor, randomizeConfig } from '../lib/effectConfig';
-import type { BackgroundModule, CanvasRenderFunction, ConfigRecord, ConfigValue } from '../types';
+import type { BackgroundModule, CanvasRenderFunction, ConfigRecord, ConfigValue, EffectInteraction } from '../types';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 type CodeFormat = 'html' | 'javascript';
 type Text = (typeof localeText)[Language];
@@ -18,14 +17,40 @@ type Text = (typeof localeText)[Language];
 // The code view (syntax highlighter and each effect's snippet generator) loads only when opened.
 const CodeRenderer = lazy(() => import('../components/CodeRenderer'));
 
-const CodeSkeleton = () => <div className="min-h-48 flex-1 animate-pulse rounded-xl bg-[var(--surface-border)]" />;
+const CodeSkeleton = () => <div className="min-h-48 flex-1 animate-pulse rounded-[3px] bg-[var(--surface-soft)]" />;
 
 const extractScript = (code: string) => code.match(/<script>([\s\S]*?)<\/script>/i)?.[1]?.trim() ?? code;
 
 const SITE_TITLE = 'CanvasHub - Beautiful Canvas Backgrounds';
 
-const glass =
-  'border border-white/10 bg-[rgba(10,12,20,0.62)] text-white shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl';
+const INTERACTION_ICON = {
+  none: Sparkles,
+  hover: MousePointer2,
+  click: MousePointerClick,
+} satisfies Record<EffectInteraction, unknown>;
+
+function PanelAction({
+  onClick,
+  icon,
+  children,
+  className = '',
+}: {
+  onClick: () => void;
+  icon: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1.5 text-[14px] text-[var(--text-main)] transition-colors hover:bg-[var(--surface-soft)] ${className}`}
+    >
+      {icon}
+      {children}
+    </button>
+  );
+}
 
 /** A sample landing page laid over the effect, to judge readability before using it. */
 function MockPage({ text, dark, dim, inset }: { text: Text; dark: boolean; dim: number; inset: boolean }) {
@@ -34,7 +59,7 @@ function MockPage({ text, dark, dim, inset }: { text: Text; dark: boolean; dim: 
   return (
     <div className="pointer-events-none absolute inset-0">
       <div className="absolute inset-0" style={{ background: dark ? '#000' : '#fff', opacity: dim / 100 }} />
-      <div className={`relative flex h-full flex-col px-6 md:px-12 ${inset ? 'lg:pr-[424px]' : ''} ${fg}`}>
+      <div className={`relative flex h-full flex-col px-6 md:px-12 ${inset ? 'lg:pr-[468px]' : ''} ${fg}`}>
         <div className="mt-16 flex h-14 items-center justify-between md:mt-20">
           <span className="font-semibold tracking-tight">Acme</span>
           <div className={`hidden gap-6 text-sm sm:flex ${muted}`}>
@@ -44,10 +69,10 @@ function MockPage({ text, dark, dim, inset }: { text: Text; dark: boolean; dim: 
           </div>
         </div>
         <div className="flex flex-1 flex-col items-center justify-center pb-24 text-center">
-          <h2 className="display-title max-w-3xl text-3xl leading-tight md:text-6xl">{text.mockTitle}</h2>
+          <h2 className="max-w-3xl text-3xl font-semibold leading-tight tracking-tight md:text-6xl">{text.mockTitle}</h2>
           <p className={`mt-5 max-w-xl text-base md:text-lg ${muted}`}>{text.mockSubtitle}</p>
           <div className="mt-8 flex gap-3">
-            <span className="rounded-full bg-[var(--accent-strong)] px-5 py-2.5 text-sm font-medium text-white">{text.mockPrimary}</span>
+            <span className={`rounded-full px-5 py-2.5 text-sm font-medium ${dark ? 'bg-white text-black' : 'bg-black text-white'}`}>{text.mockPrimary}</span>
             <span className={`rounded-full border px-5 py-2.5 text-sm font-medium ${dark ? 'border-white/30' : 'border-black/20'}`}>
               {text.mockSecondary}
             </span>
@@ -126,33 +151,39 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const background = typeof config.backgroundColor === 'string' ? config.backgroundColor : '#000000';
   const darkBackground = isDarkColor(background);
 
+  const InteractionIcon = INTERACTION_ICON[bgModule.interaction];
+  const onCanvas = darkBackground ? 'text-white [text-shadow:0_1px_14px_rgba(0,0,0,0.45)]' : 'text-black [text-shadow:0_1px_14px_rgba(255,255,255,0.5)]';
+
   return (
     <div className="relative h-[calc(100dvh-64px)] overflow-hidden" style={{ background }}>
       <CanvasBackground config={config} renderFn={bgModule.render as CanvasRenderFunction<ConfigRecord>} />
 
       {pagePreview && <MockPage text={text} dark={darkBackground} dim={dim} inset={panelOpen} />}
 
-      {/* Title */}
-      <div className={`absolute left-3 top-3 z-20 flex max-w-[calc(100%-1.5rem)] items-center gap-3 rounded-2xl py-1.5 pl-1.5 pr-4 md:left-4 md:top-4 ${glass}`}>
-        <Link
-          to="/"
-          aria-label={text.backToGallery}
-          title={text.backToGallery}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-white/80 transition hover:bg-white/10 hover:text-white"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Link>
-        <div className="min-w-0">
-          <h1 className="truncate text-sm font-semibold">{localized.name}</h1>
-          <p className="truncate font-mono text-[10px] text-white/60">
-            {interactionLabels[language][bgModule.interaction]} · {costLabels[language][bgModule.cost]}
+      {/* Title, set straight on the effect like the home page wordmark */}
+      {!pagePreview && (
+        <div className={`pointer-events-none absolute left-5 top-5 z-20 max-w-[calc(100%-2.5rem)] md:left-8 md:top-7 ${panelOpen ? 'lg:max-w-[calc(100%-470px)]' : ''} ${onCanvas}`}>
+          <Link
+            to="/"
+            className="pointer-events-auto inline-flex items-center gap-1.5 text-[14px] opacity-80 transition-opacity hover:opacity-100"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {text.backToGallery}
+          </Link>
+          <h1 className="display-title mt-3 text-[clamp(3rem,7vw,6.5rem)] font-extrabold uppercase">{localized.name}</h1>
+          <p className="mt-3 flex items-center gap-4 text-[14px] opacity-85">
+            <span className="inline-flex items-center gap-1.5">
+              <InteractionIcon className="h-4 w-4" />
+              {interactionLabels[language][bgModule.interaction]}
+            </span>
+            <span>{costLabels[language][bgModule.cost]}</span>
           </p>
         </div>
-      </div>
+      )}
 
       {/* View toolbar */}
       <div
-        className={`absolute bottom-3 left-3 z-20 flex items-center gap-1 rounded-2xl p-1.5 md:bottom-4 md:left-4 ${glass} ${
+        className={`absolute bottom-4 left-4 z-20 flex items-center gap-1 rounded-[4px] border border-[var(--surface-border)] bg-[var(--surface)] p-1 text-[var(--text-main)] backdrop-blur-xl md:bottom-6 md:left-8 ${
           panelOpen ? 'max-lg:hidden' : ''
         }`}
       >
@@ -161,8 +192,8 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
           onClick={() => setPagePreview((value) => !value)}
           aria-pressed={pagePreview}
           title={text.pagePreviewHint}
-          className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-[13px] transition ${
-            pagePreview ? 'bg-white text-[#0a0c14]' : 'text-white/85 hover:bg-white/10'
+          className={`inline-flex items-center gap-2 rounded-[3px] px-3 py-2 text-[14px] transition-colors ${
+            pagePreview ? 'bg-[var(--text-main)] text-[var(--bg-main)]' : 'hover:bg-[var(--surface-soft)]'
           }`}
         >
           <LayoutTemplate className="h-4 w-4" />
@@ -170,71 +201,96 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
         </button>
         {pagePreview && (
           <div className="flex items-center gap-3 px-3">
-            <span className="text-[12px] text-white/70">{text.dimLabel}</span>
+            <span className="text-[13px] text-[var(--text-muted)]">{text.dimLabel}</span>
             <Slider className="w-28" min={0} max={80} step={1} value={[dim]} onValueChange={(next) => setDim(next[0] ?? dim)} />
-            <span className="w-8 font-mono text-[11px] tabular-nums text-white/70">{dim}%</span>
+            <span className="w-9 text-right text-[13px] tabular-nums text-[var(--text-muted)]">{dim}%</span>
           </div>
         )}
       </div>
 
       {/* Controls drawer */}
       {panelOpen ? (
-        <aside
-          className="absolute inset-x-2 bottom-2 z-30 flex max-h-[62%] flex-col overflow-hidden rounded-2xl border border-[var(--surface-border)] bg-[var(--surface)] shadow-[0_18px_50px_rgba(0,0,0,0.35)] backdrop-blur-xl lg:inset-x-auto lg:bottom-4 lg:right-4 lg:top-4 lg:max-h-none lg:w-[392px]"
-        >
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'config' | 'code')} className="flex min-h-0 flex-1 flex-col gap-0">
-            <div className="flex items-center gap-2 border-b border-[var(--surface-border)] p-2">
-              <TabsList className="grid flex-1 grid-cols-2">
-                <TabsTrigger value="config" className="gap-1.5">
-                  <Settings2 className="h-4 w-4" />
-                  {text.tabConfig}
-                </TabsTrigger>
-                <TabsTrigger value="code" className="gap-1.5" onPointerEnter={() => setWantCode(true)} onFocus={() => setWantCode(true)}>
-                  <Code className="h-4 w-4" />
-                  {text.tabCode}
-                </TabsTrigger>
-              </TabsList>
-              <Button size="icon" variant="ghost" onClick={() => setPanelOpen(false)} aria-label={text.hideControls} title={text.hideControls}>
-                <PanelRightClose className="h-4 w-4" />
-              </Button>
+        <aside className="absolute inset-x-2 bottom-2 z-30 flex max-h-[62%] flex-col overflow-hidden rounded-[4px] border border-[var(--surface-border)] bg-[var(--surface)] text-[var(--text-main)] backdrop-blur-xl lg:inset-x-auto lg:bottom-4 lg:right-4 lg:top-4 lg:max-h-none lg:w-[420px]">
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pl-5 pr-2">
+            <div role="tablist" aria-label={localized.name} className="flex gap-6">
+              {(
+                [
+                  ['config', text.tabConfig],
+                  ['code', text.tabCode],
+                ] as const
+              ).map(([tab, label]) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  id={`tab-${tab}`}
+                  aria-selected={activeTab === tab}
+                  aria-controls={`panel-${tab}`}
+                  onClick={() => setActiveTab(tab)}
+                  onPointerEnter={tab === 'code' ? () => setWantCode(true) : undefined}
+                  onFocus={tab === 'code' ? () => setWantCode(true) : undefined}
+                  className={`display-title -mb-px border-b-2 pb-2.5 pt-3.5 text-[24px] font-bold tracking-wide transition-colors ${
+                    activeTab === tab
+                      ? 'border-[var(--text-main)] text-[var(--text-main)]'
+                      : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-main)]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
+            <button
+              type="button"
+              onClick={() => setPanelOpen(false)}
+              aria-label={text.hideControls}
+              title={text.hideControls}
+              className="grid h-9 w-9 place-items-center rounded-[3px] text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--text-main)]"
+            >
+              <PanelRightClose className="h-4 w-4" />
+            </button>
+          </div>
 
-            <TabsContent value="config" className="flex min-h-0 flex-1 flex-col">
-              <div className="flex items-center gap-1 border-b border-[var(--surface-border)] px-3 py-2">
-                <Button size="sm" variant="ghost" onClick={() => setConfig({ ...defaults })} className="gap-1.5">
-                  <RotateCcw className="h-3.5 w-3.5" />
+          {activeTab === 'config' ? (
+            <div role="tabpanel" id="panel-config" aria-labelledby="tab-config" className="flex min-h-0 flex-1 flex-col">
+              <div className="flex items-center gap-1 border-b border-[var(--line)] px-3 py-1.5">
+                <PanelAction onClick={() => setConfig({ ...defaults })} icon={<RotateCcw className="h-3.5 w-3.5" />}>
                   {text.resetConfig}
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => setConfig(randomizeConfig(bgModule.configSchema, defaults))} className="gap-1.5">
-                  <Shuffle className="h-3.5 w-3.5" />
+                </PanelAction>
+                <PanelAction onClick={() => setConfig(randomizeConfig(bgModule.configSchema, defaults))} icon={<Shuffle className="h-3.5 w-3.5" />}>
                   {text.randomizeConfig}
-                </Button>
-                <Button size="sm" variant="ghost" onClick={copyLink} className="ml-auto gap-1.5">
-                  {linkCopied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Link2 className="h-3.5 w-3.5" />}
+                </PanelAction>
+                <PanelAction
+                  onClick={copyLink}
+                  icon={linkCopied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
+                  className="ml-auto"
+                >
                   {linkCopied ? text.linkCopied : text.shareLink}
-                </Button>
+                </PanelAction>
               </div>
-              <div className="flex-1 overflow-y-auto p-4">
+              <div className="flex-1 overflow-y-auto px-5 py-5">
                 <ConfigPanel schema={bgModule.configSchema} config={config} onChange={handleConfigChange} language={language} />
               </div>
-            </TabsContent>
-
-            <TabsContent value="code" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
-              <div className="flex rounded-full border border-[var(--surface-border)] p-1 self-start">
+            </div>
+          ) : (
+            <div role="tabpanel" id="panel-code" aria-labelledby="tab-code" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
+              <div className="flex gap-1 self-start" role="group">
                 {(['html', 'javascript'] as const).map((format) => (
                   <button
                     key={format}
                     type="button"
                     onClick={() => setCodeFormat(format)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                      codeFormat === format ? 'bg-[var(--text-main)] text-[var(--bg-main)]' : 'text-[var(--text-muted)]'
+                    aria-pressed={codeFormat === format}
+                    className={`rounded-[3px] px-2.5 py-1.5 text-[14px] transition-colors ${
+                      codeFormat === format
+                        ? 'bg-[var(--text-main)] text-[var(--bg-main)]'
+                        : 'text-[var(--text-muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--text-main)]'
                     }`}
                   >
                     {format === 'html' ? text.codeFullHtml : text.codeJsOnly}
                   </button>
                 ))}
               </div>
-              <p className="text-[13px] leading-relaxed text-[var(--text-muted)]">{text.codeHint}</p>
+              <p className="text-[14px] leading-relaxed text-[var(--text-muted)]">{text.codeHint}</p>
               {code ? (
                 <Suspense fallback={<CodeSkeleton />}>
                   <CodeRenderer code={code} language={codeFormat} copyLabel={text.detailCopy} copiedLabel={text.detailCopied} />
@@ -242,14 +298,14 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
               ) : (
                 <CodeSkeleton />
               )}
-            </TabsContent>
-          </Tabs>
+            </div>
+          )}
         </aside>
       ) : (
         <button
           type="button"
           onClick={() => setPanelOpen(true)}
-          className={`absolute bottom-3 right-3 z-30 inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-[13px] md:bottom-auto md:right-4 md:top-4 ${glass}`}
+          className="absolute bottom-4 right-4 z-30 inline-flex items-center gap-2 rounded-[4px] border border-[var(--surface-border)] bg-[var(--surface)] px-4 py-2.5 text-[14px] text-[var(--text-main)] backdrop-blur-xl transition-colors hover:bg-[var(--bg-main)] md:bottom-auto md:right-4 md:top-4"
         >
           <SlidersHorizontal className="h-4 w-4" />
           {text.showControls}

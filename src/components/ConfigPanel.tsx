@@ -22,7 +22,7 @@ const formatNumber = (value: number, step = 1) => {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">{title}</h3>
+      <h3 className="text-[13px] font-medium text-[var(--text-muted)]">{title}</h3>
       {children}
     </section>
   );
@@ -38,14 +38,14 @@ export default function ConfigPanel({ schema, config, onChange, language }: Conf
   const toggles = schema.filter((item) => item.type === 'boolean');
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-8">
       {content.length > 0 && (
         <Group title={text.groupContent}>
           {content.map((item) => {
             const value = typeof config[item.id] === 'string' ? (config[item.id] as string) : '';
             return (
               <div key={item.id} className="flex flex-col gap-1.5">
-                <label htmlFor={item.id} className="text-[13px] text-[var(--text-main)]">
+                <label htmlFor={item.id} className="text-[14px] text-[var(--text-main)]">
                   {label(item)}
                 </label>
                 {item.type === 'text' ? (
@@ -72,15 +72,15 @@ export default function ConfigPanel({ schema, config, onChange, language }: Conf
 
       {colors.length > 0 && (
         <Group title={text.groupColors}>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="-mx-1.5 grid grid-cols-2 gap-x-2 gap-y-1">
             {colors.map((item) => {
               const value = typeof config[item.id] === 'string' ? (config[item.id] as string) : '#000000';
               return (
                 <label
                   key={item.id}
-                  className="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--surface-border)] p-2 transition-colors hover:border-[var(--text-muted)]"
+                  className="flex min-w-0 cursor-pointer items-center gap-3 rounded-[3px] p-1.5 transition-colors hover:bg-[var(--surface-soft)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--ring)]"
                 >
-                  <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-lg"
+                  <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-[2px]"
                     style={{ background: value, boxShadow: 'inset 0 0 0 1px rgba(128, 128, 128, 0.45)' }}>
                     <input
                       type="color"
@@ -91,8 +91,8 @@ export default function ConfigPanel({ schema, config, onChange, language }: Conf
                     />
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-[12px] text-[var(--text-main)]">{label(item)}</span>
-                    <span className="block font-mono text-[10px] uppercase text-[var(--text-muted)]">{value}</span>
+                    <span className="block truncate text-[14px] leading-tight text-[var(--text-main)]">{label(item)}</span>
+                    <span className="mt-0.5 block text-[12px] uppercase tabular-nums text-[var(--text-muted)]">{value}</span>
                   </span>
                 </label>
               );
@@ -103,17 +103,17 @@ export default function ConfigPanel({ schema, config, onChange, language }: Conf
 
       {settings.length > 0 && (
         <Group title={text.groupSettings}>
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-5">
             {settings.map((item) => {
               const value = typeof config[item.id] === 'number' ? (config[item.id] as number) : 0;
               const { min = 0, max = 100, step = 1 } = item.options ?? {};
               return (
                 <div key={item.id} className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between text-[13px]">
+                  <div className="flex items-center justify-between text-[14px]">
                     <label htmlFor={item.id} className="text-[var(--text-main)]">
                       {label(item)}
                     </label>
-                    <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">{formatNumber(value, step)}</span>
+                    <span className="text-[13px] tabular-nums text-[var(--text-muted)]">{formatNumber(value, step)}</span>
                   </div>
                   {item.type === 'range' ? (
                     <Slider
@@ -150,7 +150,7 @@ export default function ConfigPanel({ schema, config, onChange, language }: Conf
           <div className="flex flex-col gap-3">
             {toggles.map((item) => (
               <div key={item.id} className="flex items-center justify-between gap-4">
-                <label htmlFor={item.id} className="text-[13px] text-[var(--text-main)]">
+                <label htmlFor={item.id} className="text-[14px] text-[var(--text-main)]">
                   {label(item)}
                 </label>
                 <Switch

@@ -9,9 +9,11 @@ type LocaleText = {
   langEn: string;
   themeLight: string;
   themeDark: string;
-  galleryEyebrow: string;
-  galleryTitle: string;
-  gallerySubtitle: string;
+  /** `{count}` is replaced with the number of effects. */
+  heroTagline: string;
+  heroOpen: string;
+  heroBrowse: string;
+  heroPlaylist: string;
   randomEffect: string;
   filterAll: string;
   filterLightOnly: string;
@@ -58,9 +60,10 @@ export const localeText: Record<Language, LocaleText> = {
     langEn: 'EN',
     themeLight: '浅色',
     themeDark: '夜间',
-    galleryEyebrow: '个效果 · 可直接复制使用',
-    galleryTitle: '给网页背景挑一个会动的特效',
-    gallerySubtitle: '每个效果都能实时调参，然后复制一段独立的 HTML/JS 放进你的页面。鼠标悬停在卡片上可以亲手试试交互。',
+    heroTagline: '{count} 个会动的网页背景。实时调参，复制一段代码就能放进你的页面。',
+    heroOpen: '打开这个效果',
+    heroBrowse: '浏览全部',
+    heroPlaylist: '精选效果',
     randomEffect: '随机来一个',
     filterAll: '全部',
     filterLightOnly: '仅轻量',
@@ -105,9 +108,10 @@ export const localeText: Record<Language, LocaleText> = {
     langEn: 'EN',
     themeLight: 'Light',
     themeDark: 'Dark',
-    galleryEyebrow: 'effects · copy-ready',
-    galleryTitle: 'Pick a moving background for your page',
-    gallerySubtitle: 'Tune every effect live, then copy a standalone HTML/JS snippet into your site. Hover a card to try its interaction.',
+    heroTagline: '{count} moving backgrounds for your website. Tune one live, then copy a snippet into your page.',
+    heroOpen: 'Open this one',
+    heroBrowse: 'Browse all',
+    heroPlaylist: 'Featured effects',
     randomEffect: 'Surprise me',
     filterAll: 'All',
     filterLightOnly: 'Lightweight',

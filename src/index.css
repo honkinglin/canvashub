@@ -1,26 +1,26 @@
+@import "@fontsource-variable/big-shoulders-display";
+@import "@fontsource-variable/schibsted-grotesk";
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-  --color-accent: #0864ef;
-}
-
 :root {
-  --bg-main: #f7f6f2;
-  --text-main: #161616;
-  --text-muted: #4c545b;
-  --surface: rgba(255, 255, 255, 0.82);
-  --surface-border: rgba(22, 22, 22, 0.08);
-  --surface-soft: rgba(255, 255, 255, 0.62);
-  --topbar-bg: rgba(255, 255, 255, 0.72);
-  --ring: oklch(0.708 0 0);
-  --accent-strong: #0864ef;
-  --hero-gradient:
-    radial-gradient(ellipse at 50% -10%, rgba(8, 100, 239, 0.08), transparent 55%),
-    linear-gradient(180deg, #f8f8f6 0%, #f3f4f6 100%);
+  /* Screening-room palette: the interface stays greyscale so the effects carry all the color. */
+  --font-display: "Big Shoulders Display Variable", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-body: "Schibsted Grotesk Variable", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+  --bg-main: #f6f6f4;
+  --text-main: #000000;
+  --text-muted: #63635f;
+  --line: rgba(0, 0, 0, 0.14);
+  --surface: rgba(246, 246, 244, 0.9);
+  --surface-border: rgba(0, 0, 0, 0.12);
+  --surface-soft: rgba(0, 0, 0, 0.04);
+  --topbar-bg: rgba(246, 246, 244, 0.82);
+  --ring: #000000;
+  --accent-strong: #000000;
+  --on-accent: #f6f6f4;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -55,18 +55,17 @@
 }
 
 :root[data-theme='dark'] {
-  --bg-main: #05070f;
-  --text-main: #ecf0f9;
-  --text-muted: #a6b0c1;
-  --surface: rgba(13, 17, 27, 0.8);
-  --surface-border: rgba(148, 163, 184, 0.16);
-  --surface-soft: rgba(12, 17, 27, 0.58);
-  --topbar-bg: rgba(8, 11, 20, 0.74);
-  --ring: rgba(99, 170, 255, 0.34);
-  --accent-strong: #3d8bff;
-  --hero-gradient:
-    radial-gradient(ellipse at 50% -10%, rgba(61, 139, 255, 0.12), transparent 55%),
-    linear-gradient(180deg, #05070f 0%, #070912 100%);
+  --bg-main: #000000;
+  --text-main: #edebe6;
+  --text-muted: #8a8a86;
+  --line: rgba(237, 235, 230, 0.14);
+  --surface: rgba(20, 20, 19, 0.88);
+  --surface-border: rgba(237, 235, 230, 0.12);
+  --surface-soft: rgba(237, 235, 230, 0.06);
+  --topbar-bg: rgba(0, 0, 0, 0.78);
+  --ring: #edebe6;
+  --accent-strong: #edebe6;
+  --on-accent: #000000;
 }
 
 body {
@@ -74,20 +73,11 @@ body {
   min-height: 100vh;
   background-color: var(--bg-main);
   color: var(--text-main);
-  font-family: "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   position: relative;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  background: var(--hero-gradient);
 }
 
 button, input, select {
@@ -99,9 +89,15 @@ button, input, select {
 }
 
 .display-title {
-  font-family: "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 .glass-panel {
@@ -139,8 +135,8 @@ button, input, select {
 }
 
 .ui-pill-active {
-  background: #0864ef;
-  color: #ffffff;
+  background: var(--text-main);
+  color: var(--bg-main);
   border-color: transparent;
 }
 
@@ -148,15 +144,35 @@ button, input, select {
   color: var(--text-muted);
 }
 
-:root[data-theme='dark'] .ui-pill {
-  background: rgba(10, 15, 28, 0.72);
-  border-color: rgba(128, 154, 202, 0.24);
-  color: #b3bfd4;
+/* Home screening hero */
+.site-header[data-over-hero] {
+  /* Over the hero the header sits on the effect, which is always dark. */
+  --text-main: #edebe6;
+  --text-muted: rgba(237, 235, 230, 0.68);
 }
-
-:root[data-theme='dark'] .glass-panel {
-  background: rgba(8, 12, 24, 0.82);
-  border-color: rgba(124, 144, 178, 0.2);
+.screening-frame {
+  animation: screening-in 0.9s ease-out both;
+}
+.screening-progress {
+  width: 0;
+  animation-name: screening-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes screening-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes screening-progress {
+  to {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screening-frame {
+    animation: none;
+  }
 }
 
 @keyframes reveal-up {
