@@ -10,6 +10,11 @@ export const textFlowModule: BackgroundModule<TextFlowConfig> = {
   interaction: 'none',
   cost: 'medium',
   defaultConfig,
+  presets: [
+    { name: 'Night', config: { backgroundColor: '#0b0b10' } },
+    { name: 'Breeze', config: { backgroundColor: '#f1f5f9', gravityDirection: 0, gravityForce: 8 } },
+    { name: 'Dusk', config: { backgroundColor: '#1e1b2e' } },
+  ],
   configSchema: textFlowConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

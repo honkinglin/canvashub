@@ -10,6 +10,11 @@ export const waveDotsModule: BackgroundModule<WaveDotsConfig> = {
   interaction: 'hover',
   cost: 'high',
   defaultConfig,
+  presets: [
+    { name: 'Ink', config: { backgroundColor: '#f5f5f4', dotColor: '#111111' } },
+    { name: 'Cyan', config: { backgroundColor: '#020b12', dotColor: '#67e8f9' } },
+    { name: 'Ember', config: { backgroundColor: '#0d0503', dotColor: '#ffad7a' } },
+  ],
   configSchema: waveDotsConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

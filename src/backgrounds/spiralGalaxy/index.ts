@@ -10,6 +10,11 @@ export const spiralGalaxyModule: BackgroundModule<SpiralGalaxyConfig> = {
   interaction: 'hover',
   cost: 'medium',
   defaultConfig,
+  presets: [
+    { name: 'Andromeda', config: { backgroundColor: '#070312', coreColor: '#fbe7ff', armColor: '#a78bfa', accentColor: '#f472b6' } },
+    { name: 'Red Giant', config: { backgroundColor: '#080302', coreColor: '#ffd6a5', armColor: '#ff8a5c', accentColor: '#ffd166' } },
+    { name: 'Emerald', config: { backgroundColor: '#020806', coreColor: '#ecfccb', armColor: '#5eead4', accentColor: '#a3e635' } },
+  ],
   configSchema: spiralGalaxyConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

@@ -10,6 +10,11 @@ export const edgeLinkModule: BackgroundModule<EdgeLinkConfig> = {
   interaction: 'hover',
   cost: 'low',
   defaultConfig,
+  presets: [
+    { name: 'Ice', config: { backgroundColor: '#020817', nodeColor: '#7dd3fc', lineColor: '#475569' } },
+    { name: 'Paper', config: { backgroundColor: '#f8fafc', nodeColor: '#e11d48', lineColor: '#94a3b8' } },
+    { name: 'Gold', config: { backgroundColor: '#0a0805', nodeColor: '#fbbf24', lineColor: '#78716c' } },
+  ],
   configSchema: edgeLinkConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

@@ -10,6 +10,11 @@ export const flowTrianglesModule: BackgroundModule<FlowTrianglesConfig> = {
   interaction: 'hover',
   cost: 'low',
   defaultConfig,
+  presets: [
+    { name: 'Night', config: { backgroundColor: '#0b0d12', hueSaturation: 60, lightnessMin: 45, lightnessMax: 65 } },
+    { name: 'Vivid', config: { hueSaturation: 85, lightnessMin: 50, lightnessMax: 65 } },
+    { name: 'Mist', config: { hueSaturation: 15, lightnessMin: 75, lightnessMax: 90 } },
+  ],
   configSchema: flowTrianglesConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

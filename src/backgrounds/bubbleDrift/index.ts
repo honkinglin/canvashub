@@ -10,6 +10,11 @@ export const bubbleDriftModule: BackgroundModule<BubbleDriftConfig> = {
   interaction: 'hover',
   cost: 'medium',
   defaultConfig,
+  presets: [
+    { name: 'Lagoon', config: { backgroundColor: '#01120f', colorCore: '#ffffff', colorMid: '#99f6e4', colorEdge: '#0f766e' } },
+    { name: 'Rose', config: { backgroundColor: '#12040a', colorCore: '#fff1f2', colorMid: '#fda4af', colorEdge: '#9f1239' } },
+    { name: 'Gold', config: { backgroundColor: '#0a0702', colorCore: '#fffbeb', colorMid: '#fcd34d', colorEdge: '#b45309' } },
+  ],
   configSchema: bubbleDriftConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

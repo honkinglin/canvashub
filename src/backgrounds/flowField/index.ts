@@ -10,6 +10,11 @@ export const flowFieldModule: BackgroundModule<FlowFieldConfig> = {
   interaction: 'hover',
   cost: 'low',
   defaultConfig,
+  presets: [
+    { name: 'Ember', config: { backgroundColor: '#0c0604', colorA: '#ff7a3d', colorB: '#ffd166' } },
+    { name: 'Ink', config: { backgroundColor: '#f3f4f6', colorA: '#111827', colorB: '#2563eb', lineOpacity: 0.6 } },
+    { name: 'Moss', config: { backgroundColor: '#050a06', colorA: '#a3e635', colorB: '#22d3ee' } },
+  ],
   configSchema: flowFieldConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

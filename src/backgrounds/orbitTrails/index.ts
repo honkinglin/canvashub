@@ -10,6 +10,11 @@ export const orbitTrailsModule: BackgroundModule<OrbitTrailsConfig> = {
   interaction: 'hover',
   cost: 'low',
   defaultConfig,
+  presets: [
+    { name: 'Wide Orbit', config: { backgroundColor: '#00040a', orbitRadius: 140 } },
+    { name: 'Comet', config: { backgroundColor: '#05020a', trailAlpha: 0.02 } },
+    { name: 'Swarm', config: { backgroundColor: '#020604', particleCount: 60, sizeMax: 4 } },
+  ],
   configSchema: orbitTrailsConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

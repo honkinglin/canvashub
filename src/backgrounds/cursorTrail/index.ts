@@ -10,6 +10,11 @@ export const cursorTrailModule: BackgroundModule<CursorTrailConfig> = {
   interaction: 'hover',
   cost: 'medium',
   defaultConfig,
+  presets: [
+    { name: 'Ink', config: { backgroundColor: '#f5f5f4', particleColor: '#1c1917' } },
+    { name: 'Ember', config: { backgroundColor: '#0c0503', particleColor: '#ff9f5a' } },
+    { name: 'Cyan', config: { backgroundColor: '#020b10', particleColor: '#67e8f9' } },
+  ],
   configSchema: cursorTrailConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

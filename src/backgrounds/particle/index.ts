@@ -10,6 +10,11 @@ export const particleModule: BackgroundModule<ParticleConfig> = {
   interaction: 'hover',
   cost: 'low',
   defaultConfig,
+  presets: [
+    { name: 'Rose', config: { backgroundColor: '#12040a', lineColor: '#fda4af', nodeColor: '#fb7185' } },
+    { name: 'Daylight', config: { backgroundColor: '#f8fafc', lineColor: '#334155', nodeColor: '#0f172a', idleLineAlpha: 0.03, idleNodeAlpha: 0.12 } },
+    { name: 'Lime', config: { backgroundColor: '#050805', lineColor: '#bef264', nodeColor: '#d9f99d' } },
+  ],
   configSchema: particleConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

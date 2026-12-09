@@ -10,6 +10,11 @@ export const starfieldWarpModule: BackgroundModule<StarfieldWarpConfig> = {
   interaction: 'none',
   cost: 'medium',
   defaultConfig,
+  presets: [
+    { name: 'Hyperspace', config: { backgroundColor: '#00010a', starColor: '#c7d2fe', warpEnabled: true } },
+    { name: 'Ember', config: { backgroundColor: '#0a0300', starColor: '#ffcf99' } },
+    { name: 'Cyan Drift', config: { backgroundColor: '#00100f', starColor: '#99f6e4', baseSpeed: 0.5 } },
+  ],
   configSchema: starfieldWarpConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

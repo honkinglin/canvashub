@@ -10,6 +10,11 @@ export const snowDriftModule: BackgroundModule<SnowDriftConfig> = {
   interaction: 'hover',
   cost: 'low',
   defaultConfig,
+  presets: [
+    { name: 'Dusk', config: { backgroundColor: '#241a3a', snowColor: '#fde7f3' } },
+    { name: 'Blizzard', config: { backgroundColor: '#1e293b', wind: 120, density: 2.4 } },
+    { name: 'Paper', config: { backgroundColor: '#f1f5f9', snowColor: '#94a3b8' } },
+  ],
   configSchema: snowDriftConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

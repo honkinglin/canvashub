@@ -35,6 +35,8 @@ type LocaleText = {
   linkCopied: string;
   showControls: string;
   hideControls: string;
+  groupPresets: string;
+  presetOriginal: string;
   groupContent: string;
   groupColors: string;
   groupSettings: string;
@@ -85,6 +87,8 @@ export const localeText: Record<Language, LocaleText> = {
     linkCopied: '链接已复制',
     showControls: '调参',
     hideControls: '收起面板',
+    groupPresets: '预设',
+    presetOriginal: '原版',
     groupContent: '内容',
     groupColors: '颜色',
     groupSettings: '参数',
@@ -133,6 +137,8 @@ export const localeText: Record<Language, LocaleText> = {
     linkCopied: 'Link copied',
     showControls: 'Controls',
     hideControls: 'Hide panel',
+    groupPresets: 'Presets',
+    presetOriginal: 'Original',
     groupContent: 'Content',
     groupColors: 'Colors',
     groupSettings: 'Settings',
@@ -587,4 +593,71 @@ export function getConfigLabelLocalized(language: Language, label: string) {
     return zhConfigLabelMap[label] ?? label;
   }
   return label;
+}
+
+const zhPresetNameMap: Record<string, string> = {
+  'Amber CRT': '琥珀屏',
+  'Andromeda': '仙女座',
+  'Arctic': '极地',
+  'Black': '纯黑',
+  'Blizzard': '暴风雪',
+  'Blueprint': '蓝图',
+  'Breeze': '微风',
+  'Citrus': '柑橘',
+  'Comet': '彗尾',
+  'Cyan': '青色',
+  'Cyan Drift': '青色漂流',
+  'Daylight': '白昼',
+  'Dusk': '黄昏',
+  'Ember': '余烬',
+  'Emerald': '翡翠',
+  'Fairy': '仙尘',
+  'Festival': '庆典',
+  'Fine Lines': '细线',
+  'Forest': '森林',
+  'Frost': '霜',
+  'Gold': '金色',
+  'Gold Night': '金色夜',
+  'Grey Day': '阴天',
+  'Hyperspace': '超空间',
+  'Ice': '冰蓝',
+  'Ink': '墨迹',
+  'Koi Pond': '锦鲤池',
+  'Lagoon': '泻湖',
+  'Lime': '青柠',
+  'Midnight': '午夜',
+  'Mint': '薄荷',
+  'Mist': '薄雾',
+  'Mono': '黑白',
+  'Moonlit': '月光',
+  'Moss': '苔藓',
+  'Neon City': '霓虹城市',
+  'Night': '夜色',
+  'Night Drive': '夜行',
+  'Night Storm': '夜雨',
+  'Night Survey': '夜间测绘',
+  'Ocean': '海洋',
+  'Paper': '纸面',
+  'Paper Map': '纸质地图',
+  'Pastel': '马卡龙',
+  'Red Giant': '红巨星',
+  'Rose': '玫瑰',
+  'Rose Gold': '玫瑰金',
+  'Slow Bloom': '慢绽',
+  'Slow Night': '静夜',
+  'Solar Flare': '日珥',
+  'Sunset': '日落',
+  'Swarm': '蜂群',
+  'Terminal': '终端',
+  'Toxic': '荧光绿',
+  'Violet Night': '紫夜',
+  'Vivid': '鲜艳',
+  'Wide Orbit': '大轨道',
+};
+
+export function getPresetNameLocalized(language: Language, name: string) {
+  if (language === 'zh') {
+    return zhPresetNameMap[name] ?? name;
+  }
+  return name;
 }

@@ -10,6 +10,11 @@ export const bubbleBounceModule: BackgroundModule<BubbleBounceConfig> = {
   interaction: 'none',
   cost: 'low',
   defaultConfig,
+  presets: [
+    { name: 'Sunset', config: { backgroundColor: '#1a0a0f', colorA: '#7f1d1d', colorB: '#f97316', colorC: '#fb7185', colorD: '#9f1239', colorE: '#fdba74' } },
+    { name: 'Mint', config: { backgroundColor: '#f0fdf4', colorA: '#065f46', colorB: '#10b981', colorC: '#34d399', colorD: '#047857', colorE: '#6ee7b7' } },
+    { name: 'Mono', config: { backgroundColor: '#0a0a0a', colorA: '#404040', colorB: '#d4d4d4', colorC: '#737373', colorD: '#262626', colorE: '#a3a3a3' } },
+  ],
   configSchema: bubbleBounceConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

@@ -10,6 +10,11 @@ export const classicFireworksModule: BackgroundModule<ClassicFireworksConfig> = 
   interaction: 'click',
   cost: 'low',
   defaultConfig,
+  presets: [
+    { name: 'Slow Night', config: { backgroundColor: '#020617', hueShiftSpeed: 6, autoLaunchInterval: 1800 } },
+    { name: 'Festival', config: { autoLaunchInterval: 450, particleCount: 50 } },
+    { name: 'Dusk', config: { backgroundColor: '#12061a', hueShiftSpeed: 60 } },
+  ],
   configSchema: classicFireworksConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

@@ -10,6 +10,11 @@ export const glyphRainModule: BackgroundModule<GlyphRainConfig> = {
   interaction: 'hover',
   cost: 'low',
   defaultConfig,
+  presets: [
+    { name: 'Terminal', config: { charset: 'binary', backgroundColor: '#020802', glyphColor: '#22c55e', headColor: '#dcfce7', accentColor: '#86efac' } },
+    { name: 'Amber CRT', config: { charset: 'hex', backgroundColor: '#0a0602', glyphColor: '#f59e0b', headColor: '#fff7d6', accentColor: '#fb7185' } },
+    { name: 'Paper', config: { backgroundColor: '#f5f5f4', glyphColor: '#78716c', headColor: '#0c0a09', accentColor: '#dc2626' } },
+  ],
   configSchema: glyphRainConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

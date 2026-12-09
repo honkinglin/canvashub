@@ -10,6 +10,11 @@ export const confettiModule: BackgroundModule<ConfettiConfig> = {
   interaction: 'hover',
   cost: 'low',
   defaultConfig,
+  presets: [
+    { name: 'Pastel', config: { backgroundColor: '#fbf8f3', colorA: '#f9a8d4', colorB: '#a5b4fc', colorC: '#86efac', colorD: '#fde68a', colorE: '#fdba74' } },
+    { name: 'Gold Night', config: { backgroundColor: '#07070c', colorA: '#fde68a', colorB: '#facc15', colorC: '#eab308', colorD: '#fef3c7', colorE: '#ffffff' } },
+    { name: 'Ocean', config: { backgroundColor: '#031424', colorA: '#0ea5e9', colorB: '#22d3ee', colorC: '#a5f3fc', colorD: '#38bdf8', colorE: '#f0f9ff' } },
+  ],
   configSchema: confettiConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

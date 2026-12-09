@@ -10,6 +10,11 @@ export const dotCountdownModule: BackgroundModule<DotCountdownConfig> = {
   interaction: 'none',
   cost: 'medium',
   defaultConfig,
+  presets: [
+    { name: 'Midnight', config: { backgroundColor: '#0b1020', colorA: '#818cf8', colorB: '#c4b5fd', colorC: '#f0abfc', colorD: '#e0e7ff' } },
+    { name: 'Paper', config: { backgroundColor: '#f5f5f4', colorA: '#0f172a', colorB: '#334155', colorC: '#e11d48', colorD: '#475569' } },
+    { name: 'Citrus', config: { backgroundColor: '#1a1405', colorA: '#facc15', colorB: '#fb923c', colorC: '#fef08a', colorD: '#a3e635' } },
+  ],
   configSchema: dotCountdownConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

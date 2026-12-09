@@ -4,6 +4,7 @@ import { ArrowLeft, Check, LayoutTemplate, Link2, MousePointer2, MousePointerCli
 import { getBackgroundById } from '../backgrounds';
 import CanvasBackground from '../components/CanvasBackground';
 import ConfigPanel from '../components/ConfigPanel';
+import PresetPicker from '../components/PresetPicker';
 import { costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI, type Language } from '../ui/UIContext';
 import { configFromParams, configToParams, isDarkColor, randomizeConfig } from '../lib/effectConfig';
@@ -267,7 +268,17 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                   {linkCopied ? text.linkCopied : text.shareLink}
                 </PanelAction>
               </div>
-              <div className="flex-1 overflow-y-auto px-5 py-5">
+              <div className="flex flex-1 flex-col gap-8 overflow-y-auto px-5 py-5">
+                {bgModule.presets && bgModule.presets.length > 0 && (
+                  <PresetPicker
+                    schema={bgModule.configSchema}
+                    defaults={defaults}
+                    presets={bgModule.presets}
+                    config={config}
+                    onApply={setConfig}
+                    language={language}
+                  />
+                )}
                 <ConfigPanel schema={bgModule.configSchema} config={config} onChange={handleConfigChange} language={language} />
               </div>
             </div>

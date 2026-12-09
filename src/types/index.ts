@@ -54,6 +54,13 @@ export type EffectInteraction = 'none' | 'hover' | 'click';
 /** Main-thread cost of one frame at default settings (measured on an ~800x450 canvas). */
 export type EffectCost = 'low' | 'medium' | 'high';
 
+/** A curated look for an effect: applied on top of its default config. */
+export interface EffectPreset<T = ConfigRecord> {
+  /** English name; translated through the preset name map in i18n. */
+  name: string;
+  config: Partial<T>;
+}
+
 export interface BackgroundModule<T = ConfigRecord> {
   id: string;
   name: string;
@@ -64,6 +71,8 @@ export interface BackgroundModule<T = ConfigRecord> {
   thumbnail?: string;
   configSchema: ConfigSchemaItem[];
   defaultConfig: T;
+  /** Alternative looks offered next to the default one. */
+  presets?: EffectPreset<T>[];
   render: CanvasRenderFunction<T>;
   /** Loads the snippet generator on demand: it embeds the bundled runtime source as a string. */
   loadCodegen: () => Promise<(config: T) => string>;

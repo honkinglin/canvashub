@@ -10,6 +10,11 @@ export const meshGlowModule: BackgroundModule<MeshGlowConfig> = {
   interaction: 'hover',
   cost: 'medium',
   defaultConfig,
+  presets: [
+    { name: 'Daylight', config: { backgroundColor: '#f6f5f1', colorA: '#ff8a65', colorB: '#7c9cff', colorC: '#5eead4', colorD: '#fcd34d' } },
+    { name: 'Lagoon', config: { backgroundColor: '#021418', colorA: '#0f766e', colorB: '#0369a1', colorC: '#0e7490', colorD: '#4338ca' } },
+    { name: 'Sunset', config: { backgroundColor: '#1a0710', colorA: '#be123c', colorB: '#c2410c', colorC: '#a16207', colorD: '#701a75' } },
+  ],
   configSchema: meshGlowConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

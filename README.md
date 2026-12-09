@@ -24,7 +24,7 @@
 ## What you get
 
 - **30 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
-- **Live controls** for colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
+- **Presets and live controls**: start from one of each effect's curated color schemes, then fine-tune colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
 - **Shareable state**: every change is kept in the URL, so a tuned effect is one link away.
 - **Copy-ready code**: a full HTML page or just the script, with no dependencies. It mounts on any `<canvas>` and follows the window size.
 - **Metadata to choose by**: each effect is tagged with how it reacts (ambient, pointer, click) and its per-frame cost, so you can filter for light effects on phones.
@@ -123,7 +123,7 @@ src/
    - `types.ts`: config interface, `defaultConfig` and the control schema.
    - `render.ts`: `render(canvas, ctx, config, options)` returning `{ cleanup, updateConfig }`. Read the size as `canvas.width / pixelRatio` and listen for pointer events on `options.pointerTarget` (falling back to the canvas), so gallery thumbnails can drive it.
    - `codegen.ts`: `createStandaloneHtml({ title, config, runtime, backgroundColor })` with `runtime` imported from `./render.ts?standalone`.
-   - `index.ts`: the `BackgroundModule`, with `category`, `interaction`, `cost` and `loadCodegen: () => import('./codegen').then((m) => m.generateCode)`.
+   - `index.ts`: the `BackgroundModule`, with `category`, `interaction`, `cost` and `loadCodegen: () => import('./codegen').then((m) => m.generateCode)`. Optionally add `presets`: a few `{ name, config }` looks applied on top of `defaultConfig` (add a Chinese name for each in `src/i18n.ts`).
 2. Register it in [`src/backgrounds/index.ts`](./src/backgrounds/index.ts).
 3. Add the Chinese name, description and any new control labels in [`src/i18n.ts`](./src/i18n.ts).
 

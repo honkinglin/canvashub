@@ -10,6 +10,11 @@ export const topoLinesModule: BackgroundModule<TopoLinesConfig> = {
   interaction: 'hover',
   cost: 'low',
   defaultConfig,
+  presets: [
+    { name: 'Blueprint', config: { backgroundColor: '#0b2a55', lineColor: '#9cc3ff', accentColor: '#ffffff' } },
+    { name: 'Paper Map', config: { backgroundColor: '#efeee8', lineColor: '#8a7f6a', accentColor: '#c2410c', lineOpacity: 0.8 } },
+    { name: 'Night Survey', config: { backgroundColor: '#050806', lineColor: '#4ade80', accentColor: '#facc15' } },
+  ],
   configSchema: topoLinesConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

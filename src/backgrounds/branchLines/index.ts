@@ -10,6 +10,11 @@ export const branchLinesModule: BackgroundModule<BranchLinesConfig> = {
   interaction: 'none',
   cost: 'high',
   defaultConfig,
+  presets: [
+    { name: 'Black', config: { backgroundColor: '#000000', shadowBlur: 2 } },
+    { name: 'Fine Lines', config: { backgroundColor: '#111827', initialWidth: 4, widthDecay: 1.1 } },
+    { name: 'Slow Bloom', config: { backgroundColor: '#1c1917', speed: 2, hueShiftSpeed: 0.3 } },
+  ],
   configSchema: branchLinesConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

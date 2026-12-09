@@ -10,6 +10,11 @@ export const pixelFieldModule: BackgroundModule<PixelFieldConfig> = {
   interaction: 'hover',
   cost: 'medium',
   defaultConfig,
+  presets: [
+    { name: 'Ember', config: { backgroundColor: '#120603', particleColor: '#ffb37a' } },
+    { name: 'Paper', config: { backgroundColor: '#f4f4f5', particleColor: '#18181b' } },
+    { name: 'Mint', config: { backgroundColor: '#031110', particleColor: '#99f6e4' } },
+  ],
   configSchema: pixelFieldConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),

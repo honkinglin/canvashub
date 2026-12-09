@@ -10,6 +10,11 @@ export const auroraVeilModule: BackgroundModule<AuroraVeilConfig> = {
   interaction: 'none',
   cost: 'medium',
   defaultConfig,
+  presets: [
+    { name: 'Solar Flare', config: { backgroundColor: '#0d0510', colorA: '#ff6b4a', colorB: '#ffb84d', colorC: '#ff4fa3' } },
+    { name: 'Arctic', config: { backgroundColor: '#02060c', colorA: '#a5f3fc', colorB: '#e0f2fe', colorC: '#60a5fa', intensity: 0.65 } },
+    { name: 'Violet Night', config: { backgroundColor: '#07030f', colorA: '#a78bfa', colorB: '#f472b6', colorC: '#6366f1' } },
+  ],
   configSchema: auroraVeilConfigSchema,
   render,
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
