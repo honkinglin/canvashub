@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # Keeps the npm package building whenever an effect changes; its output is not deployed.
+      - run: npm run build:package
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/

@@ -26,7 +26,7 @@
 - **30 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
 - **Presets and live controls**: start from one of each effect's curated color schemes, then fine-tune colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
 - **Shareable state**: every change is kept in the URL, so a tuned effect is one link away.
-- **Copy-ready code**: a full HTML page or just the script, with no dependencies. It mounts on any `<canvas>` and follows the window size.
+- **Copy-ready code**: a full HTML page or just the script, with no dependencies, or the import for the [`canvashub`](./packages/canvashub) npm package (plain JS or a React component).
 - **Metadata to choose by**: each effect is tagged with how it reacts (ambient, pointer, click) and its per-frame cost, so you can filter for light effects on phones.
 
 ## Effects
@@ -79,6 +79,23 @@ Cost is measured per frame on an 800×450 canvas against the other effects: **Li
 </script>
 ```
 
+### From npm
+
+Every effect is also published in the [`canvashub`](./packages/canvashub) package, with its presets and types. The **Code → npm** and **Code → React** tabs write the import for the look you tuned.
+
+```bash
+npm install canvashub
+```
+
+```js
+import { mount } from 'canvashub';
+import { auroraVeil } from 'canvashub/effects/aurora-veil';
+
+mount(document.getElementById('bg'), auroraVeil, { preset: 'Arctic' });
+```
+
+See the [package README](./packages/canvashub/README.md) for the React component and all options.
+
 ## Development
 
 ```bash
@@ -93,6 +110,7 @@ npm run dev      # local development
 npm run lint     # eslint
 npm run build    # type-check + production build
 npm run preview  # preview production build
+npm run build:package  # build the npm package into packages/canvashub/dist
 ```
 
 ## Project structure
@@ -101,6 +119,9 @@ npm run preview  # preview production build
 plugins/
   standalone-effect.ts  # `render.ts?standalone`: bundles an effect into a dependency-free script
   route-pages.ts        # build step: a static page per effect, 404 fallback, sitemap
+scripts/
+  build-package.mjs     # builds the npm package from the same effect sources
+packages/canvashub/     # the npm package: package.json, README, built dist/
 src/
   backgrounds/
     <effect-name>/
@@ -109,6 +130,7 @@ src/
       codegen.ts   # wraps the bundled renderer into a copy-ready HTML page
       index.ts     # BackgroundModule: metadata, render, lazy codegen
     index.ts       # registry of all effects
+  package/         # npm package source: mount(), the React component; effects/ is generated
   runtime/         # helpers shared by renderers and exports (math, color, noise, mount)
   components/      # CanvasBackground, ConfigPanel, CodeRenderer, ...
   lib/             # gallery autoplay, config <-> URL helpers
@@ -133,6 +155,18 @@ Every push to `main` builds the site and publishes it to GitHub Pages through [`
 
 - `BASE_PATH`: the sub-path the site is served from, such as `/canvashub/` (defaults to `/`).
 - `SITE_URL`: the public URL, used for canonical links, share tags and `sitemap.xml`.
+
+## Publishing the package
+
+1. Bump `version` in [`packages/canvashub/package.json`](./packages/canvashub/package.json).
+2. Build and check it:
+
+   ```bash
+   npm run build:package
+   cd packages/canvashub && npm pack --dry-run
+   ```
+
+3. Publish from `packages/canvashub` with `npm publish`.
 
 ## Contributing
 

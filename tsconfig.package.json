@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "outDir": "packages/canvashub/dist/types",
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.package.tsbuildinfo",
+    "types": []
+  },
+  "include": ["src/package"]
+}

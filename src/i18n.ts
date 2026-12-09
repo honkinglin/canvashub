@@ -43,6 +43,10 @@ type LocaleText = {
   groupToggles: string;
   codeFullHtml: string;
   codeJsOnly: string;
+  codeNpm: string;
+  codeReact: string;
+  codeHintNpm: string;
+  codeHintReact: string;
   mockNav: string[];
   mockTitle: string;
   mockSubtitle: string;
@@ -95,6 +99,10 @@ export const localeText: Record<Language, LocaleText> = {
     groupToggles: '开关',
     codeFullHtml: '完整 HTML',
     codeJsOnly: '仅 JS',
+    codeNpm: 'npm',
+    codeReact: 'React',
+    codeHintNpm: '先运行 npm install canvashub。页面里放一个 id 为 bg 的 <canvas>，效果会铺满窗口；画布放在其他元素里时会铺满那个元素。',
+    codeHintReact: '先运行 npm install canvashub。组件会铺满它的父元素；示例里用 fixed 定位做成整页背景。',
     mockNav: ['产品', '价格', '博客'],
     mockTitle: '把想法变成让人记住的产品',
     mockSubtitle: '这是一段示例文案，用来检查背景特效上的文字是否清晰易读。',
@@ -145,6 +153,10 @@ export const localeText: Record<Language, LocaleText> = {
     groupToggles: 'Switches',
     codeFullHtml: 'Full HTML',
     codeJsOnly: 'JS only',
+    codeNpm: 'npm',
+    codeReact: 'React',
+    codeHintNpm: 'Run npm install canvashub first. Put a <canvas id="bg"> on the page: in <body> it fills the window, inside another element it fills that element.',
+    codeHintReact: 'Run npm install canvashub first. The component fills its parent; the example uses fixed positioning for a full-page background.',
     mockNav: ['Product', 'Pricing', 'Blog'],
     mockTitle: 'Turn ideas into products people remember',
     mockSubtitle: 'Sample copy to check how readable text is on top of the background effect.',

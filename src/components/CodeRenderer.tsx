@@ -7,6 +7,8 @@ interface CodeRendererProps {
   language?: 'tsx' | 'html' | 'javascript';
   copyLabel?: string;
   copiedLabel?: string;
+  /** Shown in the header; defaults to a name for the language. */
+  fileName?: string;
 }
 
 const FILE_NAMES: Record<NonNullable<CodeRendererProps['language']>, string> = {
@@ -15,7 +17,7 @@ const FILE_NAMES: Record<NonNullable<CodeRendererProps['language']>, string> = {
   tsx: 'Background.tsx',
 };
 
-export default function CodeRenderer({ code, language = 'tsx', copyLabel = 'Copy', copiedLabel = 'Copied!' }: CodeRendererProps) {
+export default function CodeRenderer({ code, language = 'tsx', copyLabel = 'Copy', copiedLabel = 'Copied!', fileName }: CodeRendererProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -31,7 +33,7 @@ export default function CodeRenderer({ code, language = 'tsx', copyLabel = 'Copy
   return (
     <div className="relative overflow-hidden rounded-[3px] bg-[#0d0d0c] text-[#edebe6]">
       <div className="flex items-center justify-between border-b border-white/10 py-1.5 pl-4 pr-1.5">
-        <span className="text-[13px] text-white/60">{FILE_NAMES[language]}</span>
+        <span className="text-[13px] text-white/60">{fileName ?? FILE_NAMES[language]}</span>
         <button
           onClick={handleCopy}
           className={`flex items-center gap-1.5 rounded-[3px] px-3 py-1.5 text-[13px] font-medium transition-colors ${

@@ -7,12 +7,13 @@ import ConfigPanel from '../components/ConfigPanel';
 import PresetPicker from '../components/PresetPicker';
 import { costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI, type Language } from '../ui/UIContext';
+import { generatePackageCode, type PackageFormat } from '../lib/npmSnippet';
 import { configFromParams, configToParams, isDarkColor, randomizeConfig } from '../lib/effectConfig';
 import type { BackgroundModule, CanvasRenderFunction, ConfigRecord, ConfigValue, EffectInteraction } from '../types';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 
-type CodeFormat = 'html' | 'javascript';
+type CodeFormat = 'html' | 'javascript' | PackageFormat;
 type Text = (typeof localeText)[Language];
 
 // The code view (syntax highlighter and each effect's snippet generator) loads only when opened.
@@ -148,7 +149,13 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
     };
   }, [localized.name]);
   const generatedCode = codegen?.id === bgModule.id ? codegen.generate(config) : null;
-  const code = generatedCode && (codeFormat === 'html' ? generatedCode : extractScript(generatedCode));
+  const code =
+    codeFormat === 'npm' || codeFormat === 'react'
+      ? generatePackageCode(bgModule, config, codeFormat)
+      : generatedCode && (codeFormat === 'html' ? generatedCode : extractScript(generatedCode));
+  const codeLanguage = codeFormat === 'react' ? 'tsx' : codeFormat === 'npm' ? 'javascript' : codeFormat;
+  const codeFileName = codeFormat === 'npm' ? 'main.js' : undefined;
+  const codeHint = codeFormat === 'npm' ? text.codeHintNpm : codeFormat === 'react' ? text.codeHintReact : text.codeHint;
   const background = typeof config.backgroundColor === 'string' ? config.backgroundColor : '#000000';
   const darkBackground = isDarkColor(background);
 
@@ -285,7 +292,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
           ) : (
             <div role="tabpanel" id="panel-code" aria-labelledby="tab-code" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
               <div className="flex gap-1 self-start" role="group">
-                {(['html', 'javascript'] as const).map((format) => (
+                {(['html', 'javascript', 'npm', 'react'] as const).map((format) => (
                   <button
                     key={format}
                     type="button"
@@ -297,14 +304,14 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                         : 'text-[var(--text-muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--text-main)]'
                     }`}
                   >
-                    {format === 'html' ? text.codeFullHtml : text.codeJsOnly}
+                    {{ html: text.codeFullHtml, javascript: text.codeJsOnly, npm: text.codeNpm, react: text.codeReact }[format]}
                   </button>
                 ))}
               </div>
-              <p className="text-[14px] leading-relaxed text-[var(--text-muted)]">{text.codeHint}</p>
+              <p className="text-[14px] leading-relaxed text-[var(--text-muted)]">{codeHint}</p>
               {code ? (
                 <Suspense fallback={<CodeSkeleton />}>
-                  <CodeRenderer code={code} language={codeFormat} copyLabel={text.detailCopy} copiedLabel={text.detailCopied} />
+                  <CodeRenderer code={code} language={codeLanguage} fileName={codeFileName} copyLabel={text.detailCopy} copiedLabel={text.detailCopied} />
                 </Suspense>
               ) : (
                 <CodeSkeleton />

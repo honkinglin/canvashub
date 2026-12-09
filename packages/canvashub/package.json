@@ -1,0 +1,52 @@
+{
+  "name": "canvashub",
+  "version": "0.1.0",
+  "description": "Animated canvas backgrounds for websites: 30 effects with presets, no dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "homepage": "https://honkinglin.github.io/canvashub/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/honkinglin/canvashub.git",
+    "directory": "packages/canvashub"
+  },
+  "bugs": "https://github.com/honkinglin/canvashub/issues",
+  "keywords": [
+    "canvas",
+    "background",
+    "animation",
+    "particles",
+    "gradient",
+    "effects",
+    "react"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/package/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/types/package/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./effects/*": {
+      "types": "./dist/types/package/effects/*.d.ts",
+      "import": "./dist/effects/*.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}
