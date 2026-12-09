@@ -12,11 +12,14 @@
   <a href="https://honkinglin.github.io/canvashub/"><strong>Open the gallery →</strong></a>
 </p>
 
-<div style="display: flex; gap: 1rem;">
-  <img width="30%" src="./docs/text-flow.png" alt="text-flow" />
-  <img width="30%" src="./docs/home.png" alt="home" />
-  <img width="30%" src="./docs/cursor-trail.png" alt="cursor-trail" />
-</div>
+<p align="center">
+  <img src="./docs/home.jpg" alt="CanvasHub home page, with the Aurora Veil effect playing behind the wordmark" />
+</p>
+
+<p align="center">
+  <img width="49%" src="./docs/grid.jpg" alt="The effects grid with category and interaction filters" />
+  <img width="49%" src="./docs/detail.jpg" alt="The Retro Horizon detail page with its config panel" />
+</p>
 
 ## What you get
 
