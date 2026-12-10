@@ -8,8 +8,14 @@ export interface CanvasHubProps<T extends object, P extends string> {
   preset?: P;
   /** Values to override, on top of the default config or the preset. */
   config?: Partial<T>;
-  /** Backing-store pixels per CSS pixel. Defaults to `window.devicePixelRatio`. */
+  /** Backing-store pixels per CSS pixel. Defaults to `window.devicePixelRatio`, capped at `maxPixelRatio`. */
   pixelRatio?: number;
+  /** Upper limit for the default `pixelRatio`. Defaults to `2`. */
+  maxPixelRatio?: number;
+  /** Show a still frame when the visitor asks for reduced motion. Defaults to `true`. */
+  respectReducedMotion?: boolean;
+  /** Stop drawing while scrolled out of view. Defaults to `true`. */
+  pauseOffscreen?: boolean;
   /** Where pointer events are read from. Defaults to `window`. */
   pointerTarget?: Window | HTMLElement;
   className?: string;
@@ -25,6 +31,9 @@ export function CanvasHub<T extends object, P extends string>({
   preset,
   config,
   pixelRatio,
+  maxPixelRatio,
+  respectReducedMotion,
+  pauseOffscreen,
   pointerTarget,
   className,
   style,
@@ -47,14 +56,23 @@ export function CanvasHub<T extends object, P extends string>({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const { preset: startPreset, config: startConfig, lookKey: startKey } = latest.current;
-    const mounted = mount(canvas, effect, { preset: startPreset, config: startConfig, size: 'parent', pixelRatio, pointerTarget });
+    const mounted = mount(canvas, effect, {
+      preset: startPreset,
+      config: startConfig,
+      size: 'parent',
+      pixelRatio,
+      maxPixelRatio,
+      respectReducedMotion,
+      pauseOffscreen,
+      pointerTarget,
+    });
     mountedRef.current = mounted;
     appliedRef.current = startKey;
     return () => {
       mounted.destroy();
       mountedRef.current = null;
     };
-  }, [effect, pixelRatio, pointerTarget]);
+  }, [effect, pixelRatio, maxPixelRatio, respectReducedMotion, pauseOffscreen, pointerTarget]);
 
   useEffect(() => {
     const mounted = mountedRef.current;

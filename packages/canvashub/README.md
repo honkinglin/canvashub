@@ -52,10 +52,13 @@ export function Background() {
 | `preset` | none | Start from a preset instead of the default look. Names are typed per effect. |
 | `config` | none | Values to override, on top of the default look or the preset. |
 | `size` | `'window'` in `<body>`, else `'parent'` | What the canvas fills. |
-| `pixelRatio` | `devicePixelRatio` | Lower it (for example to `1`) to save work on high-density screens. |
+| `pixelRatio` | `devicePixelRatio`, at most `maxPixelRatio` | Lower it (for example to `1`) to save more work. |
+| `maxPixelRatio` | `2` | Cap for the default `pixelRatio`. On 3x phone screens this draws less than half the pixels and looks nearly the same. |
+| `respectReducedMotion` | `true` | Visitors who ask their system for reduced motion see a still frame instead of the animation. Follows the setting live. |
+| `pauseOffscreen` | `true` | Stops drawing while the canvas is scrolled out of view and starts again when it returns. |
 | `pointerTarget` | `window` | Where pointer and touch events are read from. The default keeps pointer effects working under page content; pass the canvas to react only to it. |
 
-It returns `{ config, update(values), setPreset(name | null, values?), destroy() }`.
+It returns `{ config, playing, update(values), setPreset(name | null, values?), destroy() }`, where `playing` says whether it is animating right now (not paused offscreen or held as a still). `<CanvasHub>` takes the same options as props.
 
 Every effect also carries its metadata: `name`, `description`, `category`, `interaction` (`'none'`, `'hover'` or `'click'`), `cost` (`'low'`, `'medium'` or `'high'`), `defaultConfig`, `configSchema` and `presets`. The helpers `resolveConfig(effect, { preset, config })` and `findPreset(effect, name)` are exported too, along with the `ConfigOf<typeof effect>` and `PresetOf<typeof effect>` types.
 

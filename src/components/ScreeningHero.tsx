@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getBackgroundById } from '../backgrounds';
 import CanvasBackground from './CanvasBackground';
+import { useReducedMotion } from '../lib/useReducedMotion';
 import { getBackgroundLocalized, localeText } from '../i18n';
 import type { Language } from '../ui/UIContext';
 import type { BackgroundModule, CanvasRenderFunction, ConfigRecord } from '../types';
@@ -12,8 +13,6 @@ const SLOT_MS = 9000;
 
 const featured = FEATURED.map((id) => getBackgroundById(id)).filter(Boolean) as unknown as BackgroundModule<ConfigRecord>[];
 
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * The home page's first screen: one effect running full-bleed behind the wordmark,
@@ -23,9 +22,11 @@ const prefersReducedMotion = () =>
 export default function ScreeningHero({ language, total }: { language: Language; total: number }) {
   const text = localeText[language];
   const [index, setIndex] = useState(0);
-  const [pinned, setPinned] = useState(prefersReducedMotion);
+  const reducedMotion = useReducedMotion();
+  const [pinned, setPinned] = useState(false);
   const [hovering, setHovering] = useState(false);
-  const held = pinned || hovering;
+  // With reduced motion the program does not advance and each effect shows as a still.
+  const held = pinned || hovering || reducedMotion;
 
   useEffect(() => {
     if (held) return;
@@ -45,6 +46,7 @@ export default function ScreeningHero({ language, total }: { language: Language;
           renderFn={current.render as CanvasRenderFunction<ConfigRecord>}
           pauseWhenOffscreen
           offscreenRootMargin="0px"
+          still={reducedMotion}
         />
       </div>
 

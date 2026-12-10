@@ -27,6 +27,7 @@
 - **Presets and live controls**: start from one of each effect's curated color schemes, then fine-tune colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
 - **Shareable state**: every change is kept in the URL, so a tuned effect is one link away.
 - **Copy-ready code**: a full HTML page or just the script, with no dependencies, or the import for the [`canvashub`](./packages/canvashub) npm package (plain JS or a React component).
+- **Considerate by default**: visitors who ask for reduced motion see still frames, offscreen effects stop drawing, and high-density screens are capped at 2x.
 - **Metadata to choose by**: each effect is tagged with how it reacts (ambient, pointer, click) and its per-frame cost, so you can filter for light effects on phones.
 
 ## Effects

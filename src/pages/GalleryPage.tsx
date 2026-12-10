@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { MousePointer2, MousePointerClick, Shuffle, Sparkles } from 'lucide-react';
 import { backgrounds } from '../backgrounds';
 import CanvasBackground from '../components/CanvasBackground';
+import { useReducedMotion } from '../lib/useReducedMotion';
 import ScreeningHero from '../components/ScreeningHero';
 import { categoryLabels, costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI } from '../ui/UIContext';
@@ -72,6 +73,7 @@ export default function GalleryPage() {
   const text = localeText[language];
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const reducedMotion = useReducedMotion();
 
   const categoryParam = params.get('category');
   const interactionParam = params.get('interaction');
@@ -182,6 +184,7 @@ export default function GalleryPage() {
                     autoplay={bg.interaction}
                     renderScale={2}
                     pauseWhenOffscreen
+                    still={reducedMotion && 'until-hover'}
                   />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/85 to-transparent" />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-4 pb-3.5">

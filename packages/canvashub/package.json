@@ -1,6 +1,6 @@
 {
   "name": "canvashub",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Animated canvas backgrounds for websites: 30 effects with presets, no dependencies.",
   "license": "MIT",
   "type": "module",

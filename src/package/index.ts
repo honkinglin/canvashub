@@ -6,6 +6,7 @@ import type {
   EffectCost,
   EffectInteraction,
 } from '../types';
+import { afterWarmup, REDUCED_MOTION_QUERY } from '../runtime/still';
 
 export type { ConfigRecord, ConfigSchemaItem, EffectCategory, EffectCost, EffectInteraction };
 
@@ -52,8 +53,23 @@ export interface MountOptions<T extends object, P extends string> extends Config
    * `<body>`, otherwise `'parent'`.
    */
   size?: 'parent' | 'window';
-  /** Backing-store pixels per CSS pixel. Defaults to `window.devicePixelRatio`; lower it to save work. */
+  /**
+   * Backing-store pixels per CSS pixel. Defaults to `window.devicePixelRatio`, capped at
+   * `maxPixelRatio`. Lower it to save work.
+   */
   pixelRatio?: number;
+  /**
+   * Upper limit for the default `pixelRatio`. Defaults to `2`: on 3x phone screens the effect
+   * then draws less than half the pixels and looks nearly the same.
+   */
+  maxPixelRatio?: number;
+  /**
+   * When the visitor has asked for reduced motion, show a still frame instead of the animation.
+   * Defaults to `true`; it follows the setting if it changes while the page is open.
+   */
+  respectReducedMotion?: boolean;
+  /** Stop drawing while the canvas is scrolled out of view, and start again when it returns. Defaults to `true`. */
+  pauseOffscreen?: boolean;
   /**
    * Where pointer and touch events are read from. Defaults to `window`, so effects still react
    * when page content sits on top of the canvas. Pass the canvas to react only to it.
@@ -71,6 +87,8 @@ export interface MountedEffect<T extends object, P extends string> {
    * Clears earlier `update` changes.
    */
   setPreset(preset: P | null, config?: Partial<T>): void;
+  /** Whether the effect is animating now: not stopped for reduced motion, offscreen or by `destroy`. */
+  readonly playing: boolean;
   /** Stop the animation and remove every listener. The canvas is left as it is. */
   destroy(): void;
 }
@@ -118,56 +136,119 @@ export function mount<T extends object, P extends string>(
   const size = options.size ?? (!parent || parent === document.body ? 'window' : 'parent');
   if (getComputedStyle(canvas).display === 'inline') canvas.style.display = 'block';
 
+  const pixelRatio = () => options.pixelRatio ?? Math.min(window.devicePixelRatio || 1, options.maxPixelRatio ?? 2);
+  const motionQuery = options.respectReducedMotion === false ? null : window.matchMedia(REDUCED_MOTION_QUERY);
+
+  let config = resolveConfig(effect, options);
+  let controller: ReturnType<Effect<T, P>['render']> | null = null;
+  /** The ratio the running effect was started with; it reads the canvas size through it. */
+  let startedRatio = 0;
+  let cancelWarmup: (() => void) | null = null;
+  let frozen = false;
+  let onScreen = true;
+  let destroyed = false;
+
+  const stop = () => {
+    cancelWarmup?.();
+    cancelWarmup = null;
+    controller?.cleanup();
+    controller = null;
+    frozen = false;
+  };
+
+  /** (Re)starts the effect, or draws a still frame when motion is reduced. */
+  const start = () => {
+    stop();
+    if (destroyed || !onScreen) return;
+    startedRatio = pixelRatio();
+    const running = effect.render(canvas, ctx, config, {
+      pointerTarget: options.pointerTarget ?? window,
+      pixelRatio: startedRatio,
+    });
+    controller = running;
+    if (motionQuery?.matches) {
+      cancelWarmup = afterWarmup(canvas, () => {
+        cancelWarmup = null;
+        running.cleanup();
+        controller = null;
+        frozen = true;
+      });
+    }
+  };
+
   const resize = (width: number, height: number) => {
-    const ratio = options.pixelRatio ?? (window.devicePixelRatio || 1);
+    const ratio = pixelRatio();
     canvas.width = Math.max(1, Math.round(width * ratio));
     canvas.height = Math.max(1, Math.round(height * ratio));
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    // Resizing clears the canvas, so a still frame is drawn again; a running effect adapts on
+    // its next frame unless the pixel ratio it was started with changed (browser zoom).
+    if (frozen || (controller && ratio !== startedRatio)) start();
   };
 
-  let stopResizing: () => void;
+  const cleanups: (() => void)[] = [];
   if (size === 'parent' && parent) {
-    const observer = new ResizeObserver(() => {
+    const measure = () => {
       const rect = parent.getBoundingClientRect();
       resize(rect.width, rect.height);
-    });
+    };
+    const observer = new ResizeObserver(measure);
     observer.observe(parent);
-    const rect = parent.getBoundingClientRect();
-    resize(rect.width, rect.height);
-    stopResizing = () => observer.disconnect();
+    measure();
+    cleanups.push(() => observer.disconnect());
   } else {
     const onResize = () => resize(window.innerWidth, window.innerHeight);
     onResize();
     window.addEventListener('resize', onResize);
-    stopResizing = () => window.removeEventListener('resize', onResize);
+    cleanups.push(() => window.removeEventListener('resize', onResize));
   }
 
-  let config = resolveConfig(effect, options);
-  const controller = effect.render(canvas, ctx, config, {
-    pointerTarget: options.pointerTarget ?? window,
-    pixelRatio: options.pixelRatio,
-  });
-  let destroyed = false;
+  if (options.pauseOffscreen !== false && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      const visible = Boolean(entry?.isIntersecting);
+      if (visible === onScreen) return;
+      onScreen = visible;
+      if (visible) start();
+      else stop();
+    });
+    observer.observe(canvas);
+    cleanups.push(() => observer.disconnect());
+  }
+
+  if (motionQuery) {
+    const onChange = () => {
+      if (onScreen) start();
+    };
+    motionQuery.addEventListener('change', onChange);
+    cleanups.push(() => motionQuery.removeEventListener('change', onChange));
+  }
+
+  start();
 
   const apply = (next: T) => {
     if (destroyed) return;
     config = next;
-    controller.updateConfig(next);
+    // A frozen still is redrawn with the new look; an offscreen effect picks it up when it returns.
+    if (controller && !cancelWarmup) controller.updateConfig(next);
+    else if (onScreen) start();
   };
 
   return {
     get config() {
       return config;
     },
+    get playing() {
+      return Boolean(controller) && !cancelWarmup;
+    },
     update: (changes) => apply({ ...config, ...changes }),
     setPreset: (preset, overrides) => apply(resolveConfig(effect, { preset: preset ?? undefined, config: overrides })),
     destroy: () => {
       if (destroyed) return;
       destroyed = true;
-      stopResizing();
-      controller.cleanup();
+      for (const cleanup of cleanups) cleanup();
+      stop();
     },
   };
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CanvasRenderFunction, ConfigRecord, EffectInteraction } from '../types';
 import { startAutoplay } from '../lib/autoplay';
+import { afterWarmup } from '../runtime/still';
 
 interface CanvasBackgroundProps<T = ConfigRecord> {
   config: T;
@@ -18,6 +19,12 @@ interface CanvasBackgroundProps<T = ConfigRecord> {
    * card shows the effect roughly as it looks behind a full page. Only used with `autoplay`.
    */
   renderScale?: number;
+  /**
+   * Show a still frame instead of the animation, for visitors who asked for reduced motion.
+   * `'until-hover'` plays it while the pointer is over the element or it holds focus.
+   * Config changes are not applied to a still.
+   */
+  still?: boolean | 'until-hover';
 }
 
 export default function CanvasBackground<T>({
@@ -28,26 +35,45 @@ export default function CanvasBackground<T>({
   offscreenRootMargin = '220px',
   autoplay,
   renderScale = 1,
+  still = false,
 }: CanvasBackgroundProps<T>) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controllerRef = useRef<{ cleanup: () => void; updateConfig: (newConfig: T) => void } | null>(null);
   const [isVisible, setIsVisible] = useState(!pauseWhenOffscreen);
-  const shouldRun = !pauseWhenOffscreen || isVisible;
+  const shouldRun = !pauseWhenOffscreen || isVisible || typeof IntersectionObserver === 'undefined';
+  const [engaged, setEngaged] = useState(false);
+  const frozen = still === true || (still === 'until-hover' && !engaged);
+  const configRef = useRef(config);
+  useEffect(() => {
+    configRef.current = config;
+  }, [config]);
+
+  // 'until-hover': play while the pointer is over the element (or its link holds focus).
+  useEffect(() => {
+    if (still !== 'until-hover') return;
+    const host = wrapperRef.current?.parentElement;
+    if (!host) return;
+    const on = () => setEngaged(true);
+    const off = () => setEngaged(false);
+    host.addEventListener('pointerenter', on);
+    host.addEventListener('pointerleave', off);
+    host.addEventListener('focusin', on);
+    host.addEventListener('focusout', off);
+    return () => {
+      host.removeEventListener('pointerenter', on);
+      host.removeEventListener('pointerleave', off);
+      host.removeEventListener('focusin', on);
+      host.removeEventListener('focusout', off);
+    };
+  }, [still]);
 
   useEffect(() => {
-    if (!pauseWhenOffscreen) {
-      setIsVisible(true);
-      return;
-    }
+    // Without pausing (or without IntersectionObserver) `shouldRun` ignores visibility.
+    if (!pauseWhenOffscreen || !('IntersectionObserver' in window)) return;
 
     const element = wrapperRef.current;
     if (!element) return;
-
-    if (!('IntersectionObserver' in window)) {
-      setIsVisible(true);
-      return;
-    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -76,6 +102,44 @@ export default function CanvasBackground<T>({
     // costs the same pixels as before. Never below 0.5 so 1x screens stay reasonably sharp.
     const pixelRatio = scale === 1 ? undefined : Math.max(0.5, (window.devicePixelRatio || 1) / scale);
 
+    // Thumbnails listen on a private target: real pointer events from this card and the
+    // simulated ones are forwarded into it in scene coordinates, and nothing else reaches it.
+    const pointerTarget = thumbnail ? new EventTarget() : undefined;
+    let controller: { cleanup: () => void; updateConfig: (newConfig: T) => void } | null = null;
+    let driver: ReturnType<typeof startAutoplay> | null = null;
+    let cancelWarmup: (() => void) | null = null;
+    let isStill = false;
+
+    const stopRun = () => {
+      cancelWarmup?.();
+      cancelWarmup = null;
+      driver?.stop();
+      driver = null;
+      controller?.cleanup();
+      controller = null;
+      controllerRef.current = null;
+      isStill = false;
+    };
+
+    const run = () => {
+      stopRun();
+      const running = renderFn(canvas, ctx, configRef.current, thumbnail ? { pointerTarget, pixelRatio } : undefined);
+      controller = running;
+      controllerRef.current = running;
+      if (frozen) {
+        // Let it build up unseen, then keep the last frame.
+        cancelWarmup = afterWarmup(canvas, () => {
+          cancelWarmup = null;
+          running.cleanup();
+          controller = null;
+          controllerRef.current = null;
+          isStill = true;
+        });
+      } else if (autoplay && pointerTarget) {
+        driver = startAutoplay(canvas, autoplay, pointerTarget, scale);
+      }
+    };
+
     const resizeObserver = new ResizeObserver((entries) => {
       if (!entries.length || !entries[0].target) return;
       const target = entries[0].target as HTMLElement;
@@ -91,6 +155,8 @@ export default function CanvasBackground<T>({
       canvas.style.transform = scale === 1 ? '' : `scale(${1 / scale})`;
       canvas.style.transformOrigin = '0 0';
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      // Resizing clears the canvas, so a still is drawn again.
+      if (isStill) run();
     });
 
     const parent = canvas.parentElement;
@@ -99,24 +165,14 @@ export default function CanvasBackground<T>({
     }
 
     if (!shouldRun) {
-      if (controllerRef.current) {
-        controllerRef.current.cleanup();
-        controllerRef.current = null;
-      }
       return () => {
         resizeObserver.disconnect();
       };
     }
 
-    // Thumbnails listen on a private target: real pointer events from this card and the
-    // simulated ones are forwarded into it in scene coordinates, and nothing else reaches it.
-    const pointerTarget = thumbnail ? new EventTarget() : undefined;
-    const controller = renderFn(canvas, ctx, config, thumbnail ? { pointerTarget, pixelRatio } : undefined);
-    controllerRef.current = controller;
+    run();
 
     const wrapper = wrapperRef.current;
-    const driver = autoplay && pointerTarget ? startAutoplay(canvas, autoplay, pointerTarget, scale) : null;
-
     const forward = (event: MouseEvent) => {
       if (!pointerTarget) return;
       const rect = canvas.getBoundingClientRect();
@@ -146,17 +202,14 @@ export default function CanvasBackground<T>({
 
     return () => {
       resizeObserver.disconnect();
-      driver?.stop();
       if (wrapper) {
         wrapper.removeEventListener('mouseenter', onEnter);
         wrapper.removeEventListener('mouseleave', onLeave);
         for (const type of forwarded) wrapper.removeEventListener(type, forward);
       }
-      controller.cleanup();
-      controllerRef.current = null;
+      stopRun();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [renderFn, shouldRun, autoplay, renderScale]);
+  }, [renderFn, shouldRun, autoplay, renderScale, frozen]);
 
   useEffect(() => {
     if (shouldRun && controllerRef.current) {
