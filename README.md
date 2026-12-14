@@ -112,6 +112,7 @@ npm run lint     # eslint
 npm run build    # type-check + production build
 npm run preview  # preview production build
 npm run build:package  # build the npm package into packages/canvashub/dist
+npm run og       # render share images into public/og (needs Google Chrome)
 ```
 
 ## Project structure
@@ -122,6 +123,7 @@ plugins/
   route-pages.ts        # build step: a static page per effect, 404 fallback, sitemap
 scripts/
   build-package.mjs     # builds the npm package from the same effect sources
+  og-images.mjs         # renders each effect's share image (og:image) into public/og
 packages/canvashub/     # the npm package: package.json, README, built dist/
 src/
   backgrounds/
@@ -149,13 +151,14 @@ src/
    - `index.ts`: the `BackgroundModule`, with `category`, `interaction`, `cost` and `loadCodegen: () => import('./codegen').then((m) => m.generateCode)`. Optionally add `presets`: a few `{ name, config }` looks applied on top of `defaultConfig` (add a Chinese name for each in `src/i18n.ts`).
 2. Register it in [`src/backgrounds/index.ts`](./src/backgrounds/index.ts).
 3. Add the Chinese name, description and any new control labels in [`src/i18n.ts`](./src/i18n.ts).
+4. Render its share image with `npm run og -- <effect-id>` and commit `public/og/<effect-id>.jpg`. Without one, the effect's page shares the home image.
 
 ## Deployment
 
 Every push to `main` builds the site and publishes it to GitHub Pages through [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml). The build reads two optional environment variables:
 
 - `BASE_PATH`: the sub-path the site is served from, such as `/canvashub/` (defaults to `/`).
-- `SITE_URL`: the public URL, used for canonical links, share tags and `sitemap.xml`.
+- `SITE_URL`: the public URL, used for canonical links, share tags (including the images in `public/og`) and `sitemap.xml`.
 
 ## Publishing the package
 
