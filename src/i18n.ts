@@ -204,6 +204,14 @@ const zhBackgroundText: Record<string, { name: string; description: string }> = 
     name: '流光渐变',
     description: '大块柔和色斑缓慢漂移、相互融合，像流动的网格渐变，并轻轻跟随鼠标。很适合放在文字后面。',
   },
+  'voronoi-mosaic': {
+    name: '晶格镶嵌',
+    description: '缓缓漂移的种子点把画面切成一块块 Voronoi 晶格，像嵌在灰缝里的瓷砖；鼠标会带着一块发光的晶格移动。',
+  },
+  'iso-blocks': {
+    name: '等距方块',
+    description: '等距视角下的一片方柱随漂移的噪声地形起伏，鼠标周围的方块会被抬起。',
+  },
   'topo-lines': {
     name: '等高线地形',
     description: '缓慢变化的噪声地形被实时描成等高线，鼠标会隆起一座小山，线条随之绕行。',
@@ -348,6 +356,18 @@ const zhConfigLabelMap: Record<string, string> = {
   'Pointer Tilt': '鼠标倾斜幅度',
   'Accent Color': '强调色',
   'Accent Every': '强调线间隔',
+  'Cell Count': '晶格数量',
+  'Gap': '缝隙宽度',
+  'Shimmer': '闪烁',
+  'Pointer Cell': '鼠标晶格',
+  'Low Color': '低处颜色',
+  'High Color': '高处颜色',
+  'Tile Size': '方块大小',
+  'Max Height': '最大高度',
+  'Height Steps': '高度分级',
+  'Side Shade': '侧面阴影',
+  'Pointer Lift': '鼠标抬升',
+  'Edge Opacity': '描边透明度',
   'Blob Count': '色斑数量',
   'Blob Size': '色斑大小',
   'Character Set': '字符集',
@@ -608,6 +628,12 @@ export function getConfigLabelLocalized(language: Language, label: string) {
 }
 
 const zhPresetNameMap: Record<string, string> = {
+  'Stained Glass': '彩绘玻璃',
+  'Porcelain': '白瓷',
+  'Lichen': '地衣',
+  'Voxel Hills': '体素山丘',
+  'City Night': '城市夜景',
+  'Clay': '陶土',
   'Amber CRT': '琥珀屏',
   'Andromeda': '仙女座',
   'Arctic': '极地',

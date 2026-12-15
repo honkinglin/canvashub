@@ -23,7 +23,7 @@
 
 ## What you get
 
-- **30 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
+- **32 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
 - **Presets and live controls**: start from one of each effect's curated color schemes, then fine-tune colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
 - **Shareable state**: every change is kept in the URL, so a tuned effect is one link away.
 - **Copy-ready code**: a full HTML page or just the script, with no dependencies, or the import for the [`canvashub`](./packages/canvashub) npm package (plain JS or a React component).
@@ -56,6 +56,8 @@
 | [Network Particles](https://honkinglin.github.io/canvashub/bg/particles) | Lines | Pointer | Light | Interactive point-grid network with smooth drifting motion and cursor-aware glow. |
 | [Topographic Contours](https://honkinglin.github.io/canvashub/bg/topo-lines) | Lines | Pointer | Light | Contour lines of a slowly shifting noise terrain, traced live; the pointer raises a hill the lines flow around. |
 | [Retro Horizon](https://honkinglin.github.io/canvashub/bg/retro-horizon) | Geometry | Pointer | Medium | A glowing perspective grid scrolls toward you under a striped sun; the pointer slides the camera sideways. |
+| [Isometric Blocks](https://honkinglin.github.io/canvashub/bg/iso-blocks) | Geometry | Pointer | Medium | An isometric field of columns rises and falls with a drifting noise terrain; the pointer lifts the blocks around it. |
+| [Voronoi Mosaic](https://honkinglin.github.io/canvashub/bg/voronoi-mosaic) | Geometry | Pointer | Light | Drifting seed points split the screen into Voronoi cells, set like tiles in grout; the pointer carries a glowing cell of its own. |
 | [Pixel Field](https://honkinglin.github.io/canvashub/bg/pixel-field) | Pixel | Pointer | Medium | Dense pixel grid that bends away from cursor force, with spring-back motion and optional interlaced rendering. |
 | [Pixel Grid Trail](https://honkinglin.github.io/canvashub/bg/pixel-grid-trail) | Pixel | Pointer | Medium | Dark pixel grid lit by colorful mouse trails that fade and spread across nearby cells. |
 | [Wave Dots](https://honkinglin.github.io/canvashub/bg/wave-dots) | Pixel | Pointer | Heavy | Oscillating dot matrix that expands around cursor proximity and flows like a living wave field. |

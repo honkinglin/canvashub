@@ -28,6 +28,8 @@ import { pixelGridTrailModule } from './pixelGridTrail';
 import { waveDotsModule } from './waveDots';
 import { bubbleDriftModule } from './bubbleDrift';
 import { bubbleBounceModule } from './bubbleBounce';
+import { voronoiMosaicModule } from './voronoiMosaic';
+import { isoBlocksModule } from './isoBlocks';
 
 export const backgrounds = [
   auroraVeilModule,
@@ -37,6 +39,8 @@ export const backgrounds = [
   meshGlowModule,
   topoLinesModule,
   retroHorizonModule,
+  voronoiMosaicModule,
+  isoBlocksModule,
   glyphRainModule,
   confettiModule,
   textFlowModule,
