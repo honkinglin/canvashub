@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, LayoutTemplate, Link2, MousePointer2, MousePointerClick, PanelRightClose, RotateCcw, SlidersHorizontal, Shuffle, Sparkles } from 'lucide-react';
 import { getBackgroundById } from '../backgrounds';
 import CanvasBackground from '../components/CanvasBackground';
 import ConfigPanel from '../components/ConfigPanel';
 import PresetPicker from '../components/PresetPicker';
+import ExportPanel from '../components/ExportPanel';
 import { costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI, type Language } from '../ui/UIContext';
 import { generatePackageCode, type PackageFormat } from '../lib/npmSnippet';
@@ -90,7 +91,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const [params, setParams] = useSearchParams();
   const defaults = bgModule.defaultConfig;
   const [config, setConfig] = useState<ConfigRecord>(() => configFromParams(bgModule.configSchema, defaults, params));
-  const [activeTab, setActiveTab] = useState<'config' | 'code'>('config');
+  const [activeTab, setActiveTab] = useState<'config' | 'code' | 'export'>('config');
   const [codeFormat, setCodeFormat] = useState<CodeFormat>('html');
   const [panelOpen, setPanelOpen] = useState(true);
   const [pagePreview, setPagePreview] = useState(false);
@@ -98,6 +99,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const [linkCopied, setLinkCopied] = useState(false);
   const [codegen, setCodegen] = useState<{ id: string; generate: (config: ConfigRecord) => string } | null>(null);
   const [wantCode, setWantCode] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   // Keep the URL in step with the controls so any state can be shared or bookmarked.
   useEffect(() => {
@@ -163,7 +165,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const onCanvas = darkBackground ? 'text-white [text-shadow:0_1px_14px_rgba(0,0,0,0.45)]' : 'text-black [text-shadow:0_1px_14px_rgba(255,255,255,0.5)]';
 
   return (
-    <div className="relative h-[calc(100dvh-64px)] overflow-hidden" style={{ background }}>
+    <div ref={stageRef} className="relative h-[calc(100dvh-64px)] overflow-hidden" style={{ background }}>
       <CanvasBackground config={config} renderFn={bgModule.render as CanvasRenderFunction<ConfigRecord>} />
 
       {pagePreview && <MockPage text={text} dark={darkBackground} dim={dim} inset={panelOpen} />}
@@ -225,6 +227,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                 [
                   ['config', text.tabConfig],
                   ['code', text.tabCode],
+                  ['export', text.tabExport],
                 ] as const
               ).map(([tab, label]) => (
                 <button
@@ -288,6 +291,16 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                 )}
                 <ConfigPanel schema={bgModule.configSchema} config={config} onChange={handleConfigChange} language={language} />
               </div>
+            </div>
+          ) : activeTab === 'export' ? (
+            <div role="tabpanel" id="panel-export" aria-labelledby="tab-export" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-5">
+              <ExportPanel
+                bgModule={bgModule}
+                config={config}
+                background={background}
+                getLiveCanvas={() => stageRef.current?.querySelector('canvas') ?? null}
+                language={language}
+              />
             </div>
           ) : (
             <div role="tabpanel" id="panel-code" aria-labelledby="tab-code" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">

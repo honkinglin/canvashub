@@ -47,6 +47,30 @@ type LocaleText = {
   codeReact: string;
   codeHintNpm: string;
   codeHintReact: string;
+  tabExport: string;
+  exportFormat: string;
+  exportImage: string;
+  exportVideo: string;
+  exportNoVideo: string;
+  exportSize: string;
+  exportSizeView: string;
+  exportSizeLandscape: string;
+  exportSizeUhd: string;
+  exportSizeSquare: string;
+  exportSizePortrait: string;
+  exportLength: string;
+  exportSeconds: string;
+  exportSimulatePointer: string;
+  exportSimulateClicks: string;
+  exportHintView: string;
+  exportHintViewVideo: string;
+  exportHintFixed: string;
+  exportDownloadImage: string;
+  exportRecordVideo: string;
+  exportPreparing: string;
+  exportRecording: string;
+  exportCancel: string;
+  exportFailed: string;
   mockNav: string[];
   mockTitle: string;
   mockSubtitle: string;
@@ -103,6 +127,30 @@ export const localeText: Record<Language, LocaleText> = {
     codeReact: 'React',
     codeHintNpm: '先运行 npm install canvashub。页面里放一个 id 为 bg 的 <canvas>，效果会铺满窗口；画布放在其他元素里时会铺满那个元素。',
     codeHintReact: '先运行 npm install canvashub。组件会铺满它的父元素；示例里用 fixed 定位做成整页背景。',
+    tabExport: '导出',
+    exportFormat: '格式',
+    exportImage: '图片',
+    exportVideo: '视频',
+    exportNoVideo: '这个浏览器不支持录制视频，可以换用 Chrome、Edge 或 Safari。',
+    exportSize: '尺寸',
+    exportSizeView: '当前画面',
+    exportSizeLandscape: '横屏 1080p',
+    exportSizeUhd: '横屏 4K',
+    exportSizeSquare: '方形',
+    exportSizePortrait: '竖屏',
+    exportLength: '时长',
+    exportSeconds: '{n} 秒',
+    exportSimulatePointer: '模拟鼠标移动',
+    exportSimulateClicks: '模拟点击',
+    exportHintView: '保存你现在看到的这一帧，包括鼠标留下的效果。',
+    exportHintViewVideo: '录下这里正在播放的画面。录制时把鼠标移到画面上，互动也会被录进去。',
+    exportHintFixed: '按这个尺寸另外渲染一遍，和页面上的画面互不影响。',
+    exportDownloadImage: '下载 PNG',
+    exportRecordVideo: '录制视频',
+    exportPreparing: '正在准备…',
+    exportRecording: '正在录制 {elapsed} / {total} 秒',
+    exportCancel: '取消',
+    exportFailed: '导出没有成功，请再试一次；如果还不行，换个尺寸试试。',
     mockNav: ['产品', '价格', '博客'],
     mockTitle: '把想法变成让人记住的产品',
     mockSubtitle: '这是一段示例文案，用来检查背景特效上的文字是否清晰易读。',
@@ -157,6 +205,30 @@ export const localeText: Record<Language, LocaleText> = {
     codeReact: 'React',
     codeHintNpm: 'Run npm install canvashub first. Put a <canvas id="bg"> on the page: in <body> it fills the window, inside another element it fills that element.',
     codeHintReact: 'Run npm install canvashub first. The component fills its parent; the example uses fixed positioning for a full-page background.',
+    tabExport: 'Export',
+    exportFormat: 'Format',
+    exportImage: 'Image',
+    exportVideo: 'Video',
+    exportNoVideo: 'This browser can’t record video. Try Chrome, Edge or Safari.',
+    exportSize: 'Size',
+    exportSizeView: 'Current view',
+    exportSizeLandscape: 'Landscape 1080p',
+    exportSizeUhd: 'Landscape 4K',
+    exportSizeSquare: 'Square',
+    exportSizePortrait: 'Portrait',
+    exportLength: 'Length',
+    exportSeconds: '{n}s',
+    exportSimulatePointer: 'Simulate pointer movement',
+    exportSimulateClicks: 'Simulate clicks',
+    exportHintView: 'Saves the frame you see right now, pointer effects included.',
+    exportHintViewVideo: 'Records the effect as it plays here. Move your pointer over it while recording to capture the interaction.',
+    exportHintFixed: 'Rendered separately at this size, so the page view is unaffected.',
+    exportDownloadImage: 'Download PNG',
+    exportRecordVideo: 'Record video',
+    exportPreparing: 'Preparing…',
+    exportRecording: 'Recording {elapsed} / {total}s',
+    exportCancel: 'Cancel',
+    exportFailed: 'The export didn’t finish. Try again, or pick another size.',
     mockNav: ['Product', 'Pricing', 'Blog'],
     mockTitle: 'Turn ideas into products people remember',
     mockSubtitle: 'Sample copy to check how readable text is on top of the background effect.',

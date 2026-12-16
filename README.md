@@ -27,6 +27,7 @@
 - **Presets and live controls**: start from one of each effect's curated color schemes, then fine-tune colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
 - **Shareable state**: every change is kept in the URL, so a tuned effect is one link away.
 - **Copy-ready code**: a full HTML page or just the script, with no dependencies, or the import for the [`canvashub`](./packages/canvashub) npm package (plain JS or a React component).
+- **Image and video export**: save the tuned effect as a PNG (up to 4K) or record a 5 to 15 second clip (MP4, or WebM where MP4 recording isn't supported) at landscape, square or portrait sizes, or exactly as it plays on screen with your pointer.
 - **Considerate by default**: visitors who ask for reduced motion see still frames, offscreen effects stop drawing, and high-density screens are capped at 2x.
 - **Metadata to choose by**: each effect is tagged with how it reacts (ambient, pointer, click) and its per-frame cost, so you can filter for light effects on phones.
 
