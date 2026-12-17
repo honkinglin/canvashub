@@ -23,7 +23,7 @@
 
 ## What you get
 
-- **32 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
+- **36 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
 - **Presets and live controls**: start from one of each effect's curated color schemes, then fine-tune colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
 - **Shareable state**: every change is kept in the URL, so a tuned effect is one link away.
 - **Copy-ready code**: a full HTML page or just the script, with no dependencies, or the import for the [`canvashub`](./packages/canvashub) npm package (plain JS or a React component).
@@ -37,6 +37,8 @@
 | --- | --- | --- | --- | --- |
 | [Aurora Veil](https://honkinglin.github.io/canvashub/bg/aurora-veil) | Gradient | Ambient | Medium | Northern-lights curtains of thin glowing rays ripple slowly over a twinkling star field. |
 | [Mesh Glow](https://honkinglin.github.io/canvashub/bg/mesh-glow) | Gradient | Pointer | Medium | Large soft color blobs drift and blend like a living mesh gradient, gently following the pointer. Made to sit behind text. |
+| [Liquid Gradient](https://honkinglin.github.io/canvashub/bg/liquid-gradient) | Gradient | Pointer | Medium | Colors pour and fold into each other like slow liquid paint; the pointer stirs a soft whirlpool into the flow. |
+| [Silk Waves](https://honkinglin.github.io/canvashub/bg/silk-waves) | Gradient | Ambient | Light | Translucent ribbons of gradient color ripple across the screen like layers of silk, each with a fine sheen on its edge. |
 | [Confetti Drift](https://honkinglin.github.io/canvashub/bg/confetti) | Particles | Pointer | Light | Colorful floating particles with gentle wind and mouse-driven horizontal flow. |
 | [Cursor Trail](https://honkinglin.github.io/canvashub/bg/cursor-trail) | Particles | Pointer | Medium | High-density micro particles with mouse-follow turbulence and cinematic trails. |
 | [Magic Dust](https://honkinglin.github.io/canvashub/bg/magic-dust) | Particles | Pointer | Light | Glowing dust blooms follow pointer movement while ambient particles drift softly in the background. |
@@ -66,6 +68,8 @@
 | [Glyph Rain](https://honkinglin.github.io/canvashub/bg/glyph-rain) | Text | Pointer | Light | Columns of falling characters with bright heads and fading trails; choose the character set, and glyphs near the pointer light up. |
 | [Text Flow](https://honkinglin.github.io/canvashub/bg/text-flow) | Text | Ambient | Medium | Particles emit from text and drift through a configurable flow field and gravity. |
 | [Spiral Galaxy](https://honkinglin.github.io/canvashub/bg/spiral-galaxy) | Space | Pointer | Medium | Thousands of stars wheel around a glowing core in spiral arms; move the pointer to tilt the disk. |
+| [Nebula](https://honkinglin.github.io/canvashub/bg/nebula) | Space | Pointer | Medium | Slow clouds of cosmic dust with glowing pockets drift over a twinkling star field; the pointer shifts the layers by depth. |
+| [Meteor Shower](https://honkinglin.github.io/canvashub/bg/meteor-shower) | Space | Click | Light | Meteors streak across a quiet night sky and burn out; click or tap to send a burst of them through that spot. |
 | [Starfield Warp](https://honkinglin.github.io/canvashub/bg/starfield-warp) | Space | Ambient | Medium | Retro 3D star tunnel with optional warp trails and depth-based perspective motion. |
 
 Cost is measured per frame on an 800×450 canvas against the other effects: **Light** is fine anywhere, **Medium** is fine on most devices, **Heavy** is best kept to desktop or small areas.

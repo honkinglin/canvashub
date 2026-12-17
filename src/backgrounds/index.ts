@@ -30,13 +30,21 @@ import { bubbleDriftModule } from './bubbleDrift';
 import { bubbleBounceModule } from './bubbleBounce';
 import { voronoiMosaicModule } from './voronoiMosaic';
 import { isoBlocksModule } from './isoBlocks';
+import { liquidGradientModule } from './liquidGradient';
+import { silkWavesModule } from './silkWaves';
+import { nebulaModule } from './nebula';
+import { meteorShowerModule } from './meteorShower';
 
 export const backgrounds = [
   auroraVeilModule,
   flowFieldModule,
   ripplePondModule,
   spiralGalaxyModule,
+  nebulaModule,
+  meteorShowerModule,
   meshGlowModule,
+  liquidGradientModule,
+  silkWavesModule,
   topoLinesModule,
   retroHorizonModule,
   voronoiMosaicModule,
