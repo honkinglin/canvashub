@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, LayoutTemplate, Link2, MousePointer2, MousePointerClick, PanelRightClose, RotateCcw, SlidersHorizontal, Shuffle, Sparkles } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, ChevronUp, LayoutTemplate, Link2, MousePointer2, MousePointerClick, PanelBottomClose, PanelRightClose, RotateCcw, SlidersHorizontal, Shuffle, Sparkles } from 'lucide-react';
 import { getBackgroundById } from '../backgrounds';
 import CanvasBackground from '../components/CanvasBackground';
 import ConfigPanel from '../components/ConfigPanel';
@@ -94,6 +94,8 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const [activeTab, setActiveTab] = useState<'config' | 'code' | 'export'>('config');
   const [codeFormat, setCodeFormat] = useState<CodeFormat>('html');
   const [panelOpen, setPanelOpen] = useState(true);
+  // On phones the panel is a bottom sheet: half height leaves the effect in view, tall gives the controls room.
+  const [sheetTall, setSheetTall] = useState(false);
   const [pagePreview, setPagePreview] = useState(false);
   const [dim, setDim] = useState(20);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -210,9 +212,9 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
           {text.pagePreview}
         </button>
         {pagePreview && (
-          <div className="flex items-center gap-3 px-3">
-            <span className="text-[13px] text-[var(--text-muted)]">{text.dimLabel}</span>
-            <Slider className="w-28" min={0} max={80} step={1} value={[dim]} onValueChange={(next) => setDim(next[0] ?? dim)} />
+          <div className="flex items-center gap-3 px-2 sm:px-3">
+            <span className="text-[13px] text-[var(--text-muted)] max-sm:hidden">{text.dimLabel}</span>
+            <Slider aria-label={text.dimLabel} className="w-20 sm:w-28" min={0} max={80} step={1} value={[dim]} onValueChange={(next) => setDim(next[0] ?? dim)} />
             <span className="w-9 text-right text-[13px] tabular-nums text-[var(--text-muted)]">{dim}%</span>
           </div>
         )}
@@ -220,7 +222,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
 
       {/* Controls drawer */}
       {panelOpen ? (
-        <aside className="absolute inset-x-2 bottom-2 z-30 flex max-h-[62%] flex-col overflow-hidden rounded-[4px] border border-[var(--surface-border)] bg-[var(--surface)] text-[var(--text-main)] backdrop-blur-xl lg:inset-x-auto lg:bottom-4 lg:right-4 lg:top-4 lg:max-h-none lg:w-[420px]">
+        <aside className={`absolute inset-x-2 bottom-2 z-30 flex flex-col overflow-hidden ${sheetTall ? 'h-[85%]' : 'h-[46%]'} rounded-[4px] border border-[var(--surface-border)] bg-[var(--surface)] text-[var(--text-main)] backdrop-blur-xl lg:inset-x-auto lg:bottom-4 lg:right-4 lg:top-4 lg:h-auto lg:w-[420px]`}>
           <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pl-5 pr-2">
             <div role="tablist" aria-label={localized.name} className="flex gap-6">
               {(
@@ -250,15 +252,27 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={() => setPanelOpen(false)}
-              aria-label={text.hideControls}
-              title={text.hideControls}
-              className="grid h-9 w-9 place-items-center rounded-[3px] text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--text-main)]"
-            >
-              <PanelRightClose className="h-4 w-4" />
-            </button>
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={() => setSheetTall((value) => !value)}
+                aria-label={sheetTall ? text.collapseControls : text.expandControls}
+                title={sheetTall ? text.collapseControls : text.expandControls}
+                className="grid h-10 w-10 place-items-center rounded-[3px] text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--text-main)] lg:hidden"
+              >
+                {sheetTall ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPanelOpen(false)}
+                aria-label={text.hideControls}
+                title={text.hideControls}
+                className="grid h-10 w-10 place-items-center rounded-[3px] text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--text-main)] lg:h-9 lg:w-9"
+              >
+                <PanelBottomClose className="h-4 w-4 lg:hidden" />
+                <PanelRightClose className="hidden h-4 w-4 lg:block" />
+              </button>
+            </div>
           </div>
 
           {activeTab === 'config' ? (
@@ -339,7 +353,8 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
           className="absolute bottom-4 right-4 z-30 inline-flex items-center gap-2 rounded-[4px] border border-[var(--surface-border)] bg-[var(--surface)] px-4 py-2.5 text-[14px] text-[var(--text-main)] backdrop-blur-xl transition-colors hover:bg-[var(--bg-main)] md:bottom-auto md:right-4 md:top-4"
         >
           <SlidersHorizontal className="h-4 w-4" />
-          {text.showControls}
+          {/* On a phone the dim slider needs the room while the sample page is shown. */}
+          <span className={pagePreview ? 'max-sm:sr-only' : ''}>{text.showControls}</span>
         </button>
       )}
     </div>

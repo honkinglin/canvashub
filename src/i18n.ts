@@ -35,6 +35,8 @@ type LocaleText = {
   linkCopied: string;
   showControls: string;
   hideControls: string;
+  expandControls: string;
+  collapseControls: string;
   groupPresets: string;
   presetOriginal: string;
   groupContent: string;
@@ -115,6 +117,8 @@ export const localeText: Record<Language, LocaleText> = {
     linkCopied: '链接已复制',
     showControls: '调参',
     hideControls: '收起面板',
+    expandControls: '展开面板',
+    collapseControls: '缩小面板',
     groupPresets: '预设',
     presetOriginal: '原版',
     groupContent: '内容',
@@ -193,6 +197,8 @@ export const localeText: Record<Language, LocaleText> = {
     linkCopied: 'Link copied',
     showControls: 'Controls',
     hideControls: 'Hide panel',
+    expandControls: 'Expand panel',
+    collapseControls: 'Shrink panel',
     groupPresets: 'Presets',
     presetOriginal: 'Original',
     groupContent: 'Content',

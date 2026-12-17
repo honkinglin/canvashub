@@ -120,6 +120,13 @@ button, input, select {
   display: none;
 }
 
+/* A row that scrolls sideways on small screens fades out at the right edge, hinting at more. */
+@media (max-width: 1023px) {
+  .scroll-fade {
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     opacity: 1;

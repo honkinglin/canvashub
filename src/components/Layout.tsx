@@ -28,7 +28,7 @@ export default function Layout() {
   }, [isHome]);
 
   const toggleClass = (active: boolean) =>
-    `px-1.5 py-1 transition-colors ${active ? 'text-[var(--text-main)]' : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'}`;
+    `px-1.5 py-2 sm:py-1 transition-colors ${active ? 'text-[var(--text-main)]' : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'}`;
 
   return (
     <div className="min-h-screen flex flex-col relative">
@@ -38,13 +38,13 @@ export default function Layout() {
           overHero ? 'border-b border-transparent bg-transparent' : 'border-b border-[var(--line)] bg-[var(--topbar-bg)] backdrop-blur-xl'
         }`}
       >
-        <div className="flex h-16 items-center justify-between gap-4 px-5 md:px-10">
+        <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-5 md:px-10">
           <Link to="/" className="flex items-center gap-2.5 text-[var(--text-main)]">
             <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="h-7 w-7 rounded-[3px]" />
-            <span className="display-title text-[26px] font-bold leading-none tracking-wide">CanvasHub</span>
+            <span className="display-title text-[23px] font-bold sm:text-[26px] leading-none tracking-wide">CanvasHub</span>
           </Link>
 
-          <nav className="flex items-center gap-3 text-[14px] md:gap-5">
+          <nav className="flex items-center gap-1 text-[14px] sm:gap-3 md:gap-5">
             <div className="flex items-center" role="group" aria-label={text.navLanguageToggle}>
               <button onClick={() => setLanguage('zh')} aria-pressed={language === 'zh'} className={toggleClass(language === 'zh')}>
                 {text.langZh}
@@ -61,7 +61,7 @@ export default function Layout() {
               onClick={toggleTheme}
               aria-label={text.navThemeToggle}
               title={theme === 'dark' ? text.themeDark : text.themeLight}
-              className="p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)]"
+              className="p-2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] sm:p-1"
             >
               {theme === 'dark' ? <MoonStar className="h-4 w-4" /> : <SunMedium className="h-4 w-4" />}
             </button>
@@ -71,7 +71,7 @@ export default function Layout() {
               target="_blank"
               rel="noreferrer"
               aria-label={text.navGithubLabel}
-              className="p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)]"
+              className="p-2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] sm:p-1"
             >
               <Github className="h-[18px] w-[18px]" />
             </a>

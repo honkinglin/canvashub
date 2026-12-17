@@ -113,7 +113,7 @@ export default function GalleryPage() {
 
       <div id="effects" className="sticky top-16 z-40 scroll-mt-16 border-b border-[var(--line)] bg-[var(--topbar-bg)] backdrop-blur-xl">
         <div className="flex flex-col gap-1 px-3 py-2 md:px-8 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-          <div className="-mx-3 flex gap-0.5 overflow-x-auto px-3 no-scrollbar">
+          <div className="scroll-fade -mx-3 flex gap-0.5 overflow-x-auto pl-3 pr-8 no-scrollbar lg:pr-3">
             <Filter active={!category} onClick={() => setFilter('category', null)}>
               {text.filterAll}
               <sup className="text-[10px] opacity-60">{backgrounds.length}</sup>
@@ -125,7 +125,7 @@ export default function GalleryPage() {
               </Filter>
             ))}
           </div>
-          <div className="-mx-3 flex items-center gap-0.5 overflow-x-auto px-3 no-scrollbar">
+          <div className="scroll-fade -mx-3 flex items-center gap-0.5 overflow-x-auto pl-3 pr-8 no-scrollbar lg:pr-3">
             {INTERACTION_ORDER.map((key) => {
               const Icon = INTERACTION_ICON[key];
               return (
