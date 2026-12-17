@@ -141,8 +141,16 @@ export const render: CanvasRenderFunction<WaveDotsConfig> = (canvas, ctx, initia
 
       let s = scaleValue[i];
       if (distSq < radiusSq) {
+        // Dots grow toward a size that falls off with distance, so the area
+        // under the pointer reads as a soft swell instead of one flat disc.
         const dist = Math.sqrt(distSq);
-        s += (radius + 50 - dist) * force * frameScale;
+        const falloff = 1 - dist / radius;
+        const target = 1 + (maxScale - 1) * falloff * falloff * (3 - 2 * falloff);
+        if (s < target) {
+          s = Math.min(target, s + (radius + 50 - dist) * force * frameScale);
+        } else {
+          s = Math.max(target, s - decay * frameScale);
+        }
       } else {
         s -= decay * frameScale;
       }

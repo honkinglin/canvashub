@@ -21,7 +21,7 @@ const HOME_EFFECT = 'aurora-veil';
 /** Where the defaults would give a poor still: a longer run, no simulated pointer or a few config changes. */
 const OVERRIDES = {
   'classic-fireworks': { playMs: 3000, clickEvery: 250, config: { particleCount: 80 } },
-  'wave-dots': { pointer: false, config: { maxScale: 80 } },
+  'wave-dots': { pointer: false },
 };
 const chromePath =
   process.env.CHROME_PATH ||

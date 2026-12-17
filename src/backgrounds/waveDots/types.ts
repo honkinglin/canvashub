@@ -25,7 +25,7 @@ export const defaultConfig: WaveDotsConfig = {
   pointerRadius: 150,
   pointerForce: 0.6,
   alphaDecay: 9,
-  maxScale: 400,
+  maxScale: 72,
   baseRadius: 1,
   radiusGain: 8,
   waveSpeed: 2.5,
