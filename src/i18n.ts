@@ -19,6 +19,9 @@ type LocaleText = {
   filterLightOnly: string;
   filterLightOnlyHint: string;
   noResults: string;
+  searchPlaceholder: string;
+  searchLabel: string;
+  clearSearch: string;
   resetFilters: string;
   openEffect: string;
   notFoundTitle: string;
@@ -101,6 +104,9 @@ export const localeText: Record<Language, LocaleText> = {
     filterLightOnly: '仅轻量',
     filterLightOnlyHint: '只显示每帧开销低的效果，适合手机和低配设备',
     noResults: '没有符合条件的效果',
+    searchPlaceholder: '搜索效果',
+    searchLabel: '按名称或描述搜索效果',
+    clearSearch: '清空搜索',
     resetFilters: '清除筛选',
     openEffect: '打开',
     notFoundTitle: '未找到该背景',
@@ -181,6 +187,9 @@ export const localeText: Record<Language, LocaleText> = {
     filterLightOnly: 'Lightweight',
     filterLightOnlyHint: 'Only effects with a low per-frame cost, good for phones and low-end devices',
     noResults: 'No effects match these filters',
+    searchPlaceholder: 'Search effects',
+    searchLabel: 'Search effects by name or description',
+    clearSearch: 'Clear search',
     resetFilters: 'Clear filters',
     openEffect: 'Open',
     notFoundTitle: 'Background not found',

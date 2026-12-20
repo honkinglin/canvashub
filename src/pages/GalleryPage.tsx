@@ -1,6 +1,6 @@
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { MousePointer2, MousePointerClick, Shuffle, Sparkles } from 'lucide-react';
+import { MousePointer2, MousePointerClick, Search, Shuffle, Sparkles, X } from 'lucide-react';
 import { backgrounds } from '../backgrounds';
 import CanvasBackground from '../components/CanvasBackground';
 import { useReducedMotion } from '../lib/useReducedMotion';
@@ -19,6 +19,32 @@ const INTERACTION_ICON = {
 } satisfies Record<EffectInteraction, unknown>;
 
 const COST_LEVEL: Record<EffectCost, number> = { low: 1, medium: 2, high: 3 };
+
+/** Lowercased text each effect can be found by, in both languages. */
+const SEARCH_TEXT = new Map(
+  backgrounds.map((bg) => {
+    const zh = getBackgroundLocalized('zh', bg.id, bg.name, bg.description);
+    return [
+      bg.id,
+      [
+        bg.id.replace(/-/g, ' '),
+        bg.name,
+        bg.description,
+        zh.name,
+        zh.description,
+        categoryLabels.en[bg.category],
+        categoryLabels.zh[bg.category],
+      ]
+        .join('\n')
+        .toLowerCase(),
+    ];
+  })
+);
+
+const matchesQuery = (id: string, terms: string[]) => {
+  const haystack = SEARCH_TEXT.get(id) ?? '';
+  return terms.every((term) => haystack.includes(term));
+};
 
 const isCategory = (value: string | null): value is EffectCategory =>
   CATEGORY_ORDER.includes(value as EffectCategory);
@@ -81,12 +107,40 @@ export default function GalleryPage() {
   const interaction = isInteraction(interactionParam) ? interactionParam : null;
   const lightOnly = params.get('light') === '1';
 
+  // The input keeps its own state so typing (and IME composition) never waits
+  // on a route update; the URL follows it so a search can be shared.
+  const [query, setQuery] = useState(() => params.get('q') ?? '');
+  const searchRef = useRef<HTMLInputElement>(null);
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
   const setFilter = (key: string, value: string | null) => {
     const next = new URLSearchParams(params);
     if (value === null) next.delete(key);
     else next.set(key, value);
     setParams(next, { replace: true, preventScrollReset: true });
   };
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if ((params.get('q') ?? '') === trimmed) return;
+    const next = new URLSearchParams(params);
+    if (trimmed) next.set('q', trimmed);
+    else next.delete('q');
+    setParams(next, { replace: true, preventScrollReset: true });
+  }, [query, params, setParams]);
+
+  // "/" jumps to the search box, as on many sites, unless the user is typing.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<EffectCategory, number>();
@@ -98,7 +152,8 @@ export default function GalleryPage() {
     (bg) =>
       (!category || bg.category === category) &&
       (!interaction || bg.interaction === interaction) &&
-      (!lightOnly || bg.cost === 'low')
+      (!lightOnly || bg.cost === 'low') &&
+      (terms.length === 0 || matchesQuery(bg.id, terms))
   );
 
   const goRandom = () => {
@@ -112,7 +167,7 @@ export default function GalleryPage() {
       <ScreeningHero language={language} total={backgrounds.length} />
 
       <div id="effects" className="sticky top-16 z-40 scroll-mt-16 border-b border-[var(--line)] bg-[var(--topbar-bg)] backdrop-blur-xl">
-        <div className="flex flex-col gap-1 px-3 py-2 md:px-8 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+        <div className="flex flex-col gap-1 px-3 py-2 md:px-8 min-[1680px]:flex-row min-[1680px]:items-center min-[1680px]:justify-between min-[1680px]:gap-6">
           <div className="scroll-fade -mx-3 flex gap-0.5 overflow-x-auto pl-3 pr-8 no-scrollbar lg:pr-3">
             <Filter active={!category} onClick={() => setFilter('category', null)}>
               {text.filterAll}
@@ -126,6 +181,40 @@ export default function GalleryPage() {
             ))}
           </div>
           <div className="scroll-fade -mx-3 flex items-center gap-0.5 overflow-x-auto pl-3 pr-8 no-scrollbar lg:pr-3">
+            <label className="relative mr-1.5 flex shrink-0 items-center">
+              <Search className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-[var(--text-muted)]" />
+              <input
+                ref={searchRef}
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    if (query) setQuery('');
+                    else event.currentTarget.blur();
+                  }
+                }}
+                placeholder={text.searchPlaceholder}
+                aria-label={text.searchLabel}
+                enterKeyHint="search"
+                className="h-8 w-36 rounded-[3px] border border-[var(--line)] bg-transparent pl-7 pr-7 text-[16px] text-[var(--text-main)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--text-main)] sm:w-44 sm:text-[14px] [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    searchRef.current?.focus();
+                  }}
+                  aria-label={text.clearSearch}
+                  className="absolute right-1 rounded-[3px] p-1 text-[var(--text-muted)] hover:text-[var(--text-main)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <kbd className="pointer-events-none absolute right-2 hidden text-[11px] text-[var(--text-muted)] lg:block">/</kbd>
+              )}
+            </label>
             {INTERACTION_ORDER.map((key) => {
               const Icon = INTERACTION_ICON[key];
               return (
@@ -161,7 +250,10 @@ export default function GalleryPage() {
           <p className="text-[var(--text-muted)]">{text.noResults}</p>
           <button
             type="button"
-            onClick={() => setParams(new URLSearchParams(), { replace: true, preventScrollReset: true })}
+            onClick={() => {
+              setQuery('');
+              setParams(new URLSearchParams(), { replace: true, preventScrollReset: true });
+            }}
             className="mt-4 rounded-[3px] bg-[var(--text-main)] px-4 py-2 text-sm font-medium text-[var(--bg-main)]"
           >
             {text.resetFilters}
