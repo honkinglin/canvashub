@@ -22,6 +22,10 @@ type LocaleText = {
   searchPlaceholder: string;
   searchLabel: string;
   clearSearch: string;
+  favorite: string;
+  favoriteRemove: string;
+  filterFavorites: string;
+  noFavorites: string;
   resetFilters: string;
   openEffect: string;
   notFoundTitle: string;
@@ -110,6 +114,10 @@ export const localeText: Record<Language, LocaleText> = {
     searchPlaceholder: '搜索效果',
     searchLabel: '按名称或描述搜索效果',
     clearSearch: '清空搜索',
+    favorite: '收藏',
+    favoriteRemove: '取消收藏',
+    filterFavorites: '收藏',
+    noFavorites: '还没有收藏。点效果卡片右上角的心形，就会出现在这里。',
     resetFilters: '清除筛选',
     openEffect: '打开',
     notFoundTitle: '未找到该背景',
@@ -196,6 +204,10 @@ export const localeText: Record<Language, LocaleText> = {
     searchPlaceholder: 'Search effects',
     searchLabel: 'Search effects by name or description',
     clearSearch: 'Clear search',
+    favorite: 'Favorite',
+    favoriteRemove: 'Remove from favorites',
+    filterFavorites: 'Favorites',
+    noFavorites: 'No favorites yet. Select the heart at the top right of an effect to keep it here.',
     resetFilters: 'Clear filters',
     openEffect: 'Open',
     notFoundTitle: 'Background not found',

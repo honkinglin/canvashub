@@ -6,6 +6,7 @@ import CanvasBackground from '../components/CanvasBackground';
 import ConfigPanel from '../components/ConfigPanel';
 import PresetPicker from '../components/PresetPicker';
 import ExportPanel from '../components/ExportPanel';
+import FavoriteButton from '../components/FavoriteButton';
 import { costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI, type Language } from '../ui/UIContext';
 import { generatePackageCode, type PackageFormat } from '../lib/npmSnippet';
@@ -266,10 +267,10 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
       {/* Title, set straight on the effect like the home page wordmark */}
       {!pagePreview && (
         <div className={`pointer-events-none absolute left-5 top-5 z-20 max-w-[calc(100%-2.5rem)] md:left-8 md:top-7 ${panelOpen ? 'lg:max-w-[calc(100%-470px)]' : ''} ${onCanvas}`}>
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-2 sm:gap-5">
             <Link
               to="/"
-              className="pointer-events-auto inline-flex items-center gap-1.5 text-[14px] opacity-80 transition-opacity hover:opacity-100"
+              className="pointer-events-auto inline-flex whitespace-nowrap items-center gap-1.5 text-[14px] opacity-80 transition-opacity hover:opacity-100"
             >
               <ArrowLeft className="h-4 w-4" />
               {text.backToGallery}
@@ -299,6 +300,11 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                 <ChevronRight className="h-4 w-4" />
               </Link>
             </nav>
+            <FavoriteButton
+              id={bgModule.id}
+              name={localized.name}
+              className="pointer-events-auto -my-2 -ml-2 rounded-[3px] p-2 opacity-80 transition-opacity hover:opacity-100"
+            />
           </div>
           <h1 className="display-title mt-3 text-[clamp(3rem,7vw,6.5rem)] font-extrabold uppercase">{localized.name}</h1>
           <p className="mt-3 flex items-center gap-4 text-[14px] opacity-85">

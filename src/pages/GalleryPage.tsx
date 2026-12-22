@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { MousePointer2, MousePointerClick, Search, Shuffle, Sparkles, X } from 'lucide-react';
+import { Heart, MousePointer2, MousePointerClick, Search, Shuffle, Sparkles, X } from 'lucide-react';
 import { backgrounds } from '../backgrounds';
 import CanvasBackground from '../components/CanvasBackground';
+import FavoriteButton from '../components/FavoriteButton';
+import { useFavorites } from '../lib/favorites';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import ScreeningHero from '../components/ScreeningHero';
 import { categoryLabels, costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
@@ -106,6 +108,9 @@ export default function GalleryPage() {
   const category = isCategory(categoryParam) ? categoryParam : null;
   const interaction = isInteraction(interactionParam) ? interactionParam : null;
   const lightOnly = params.get('light') === '1';
+  const favoritesOnly = params.get('fav') === '1';
+  const favorites = useFavorites();
+  const favoriteCount = backgrounds.filter((bg) => favorites.has(bg.id)).length;
 
   // The input keeps its own state so typing (and IME composition) never waits
   // on a route update; the URL follows it so a search can be shared.
@@ -153,6 +158,7 @@ export default function GalleryPage() {
       (!category || bg.category === category) &&
       (!interaction || bg.interaction === interaction) &&
       (!lightOnly || bg.cost === 'low') &&
+      (!favoritesOnly || favorites.has(bg.id)) &&
       (terms.length === 0 || matchesQuery(bg.id, terms))
   );
 
@@ -167,7 +173,7 @@ export default function GalleryPage() {
       <ScreeningHero language={language} total={backgrounds.length} />
 
       <div id="effects" className="sticky top-16 z-40 scroll-mt-16 border-b border-[var(--line)] bg-[var(--topbar-bg)] backdrop-blur-xl">
-        <div className="flex flex-col gap-1 px-3 py-2 md:px-8 min-[1680px]:flex-row min-[1680px]:items-center min-[1680px]:justify-between min-[1680px]:gap-6">
+        <div className="flex flex-col gap-1 px-3 py-2 md:px-8 min-[1800px]:flex-row min-[1800px]:items-center min-[1800px]:justify-between min-[1800px]:gap-6">
           <div className="scroll-fade -mx-3 flex gap-0.5 overflow-x-auto pl-3 pr-8 no-scrollbar lg:pr-3">
             <Filter active={!category} onClick={() => setFilter('category', null)}>
               {text.filterAll}
@@ -197,7 +203,7 @@ export default function GalleryPage() {
                 placeholder={text.searchPlaceholder}
                 aria-label={text.searchLabel}
                 enterKeyHint="search"
-                className="h-8 w-36 rounded-[3px] border border-[var(--line)] bg-transparent pl-7 pr-7 text-[16px] text-[var(--text-main)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--text-main)] sm:w-44 sm:text-[14px] [&::-webkit-search-cancel-button]:hidden"
+                className="h-8 w-[10.5rem] rounded-[3px] border border-[var(--line)] bg-transparent pl-7 pr-7 text-[16px] text-[var(--text-main)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--text-main)] sm:w-44 sm:text-[14px] [&::-webkit-search-cancel-button]:hidden"
               />
               {query ? (
                 <button
@@ -232,6 +238,11 @@ export default function GalleryPage() {
             <Filter active={lightOnly} onClick={() => setFilter('light', lightOnly ? null : '1')} title={text.filterLightOnlyHint}>
               {text.filterLightOnly}
             </Filter>
+            <Filter active={favoritesOnly} onClick={() => setFilter('fav', favoritesOnly ? null : '1')}>
+              <Heart className="h-3.5 w-3.5" />
+              {text.filterFavorites}
+              {favoriteCount > 0 && <sup className="text-[10px] opacity-60">{favoriteCount}</sup>}
+            </Filter>
             <span className="mx-2 h-4 w-px shrink-0 bg-[var(--line)]" />
             <button
               type="button"
@@ -247,7 +258,7 @@ export default function GalleryPage() {
 
       {visible.length === 0 ? (
         <div className="px-5 py-28 text-center">
-          <p className="text-[var(--text-muted)]">{text.noResults}</p>
+          <p className="text-[var(--text-muted)]">{favoritesOnly && favoriteCount === 0 ? text.noFavorites : text.noResults}</p>
           <button
             type="button"
             onClick={() => {
@@ -265,10 +276,10 @@ export default function GalleryPage() {
             const localized = getBackgroundLocalized(language, bg.id, bg.name, bg.description);
             const InteractionIcon = INTERACTION_ICON[bg.interaction];
             return (
-              <li key={bg.id}>
+              <li key={bg.id} className="group relative">
                 <Link
                   to={`/bg/${bg.id}`}
-                  className="group relative block aspect-[16/11] overflow-hidden bg-black text-white outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+                  className="relative block aspect-[16/11] overflow-hidden bg-black text-white outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
                 >
                   <CanvasBackground
                     config={bg.defaultConfig as ConfigRecord}
@@ -282,7 +293,7 @@ export default function GalleryPage() {
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-4 pb-3.5">
                     <div className="min-w-0">
                       <h2 className="display-title truncate text-[30px] font-bold leading-none tracking-wide">{localized.name}</h2>
-                      <p className="mt-1.5 line-clamp-1 max-h-0 text-[13px] text-white/75 opacity-0 transition-all duration-300 group-hover:max-h-6 group-hover:opacity-100 group-focus-visible:max-h-6 group-focus-visible:opacity-100">
+                      <p className="mt-1.5 line-clamp-1 max-h-0 text-[13px] text-white/75 opacity-0 transition-all duration-300 group-hover:max-h-6 group-hover:opacity-100 group-has-[a:focus-visible]:max-h-6 group-has-[a:focus-visible]:opacity-100">
                         {localized.description}
                       </p>
                     </div>
@@ -294,6 +305,12 @@ export default function GalleryPage() {
                     </div>
                   </div>
                 </Link>
+                {/* Beside the link, not inside it. Shown on hover or focus, always when marked or on touch screens. */}
+                <FavoriteButton
+                  id={bg.id}
+                  name={localized.name}
+                  className="absolute right-1 top-1 p-3 text-white opacity-0 drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)] transition-opacity focus-visible:opacity-100 focus-visible:-outline-offset-4 focus-visible:outline-white group-hover:opacity-100 aria-pressed:opacity-100 [@media(hover:none)]:opacity-100"
+                />
               </li>
             );
           })}
