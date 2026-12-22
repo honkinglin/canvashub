@@ -29,6 +29,9 @@ type LocaleText = {
   tabConfig: string;
   tabCode: string;
   backToGallery: string;
+  prevEffect: string;
+  nextEffect: string;
+  effectPager: string;
   pagePreview: string;
   pagePreviewHint: string;
   dimLabel: string;
@@ -114,6 +117,9 @@ export const localeText: Record<Language, LocaleText> = {
     tabConfig: '参数',
     tabCode: '代码',
     backToGallery: '返回作品库',
+    prevEffect: '上一个',
+    nextEffect: '下一个',
+    effectPager: '切换效果',
     pagePreview: '放到页面上',
     pagePreviewHint: '在效果上叠一个示例落地页，看看文字压在上面是否清楚',
     dimLabel: '压暗',
@@ -197,6 +203,9 @@ export const localeText: Record<Language, LocaleText> = {
     tabConfig: 'Config',
     tabCode: 'Code',
     backToGallery: 'Back to gallery',
+    prevEffect: 'Previous',
+    nextEffect: 'Next',
+    effectPager: 'Browse effects',
     pagePreview: 'On a page',
     pagePreviewHint: 'Overlay a sample landing page to check that text stays readable on top',
     dimLabel: 'Dim',

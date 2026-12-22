@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, ChevronDown, ChevronUp, LayoutTemplate, Link2, MousePointer2, MousePointerClick, PanelBottomClose, PanelRightClose, RotateCcw, SlidersHorizontal, Shuffle, Sparkles } from 'lucide-react';
-import { getBackgroundById } from '../backgrounds';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, LayoutTemplate, Link2, MousePointer2, MousePointerClick, PanelBottomClose, PanelRightClose, RotateCcw, SlidersHorizontal, Shuffle, Sparkles } from 'lucide-react';
+import { backgrounds, getBackgroundById } from '../backgrounds';
 import CanvasBackground from '../components/CanvasBackground';
 import ConfigPanel from '../components/ConfigPanel';
 import PresetPicker from '../components/PresetPicker';
@@ -86,18 +86,35 @@ function MockPage({ text, dark, dim, inset }: { text: Text; dark: boolean; dim: 
   );
 }
 
+/** View state carried from one effect to the next when browsing with the pager. */
+interface ViewState {
+  panelOpen: boolean;
+  sheetTall: boolean;
+  pagePreview: boolean;
+  dim: number;
+}
+
+const isViewState = (value: unknown): value is ViewState =>
+  typeof value === 'object' && value !== null && 'panelOpen' in value && 'pagePreview' in value;
+
+/** Keys typed into these are the control's own, so the pager leaves them alone. */
+const OWNS_ARROW_KEYS = 'input, textarea, select, [contenteditable="true"], [role="slider"], [role="tab"], [role="radio"], [role="listbox"], [role="menu"]';
+
 function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<ConfigRecord>; language: Language }) {
   const text = localeText[language];
+  const navigate = useNavigate();
+  const location = useLocation();
+  const carried = isViewState(location.state) ? location.state : null;
   const [params, setParams] = useSearchParams();
   const defaults = bgModule.defaultConfig;
   const [config, setConfig] = useState<ConfigRecord>(() => configFromParams(bgModule.configSchema, defaults, params));
   const [activeTab, setActiveTab] = useState<'config' | 'code' | 'export'>('config');
   const [codeFormat, setCodeFormat] = useState<CodeFormat>('html');
-  const [panelOpen, setPanelOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(carried?.panelOpen ?? true);
   // On phones the panel is a bottom sheet: half height leaves the effect in view, tall gives the controls room.
-  const [sheetTall, setSheetTall] = useState(false);
-  const [pagePreview, setPagePreview] = useState(false);
-  const [dim, setDim] = useState(20);
+  const [sheetTall, setSheetTall] = useState(carried?.sheetTall ?? false);
+  const [pagePreview, setPagePreview] = useState(carried?.pagePreview ?? false);
+  const [dim, setDim] = useState(carried?.dim ?? 20);
   const [linkCopied, setLinkCopied] = useState(false);
   const [codegen, setCodegen] = useState<{ id: string; generate: (config: ConfigRecord) => string } | null>(null);
   const [wantCode, setWantCode] = useState(false);
@@ -126,6 +143,80 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
       cancelled = true;
     };
   }, [codeRequested, bgModule]);
+
+  // Neighbours in gallery order, wrapping at both ends.
+  const index = backgrounds.findIndex((bg) => bg.id === bgModule.id);
+  const prev = backgrounds[(index - 1 + backgrounds.length) % backgrounds.length];
+  const next = backgrounds[(index + 1) % backgrounds.length];
+  const prevName = getBackgroundLocalized(language, prev.id, prev.name, prev.description).name;
+  const nextName = getBackgroundLocalized(language, next.id, next.name, next.description).name;
+  const viewState: ViewState = { panelOpen, sheetTall, pagePreview, dim };
+
+  // Step from the id in the address bar, not this render's: navigation runs as a
+  // transition, so quick repeated presses can land before the next page mounts.
+  // Replace rather than push, so the browser's back button still returns to the gallery.
+  const step = useRef<(delta: number) => void>(() => {});
+  useEffect(() => {
+    step.current = (delta: number) => {
+      const currentId = decodeURIComponent(window.location.pathname.split('/bg/').pop() ?? '');
+      const from = backgrounds.findIndex((bg) => bg.id === currentId);
+      const target = backgrounds[((from === -1 ? index : from) + delta + backgrounds.length) % backgrounds.length];
+      navigate(`/bg/${target.id}`, { replace: true, state: viewState });
+    };
+  });
+
+  // ← and → step through the effects unless a control has focus and needs the keys.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.defaultPrevented) return;
+      const target = event.target as Element | null;
+      if (target?.closest?.(OWNS_ARROW_KEYS)) return;
+      event.preventDefault();
+      step.current(event.key === 'ArrowLeft' ? -1 : 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  // On touch screens a quick sideways flick on the effect switches to the neighbour.
+  // Slow drags are left to the effect itself, which follows the finger.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    let start: { x: number; y: number; t: number } | null = null;
+    const onStart = (event: TouchEvent) => {
+      const target = event.target as Element | null;
+      if (event.touches.length !== 1 || target?.closest('aside, button, a, input, [role="slider"]')) {
+        start = null;
+        return;
+      }
+      const touch = event.touches[0];
+      start = { x: touch.clientX, y: touch.clientY, t: performance.now() };
+    };
+    const onEnd = (event: TouchEvent) => {
+      if (!start) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      const quick = performance.now() - start.t < 350;
+      start = null;
+      if (quick && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) {
+        step.current(dx > 0 ? -1 : 1);
+      }
+    };
+    const onCancel = () => {
+      start = null;
+    };
+    stage.addEventListener('touchstart', onStart, { passive: true });
+    stage.addEventListener('touchend', onEnd, { passive: true });
+    stage.addEventListener('touchcancel', onCancel);
+    return () => {
+      stage.removeEventListener('touchstart', onStart);
+      stage.removeEventListener('touchend', onEnd);
+      stage.removeEventListener('touchcancel', onCancel);
+    };
+  }, []);
 
   const handleConfigChange = (key: string, value: ConfigValue) => {
     setConfig((prev) => ({ ...prev, [key]: value }));
@@ -175,13 +266,40 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
       {/* Title, set straight on the effect like the home page wordmark */}
       {!pagePreview && (
         <div className={`pointer-events-none absolute left-5 top-5 z-20 max-w-[calc(100%-2.5rem)] md:left-8 md:top-7 ${panelOpen ? 'lg:max-w-[calc(100%-470px)]' : ''} ${onCanvas}`}>
-          <Link
-            to="/"
-            className="pointer-events-auto inline-flex items-center gap-1.5 text-[14px] opacity-80 transition-opacity hover:opacity-100"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            {text.backToGallery}
-          </Link>
+          <div className="flex items-center gap-5">
+            <Link
+              to="/"
+              className="pointer-events-auto inline-flex items-center gap-1.5 text-[14px] opacity-80 transition-opacity hover:opacity-100"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              {text.backToGallery}
+            </Link>
+            <nav aria-label={text.effectPager} className="pointer-events-auto -my-2 inline-flex items-center text-[14px]">
+              <Link
+                to={`/bg/${prev.id}`}
+                replace
+                state={viewState}
+                aria-label={`${text.prevEffect}: ${prevName}`}
+                title={`${text.prevEffect}: ${prevName} (←)`}
+                className="rounded-[3px] p-2 opacity-80 transition-opacity hover:opacity-100"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Link>
+              <span className="min-w-[3.25rem] text-center tabular-nums opacity-70" aria-hidden="true">
+                {index + 1} / {backgrounds.length}
+              </span>
+              <Link
+                to={`/bg/${next.id}`}
+                replace
+                state={viewState}
+                aria-label={`${text.nextEffect}: ${nextName}`}
+                title={`${text.nextEffect}: ${nextName} (→)`}
+                className="rounded-[3px] p-2 opacity-80 transition-opacity hover:opacity-100"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Link>
+            </nav>
+          </div>
           <h1 className="display-title mt-3 text-[clamp(3rem,7vw,6.5rem)] font-extrabold uppercase">{localized.name}</h1>
           <p className="mt-3 flex items-center gap-4 text-[14px] opacity-85">
             <span className="inline-flex items-center gap-1.5">
