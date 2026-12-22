@@ -119,6 +119,7 @@ npm run lint     # eslint
 npm run build    # type-check + production build
 npm run preview  # preview production build
 npm run build:package  # build the npm package into packages/canvashub/dist
+npm run check:effects  # play every effect and fail if one is broken (needs Google Chrome)
 npm run og       # render share images into public/og (needs Google Chrome)
 ```
 
@@ -130,6 +131,7 @@ plugins/
   route-pages.ts        # build step: a static page per effect, 404 fallback, sitemap
 scripts/
   build-package.mjs     # builds the npm package from the same effect sources
+  check-effects.mjs     # plays every effect, preset and snippet in headless Chrome
   og-images.mjs         # renders each effect's share image (og:image) into public/og
 packages/canvashub/     # the npm package: package.json, README, built dist/
 src/
@@ -159,6 +161,7 @@ src/
 2. Register it in [`src/backgrounds/index.ts`](./src/backgrounds/index.ts).
 3. Add the Chinese name, description and any new control labels in [`src/i18n.ts`](./src/i18n.ts).
 4. Render its share image with `npm run og -- <effect-id>` and commit `public/og/<effect-id>.jpg`. Without one, the effect's page shares the home image.
+5. Run `npm run check:effects -- <effect-id>`: it fails if the effect, a preset or its snippet throws, stays blank, never moves or keeps running after cleanup.
 
 ## Deployment
 
@@ -185,7 +188,7 @@ Issues and PRs are welcome.
 
 - Keep each new effect self-contained inside its own folder.
 - Avoid `any` where possible.
-- Ensure `npm run lint` and `npm run build` pass before opening a PR.
+- Ensure `npm run lint`, `npm run build` and `npm run check:effects` pass before opening a PR.
 
 ## License
 

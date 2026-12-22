@@ -5,12 +5,12 @@
 //
 // Each image is the effect's own copy-ready snippet, played for a few seconds in headless
 // Chrome with its name set on top. Needs Google Chrome; set CHROME_PATH if it is elsewhere.
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
+import { launchChrome, sleep } from './headless-chrome.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'public/og');
@@ -23,16 +23,6 @@ const OVERRIDES = {
   'classic-fireworks': { playMs: 3000, clickEvery: 250, config: { particleCount: 80 } },
   'wave-dots': { pointer: false },
 };
-const chromePath =
-  process.env.CHROME_PATH ||
-  {
-    darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    win32: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  }[process.platform] ||
-  'google-chrome';
-
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
 const isDark = (hex) => {
   const value = hex.replace('#', '');
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16) / 255);
@@ -102,36 +92,8 @@ for (const bg of backgrounds) {
 await server.close();
 
 // --- Headless Chrome over the DevTools protocol --------------------------------------------
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'canvashub-og-'));
-const port = 9400 + Math.floor(Math.random() * 400);
-const chrome = spawn(chromePath, ['--headless=new', '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, 'about:blank']);
-let target;
-for (let i = 0; i < 75 && !target; i++) {
-  await sleep(200);
-  try {
-    target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page');
-  } catch {
-    // not up yet
-  }
-}
-if (!target) throw new Error(`Chrome did not start (${chromePath}); set CHROME_PATH`);
-const ws = new WebSocket(target.webSocketDebuggerUrl);
-await new Promise((resolve) => (ws.onopen = resolve));
-let nextId = 0;
-const pending = new Map();
-ws.onmessage = (event) => {
-  const message = JSON.parse(event.data);
-  if (message.id && pending.has(message.id)) {
-    pending.get(message.id)(message.result ?? message.error);
-    pending.delete(message.id);
-  }
-};
-const send = (method, params = {}) =>
-  new Promise((resolve) => {
-    const id = ++nextId;
-    pending.set(id, resolve);
-    ws.send(JSON.stringify({ id, method, params }));
-  });
+const chrome = await launchChrome();
+const { send } = await chrome.newTab();
 
 /** Moves or clicks the pointer during playback, so pointer and click effects show what they do. */
 const interact = async (interaction, elapsed, { playMs = PLAY_MS, clickEvery = 700 }) => {
@@ -172,10 +134,6 @@ try {
     console.log(`og/${job.file}`);
   }
 } finally {
-  ws.close();
-  chrome.kill();
+  await chrome.close();
   fs.rmSync(pageDir, { recursive: true, force: true });
-  // Chrome may still be writing its profile while it exits.
-  await sleep(300);
-  fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
 }

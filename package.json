@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "build:package": "node scripts/build-package.mjs",
-    "og": "node scripts/og-images.mjs"
+    "og": "node scripts/og-images.mjs",
+    "check:effects": "node scripts/check-effects.mjs"
   },
   "dependencies": {
     "@fontsource-variable/big-shoulders-display": "^5.3.1",
