@@ -88,6 +88,51 @@ button, input, select {
   min-height: 100vh;
 }
 
+/* Text written into #root at build time (plugins/route-pages.ts). React replaces it on
+   mount; it only fades in when scripts are slow or missing. */
+.static-page {
+  min-height: 100vh;
+  background: #000;
+  color: #edebe6;
+}
+.static-page > div {
+  max-width: 44rem;
+  padding: 2.5rem 1.25rem;
+  line-height: 1.5;
+  animation: static-page-in 0.3s 1s both;
+}
+.static-page h1 {
+  margin: 1rem 0;
+  font-size: 4rem;
+}
+.static-page h2 {
+  margin: 2.5rem 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.static-page a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.static-page li {
+  margin-bottom: 1rem;
+}
+.static-page li p,
+.static-page dt {
+  color: #a3a39e;
+}
+.static-page dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1.5rem;
+  margin-top: 1.5rem;
+}
+@keyframes static-page-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .display-title {
   font-family: var(--font-display);
   font-weight: 800;
