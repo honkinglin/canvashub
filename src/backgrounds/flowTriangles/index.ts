@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, flowTrianglesConfigSchema, type FlowTrianglesConfig } from './types';
-import { render } from './render';
 
 export const flowTrianglesModule: BackgroundModule<FlowTrianglesConfig> = {
   id: 'flow-triangles',
@@ -16,6 +15,6 @@ export const flowTrianglesModule: BackgroundModule<FlowTrianglesConfig> = {
     { name: 'Mist', config: { hueSaturation: 15, lightnessMin: 75, lightnessMax: 90 } },
   ],
   configSchema: flowTrianglesConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

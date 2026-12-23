@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, dotCountdownConfigSchema, type DotCountdownConfig } from './types';
-import { render } from './render';
 
 export const dotCountdownModule: BackgroundModule<DotCountdownConfig> = {
   id: 'dot-countdown',
@@ -16,6 +15,6 @@ export const dotCountdownModule: BackgroundModule<DotCountdownConfig> = {
     { name: 'Citrus', config: { backgroundColor: '#1a1405', colorA: '#facc15', colorB: '#fb923c', colorC: '#fef08a', colorD: '#a3e635' } },
   ],
   configSchema: dotCountdownConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

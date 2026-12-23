@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, meshGlowConfigSchema, type MeshGlowConfig } from './types';
-import { render } from './render';
 
 export const meshGlowModule: BackgroundModule<MeshGlowConfig> = {
   id: 'mesh-glow',
@@ -16,6 +15,6 @@ export const meshGlowModule: BackgroundModule<MeshGlowConfig> = {
     { name: 'Sunset', config: { backgroundColor: '#1a0710', colorA: '#be123c', colorB: '#c2410c', colorC: '#a16207', colorD: '#701a75' } },
   ],
   configSchema: meshGlowConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

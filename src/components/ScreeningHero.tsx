@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getBackgroundById } from '../backgrounds';
+import { featuredIds, getBackgroundById } from '../backgrounds';
 import CanvasBackground from './CanvasBackground';
+import { loadRender, preloadRenders } from '../lib/effectLoader';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import { getBackgroundLocalized, localeText } from '../i18n';
 import { useUI, type Language } from '../ui/UIContext';
-import type { BackgroundModule, CanvasRenderFunction, ConfigRecord } from '../types';
+import type { BackgroundModule, ConfigRecord } from '../types';
 
-/** Effects that read well full-screen behind large type, in screening order. */
-const FEATURED = ['aurora-veil', 'retro-horizon', 'flow-field', 'spiral-galaxy', 'mesh-glow', 'topo-lines', 'glyph-rain', 'ripple-pond'];
 const SLOT_MS = 9000;
 
-const featured = FEATURED.map((id) => getBackgroundById(id)).filter(Boolean) as unknown as BackgroundModule<ConfigRecord>[];
+const featured = featuredIds.map((id) => getBackgroundById(id)).filter(Boolean) as unknown as BackgroundModule<ConfigRecord>[];
 
 
 /**
@@ -35,6 +34,14 @@ export default function ScreeningHero({ language, total }: { language: Language;
     return () => window.clearTimeout(timer);
   }, [index, held]);
 
+  // Have the next one ready before its turn, but not ahead of the one on screen.
+  useEffect(() => {
+    loadRender(featured[index]).then(
+      () => preloadRenders([featured[(index + 1) % featured.length]]),
+      () => {}
+    );
+  }, [index]);
+
   const current = featured[index];
   const currentText = getBackgroundLocalized(language, current.id, current.name, current.description);
 
@@ -44,7 +51,7 @@ export default function ScreeningHero({ language, total }: { language: Language;
       <div key={current.id} className="screening-frame absolute inset-0">
         <CanvasBackground
           config={current.defaultConfig}
-          renderFn={current.render as CanvasRenderFunction<ConfigRecord>}
+          effect={current}
           pauseWhenOffscreen
           offscreenRootMargin="0px"
           still={reducedMotion}
@@ -81,7 +88,10 @@ export default function ScreeningHero({ language, total }: { language: Language;
           <nav
             aria-label={text.heroPlaylist}
             className="pointer-events-auto lg:justify-self-end"
-            onMouseEnter={() => setHovering(true)}
+            onMouseEnter={() => {
+              setHovering(true);
+              preloadRenders(featured);
+            }}
             onMouseLeave={() => setHovering(false)}
           >
             <ul className="flex flex-wrap gap-x-5 gap-y-2 lg:max-w-[40rem] lg:justify-end">

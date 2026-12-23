@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, bubbleDriftConfigSchema, type BubbleDriftConfig } from './types';
-import { render } from './render';
 
 export const bubbleDriftModule: BackgroundModule<BubbleDriftConfig> = {
   id: 'bubble-drift',
@@ -16,6 +15,6 @@ export const bubbleDriftModule: BackgroundModule<BubbleDriftConfig> = {
     { name: 'Gold', config: { backgroundColor: '#0a0702', colorCore: '#fffbeb', colorMid: '#fcd34d', colorEdge: '#b45309' } },
   ],
   configSchema: bubbleDriftConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

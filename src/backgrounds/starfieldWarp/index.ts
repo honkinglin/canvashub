@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, starfieldWarpConfigSchema, type StarfieldWarpConfig } from './types';
-import { render } from './render';
 
 export const starfieldWarpModule: BackgroundModule<StarfieldWarpConfig> = {
   id: 'starfield-warp',
@@ -16,6 +15,6 @@ export const starfieldWarpModule: BackgroundModule<StarfieldWarpConfig> = {
     { name: 'Cyan Drift', config: { backgroundColor: '#00100f', starColor: '#99f6e4', baseSpeed: 0.5 } },
   ],
   configSchema: starfieldWarpConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

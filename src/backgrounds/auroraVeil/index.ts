@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, auroraVeilConfigSchema, type AuroraVeilConfig } from './types';
-import { render } from './render';
 
 export const auroraVeilModule: BackgroundModule<AuroraVeilConfig> = {
   id: 'aurora-veil',
@@ -16,6 +15,6 @@ export const auroraVeilModule: BackgroundModule<AuroraVeilConfig> = {
     { name: 'Violet Night', config: { backgroundColor: '#07030f', colorA: '#a78bfa', colorB: '#f472b6', colorC: '#6366f1' } },
   ],
   configSchema: auroraVeilConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

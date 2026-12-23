@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, cursorTrailConfigSchema, type CursorTrailConfig } from './types';
-import { render } from './render';
 
 export const cursorTrailModule: BackgroundModule<CursorTrailConfig> = {
   id: 'cursor-trail',
@@ -16,6 +15,6 @@ export const cursorTrailModule: BackgroundModule<CursorTrailConfig> = {
     { name: 'Cyan', config: { backgroundColor: '#020b10', particleColor: '#67e8f9' } },
   ],
   configSchema: cursorTrailConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

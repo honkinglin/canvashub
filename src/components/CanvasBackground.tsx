@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CanvasRenderFunction, ConfigRecord, EffectInteraction } from '../types';
+import type { BackgroundModule, CanvasRenderFunction, ConfigRecord, EffectInteraction } from '../types';
+import { getLoadedRender, loadRender } from '../lib/effectLoader';
 import { startAutoplay } from '../lib/autoplay';
 import { afterWarmup } from '../runtime/still';
 
-interface CanvasBackgroundProps<T = ConfigRecord> {
-  config: T;
-  renderFn: CanvasRenderFunction<T>;
+interface CanvasBackgroundProps {
+  config: ConfigRecord;
+  /** Its drawing code is downloaded once the element may run; until then the canvas is empty. */
+  effect: BackgroundModule<ConfigRecord>;
+  onLoadError?: () => void;
   className?: string;
   pauseWhenOffscreen?: boolean;
   offscreenRootMargin?: string;
@@ -27,19 +30,20 @@ interface CanvasBackgroundProps<T = ConfigRecord> {
   still?: boolean | 'until-hover';
 }
 
-export default function CanvasBackground<T>({
+export default function CanvasBackground({
   config,
-  renderFn,
+  effect,
+  onLoadError,
   className = '',
   pauseWhenOffscreen = false,
   offscreenRootMargin = '220px',
   autoplay,
   renderScale = 1,
   still = false,
-}: CanvasBackgroundProps<T>) {
+}: CanvasBackgroundProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const controllerRef = useRef<{ cleanup: () => void; updateConfig: (newConfig: T) => void } | null>(null);
+  const controllerRef = useRef<ReturnType<CanvasRenderFunction> | null>(null);
   const [isVisible, setIsVisible] = useState(!pauseWhenOffscreen);
   const shouldRun = !pauseWhenOffscreen || isVisible || typeof IntersectionObserver === 'undefined';
   const [engaged, setEngaged] = useState(false);
@@ -48,6 +52,30 @@ export default function CanvasBackground<T>({
   useEffect(() => {
     configRef.current = config;
   }, [config]);
+
+  const [fetched, setFetched] = useState<{ effect: typeof effect; render: CanvasRenderFunction } | null>(null);
+  const renderFn = fetched?.effect === effect ? fetched.render : getLoadedRender(effect);
+  const onLoadErrorRef = useRef(onLoadError);
+  useEffect(() => {
+    onLoadErrorRef.current = onLoadError;
+  }, [onLoadError]);
+
+  useEffect(() => {
+    if (!shouldRun || renderFn) return;
+    let cancelled = false;
+    loadRender(effect).then(
+      (render) => {
+        if (!cancelled) setFetched({ effect, render });
+      },
+      (error) => {
+        console.error(`Failed to load ${effect.id}`, error);
+        if (!cancelled) onLoadErrorRef.current?.();
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [effect, renderFn, shouldRun]);
 
   // 'until-hover': play while the pointer is over the element (or its link holds focus).
   useEffect(() => {
@@ -105,7 +133,7 @@ export default function CanvasBackground<T>({
     // Thumbnails listen on a private target: real pointer events from this card and the
     // simulated ones are forwarded into it in scene coordinates, and nothing else reaches it.
     const pointerTarget = thumbnail ? new EventTarget() : undefined;
-    let controller: { cleanup: () => void; updateConfig: (newConfig: T) => void } | null = null;
+    let controller: ReturnType<CanvasRenderFunction> | null = null;
     let driver: ReturnType<typeof startAutoplay> | null = null;
     let cancelWarmup: (() => void) | null = null;
     let isStill = false;
@@ -122,6 +150,7 @@ export default function CanvasBackground<T>({
     };
 
     const run = () => {
+      if (!renderFn) return;
       stopRun();
       const running = renderFn(canvas, ctx, configRef.current, thumbnail ? { pointerTarget, pixelRatio } : undefined);
       controller = running;
@@ -164,7 +193,7 @@ export default function CanvasBackground<T>({
       resizeObserver.observe(parent);
     }
 
-    if (!shouldRun) {
+    if (!shouldRun || !renderFn) {
       return () => {
         resizeObserver.disconnect();
       };

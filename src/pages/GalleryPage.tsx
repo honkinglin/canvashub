@@ -6,10 +6,11 @@ import CanvasBackground from '../components/CanvasBackground';
 import FavoriteButton from '../components/FavoriteButton';
 import { useFavorites } from '../lib/favorites';
 import { useReducedMotion } from '../lib/useReducedMotion';
+import { loadDetailPage } from './loadDetailPage';
 import ScreeningHero from '../components/ScreeningHero';
 import { categoryLabels, costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI } from '../ui/UIContext';
-import type { CanvasRenderFunction, ConfigRecord, EffectCategory, EffectCost, EffectInteraction } from '../types';
+import type { BackgroundModule, ConfigRecord, EffectCategory, EffectCost, EffectInteraction } from '../types';
 
 const CATEGORY_ORDER: EffectCategory[] = ['gradient', 'particles', 'fireworks', 'nature', 'lines', 'geometry', 'pixel', 'text', 'space'];
 const INTERACTION_ORDER: EffectInteraction[] = ['none', 'hover', 'click'];
@@ -103,6 +104,12 @@ export default function GalleryPage() {
   useEffect(() => {
     document.title = text.siteTitle;
   }, [text.siteTitle]);
+
+  // Most visits go on to an effect, so fetch that page once this one has settled.
+  useEffect(() => {
+    const timer = window.setTimeout(() => loadDetailPage().catch(() => {}), 2500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -288,7 +295,7 @@ export default function GalleryPage() {
                 >
                   <CanvasBackground
                     config={bg.defaultConfig as ConfigRecord}
-                    renderFn={bg.render as CanvasRenderFunction<ConfigRecord>}
+                    effect={bg as unknown as BackgroundModule<ConfigRecord>}
                     autoplay={bg.interaction}
                     renderScale={2}
                     pauseWhenOffscreen

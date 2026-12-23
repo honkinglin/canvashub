@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, branchLinesConfigSchema, type BranchLinesConfig } from './types';
-import { render } from './render';
 
 export const branchLinesModule: BackgroundModule<BranchLinesConfig> = {
   id: 'branch-lines',
@@ -16,6 +15,6 @@ export const branchLinesModule: BackgroundModule<BranchLinesConfig> = {
     { name: 'Slow Bloom', config: { backgroundColor: '#1c1917', speed: 2, hueShiftSpeed: 0.3 } },
   ],
   configSchema: branchLinesConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

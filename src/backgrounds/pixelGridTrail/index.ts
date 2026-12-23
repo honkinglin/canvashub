@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, pixelGridTrailConfigSchema, type PixelGridTrailConfig } from './types';
-import { render } from './render';
 
 export const pixelGridTrailModule: BackgroundModule<PixelGridTrailConfig> = {
   id: 'pixel-grid-trail',
@@ -16,6 +15,6 @@ export const pixelGridTrailModule: BackgroundModule<PixelGridTrailConfig> = {
     { name: 'Sunset', config: { backgroundColor: '#140608', baseCellColor: '#241014', color1: '#3d0c11', color2: '#9d0208', color3: '#e85d04', color4: '#faa307', color5: '#ffea8a' } },
   ],
   configSchema: pixelGridTrailConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

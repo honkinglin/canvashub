@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, bubbleBounceConfigSchema, type BubbleBounceConfig } from './types';
-import { render } from './render';
 
 export const bubbleBounceModule: BackgroundModule<BubbleBounceConfig> = {
   id: 'bubble-bounce',
@@ -16,6 +15,6 @@ export const bubbleBounceModule: BackgroundModule<BubbleBounceConfig> = {
     { name: 'Mono', config: { backgroundColor: '#0a0a0a', colorA: '#404040', colorB: '#d4d4d4', colorC: '#737373', colorD: '#262626', colorE: '#a3a3a3' } },
   ],
   configSchema: bubbleBounceConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

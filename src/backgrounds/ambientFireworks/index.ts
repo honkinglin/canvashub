@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, ambientFireworksConfigSchema, type AmbientFireworksConfig } from './types';
-import { render } from './render';
 
 export const ambientFireworksModule: BackgroundModule<AmbientFireworksConfig> = {
   id: 'ambient-fireworks',
@@ -16,6 +15,6 @@ export const ambientFireworksModule: BackgroundModule<AmbientFireworksConfig> = 
     { name: 'Rose', config: { backgroundColor: '#0c0208', colorMode: 'fixed', particleColor: '#ff8fb1' } },
   ],
   configSchema: ambientFireworksConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

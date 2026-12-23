@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, ripplePondConfigSchema, type RipplePondConfig } from './types';
-import { render } from './render';
 
 export const ripplePondModule: BackgroundModule<RipplePondConfig> = {
   id: 'ripple-pond',
@@ -16,6 +15,6 @@ export const ripplePondModule: BackgroundModule<RipplePondConfig> = {
     { name: 'Dusk', config: { backgroundColor: '#2a1430', deepColor: '#0c0410', ringColor: '#e47fa6', highlightColor: '#ffe0ec' } },
   ],
   configSchema: ripplePondConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

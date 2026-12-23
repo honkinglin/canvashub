@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, particleConfigSchema, type ParticleConfig } from './types';
-import { render } from './render';
 
 export const particleModule: BackgroundModule<ParticleConfig> = {
   id: 'particles',
@@ -16,6 +15,6 @@ export const particleModule: BackgroundModule<ParticleConfig> = {
     { name: 'Lime', config: { backgroundColor: '#050805', lineColor: '#bef264', nodeColor: '#d9f99d' } },
   ],
   configSchema: particleConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

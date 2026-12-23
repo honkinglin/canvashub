@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, topoLinesConfigSchema, type TopoLinesConfig } from './types';
-import { render } from './render';
 
 export const topoLinesModule: BackgroundModule<TopoLinesConfig> = {
   id: 'topo-lines',
@@ -16,6 +15,6 @@ export const topoLinesModule: BackgroundModule<TopoLinesConfig> = {
     { name: 'Night Survey', config: { backgroundColor: '#050806', lineColor: '#4ade80', accentColor: '#facc15' } },
   ],
   configSchema: topoLinesConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

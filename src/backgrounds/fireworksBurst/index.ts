@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, fireworksBurstConfigSchema, type FireworksBurstConfig } from './types';
-import { render } from './render';
 
 export const fireworksBurstModule: BackgroundModule<FireworksBurstConfig> = {
   id: 'fireworks-burst',
@@ -16,6 +15,6 @@ export const fireworksBurstModule: BackgroundModule<FireworksBurstConfig> = {
     { name: 'Ocean', config: { backgroundColor: '#020c1b', colorA: '#22d3ee', colorB: '#3b82f6', colorC: '#a5f3fc', colorD: '#818cf8' } },
   ],
   configSchema: fireworksBurstConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

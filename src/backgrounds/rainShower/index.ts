@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, rainShowerConfigSchema, type RainShowerConfig } from './types';
-import { render } from './render';
 
 export const rainShowerModule: BackgroundModule<RainShowerConfig> = {
   id: 'rain-shower',
@@ -16,6 +15,6 @@ export const rainShowerModule: BackgroundModule<RainShowerConfig> = {
     { name: 'Night Storm', config: { backgroundColor: '#010409', rainColor: '#cbd5e1', wind: 220, spawnRate: 600 } },
   ],
   configSchema: rainShowerConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

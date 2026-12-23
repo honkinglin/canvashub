@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, flowFieldConfigSchema, type FlowFieldConfig } from './types';
-import { render } from './render';
 
 export const flowFieldModule: BackgroundModule<FlowFieldConfig> = {
   id: 'flow-field',
@@ -16,6 +15,6 @@ export const flowFieldModule: BackgroundModule<FlowFieldConfig> = {
     { name: 'Moss', config: { backgroundColor: '#050a06', colorA: '#a3e635', colorB: '#22d3ee' } },
   ],
   configSchema: flowFieldConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

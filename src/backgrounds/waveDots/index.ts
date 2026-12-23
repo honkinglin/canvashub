@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, waveDotsConfigSchema, type WaveDotsConfig } from './types';
-import { render } from './render';
 
 export const waveDotsModule: BackgroundModule<WaveDotsConfig> = {
   id: 'wave-dots',
@@ -16,6 +15,6 @@ export const waveDotsModule: BackgroundModule<WaveDotsConfig> = {
     { name: 'Ember', config: { backgroundColor: '#0d0503', dotColor: '#ffad7a' } },
   ],
   configSchema: waveDotsConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

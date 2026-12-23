@@ -73,7 +73,8 @@ export interface BackgroundModule<T = ConfigRecord> {
   defaultConfig: T;
   /** Alternative looks offered next to the default one. */
   presets?: EffectPreset<T>[];
-  render: CanvasRenderFunction<T>;
+  /** Loads the drawing code on demand, so a page only downloads the effects it shows. */
+  loadRender: () => Promise<CanvasRenderFunction<T>>;
   /** Loads the snippet generator on demand: it embeds the bundled runtime source as a string. */
   loadCodegen: () => Promise<(config: T) => string>;
 }

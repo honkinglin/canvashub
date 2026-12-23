@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, spiralGalaxyConfigSchema, type SpiralGalaxyConfig } from './types';
-import { render } from './render';
 
 export const spiralGalaxyModule: BackgroundModule<SpiralGalaxyConfig> = {
   id: 'spiral-galaxy',
@@ -16,6 +15,6 @@ export const spiralGalaxyModule: BackgroundModule<SpiralGalaxyConfig> = {
     { name: 'Emerald', config: { backgroundColor: '#020806', coreColor: '#ecfccb', armColor: '#5eead4', accentColor: '#a3e635' } },
   ],
   configSchema: spiralGalaxyConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

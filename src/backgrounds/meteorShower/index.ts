@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, meteorShowerConfigSchema, type MeteorShowerConfig } from './types';
-import { render } from './render';
 
 export const meteorShowerModule: BackgroundModule<MeteorShowerConfig> = {
   id: 'meteor-shower',
@@ -16,6 +15,6 @@ export const meteorShowerModule: BackgroundModule<MeteorShowerConfig> = {
     { name: 'Rainfall', config: { skyGlowColor: '#0b1324', meteorColor: '#b8d8ff', frequency: 6, speed: 1.6, tailLength: 140, angle: 70 } },
   ],
   configSchema: meteorShowerConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

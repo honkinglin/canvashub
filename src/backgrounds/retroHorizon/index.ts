@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, retroHorizonConfigSchema, type RetroHorizonConfig } from './types';
-import { render } from './render';
 
 export const retroHorizonModule: BackgroundModule<RetroHorizonConfig> = {
   id: 'retro-horizon',
@@ -16,6 +15,6 @@ export const retroHorizonModule: BackgroundModule<RetroHorizonConfig> = {
     { name: 'Mono', config: { backgroundColor: '#050505', skyColor: '#262626', gridColor: '#e5e5e5', sunTopColor: '#ffffff', sunBottomColor: '#737373' } },
   ],
   configSchema: retroHorizonConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

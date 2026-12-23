@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, snowDriftConfigSchema, type SnowDriftConfig } from './types';
-import { render } from './render';
 
 export const snowDriftModule: BackgroundModule<SnowDriftConfig> = {
   id: 'snow-drift',
@@ -16,6 +15,6 @@ export const snowDriftModule: BackgroundModule<SnowDriftConfig> = {
     { name: 'Paper', config: { backgroundColor: '#f1f5f9', snowColor: '#94a3b8' } },
   ],
   configSchema: snowDriftConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

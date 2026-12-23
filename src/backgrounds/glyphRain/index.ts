@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, glyphRainConfigSchema, type GlyphRainConfig } from './types';
-import { render } from './render';
 
 export const glyphRainModule: BackgroundModule<GlyphRainConfig> = {
   id: 'glyph-rain',
@@ -16,6 +15,6 @@ export const glyphRainModule: BackgroundModule<GlyphRainConfig> = {
     { name: 'Paper', config: { backgroundColor: '#f5f5f4', glyphColor: '#78716c', headColor: '#0c0a09', accentColor: '#dc2626' } },
   ],
   configSchema: glyphRainConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, confettiConfigSchema, type ConfettiConfig } from './types';
-import { render } from './render';
 
 export const confettiModule: BackgroundModule<ConfettiConfig> = {
   id: 'confetti',
@@ -16,6 +15,6 @@ export const confettiModule: BackgroundModule<ConfettiConfig> = {
     { name: 'Ocean', config: { backgroundColor: '#031424', colorA: '#0ea5e9', colorB: '#22d3ee', colorC: '#a5f3fc', colorD: '#38bdf8', colorE: '#f0f9ff' } },
   ],
   configSchema: confettiConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

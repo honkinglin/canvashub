@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, liquidGradientConfigSchema, type LiquidGradientConfig } from './types';
-import { render } from './render';
 
 export const liquidGradientModule: BackgroundModule<LiquidGradientConfig> = {
   id: 'liquid-gradient',
@@ -16,6 +15,6 @@ export const liquidGradientModule: BackgroundModule<LiquidGradientConfig> = {
     { name: 'Molten', config: { backgroundColor: '#0a0503', colorA: '#7f1d1d', colorB: '#ea580c', colorC: '#fde047', warp: 1.6, speed: 0.5 } },
   ],
   configSchema: liquidGradientConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

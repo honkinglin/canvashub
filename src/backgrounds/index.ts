@@ -74,6 +74,9 @@ export const backgrounds = [
   bubbleBounceModule,
 ];
 
+/** Effects that read well full-screen behind large type, in the order the home page shows them. */
+export const featuredIds = ['aurora-veil', 'retro-horizon', 'flow-field', 'spiral-galaxy', 'mesh-glow', 'topo-lines', 'glyph-rain', 'ripple-pond'];
+
 export const getBackgroundById = (id: string) => {
   return backgrounds.find(b => b.id === id);
 };

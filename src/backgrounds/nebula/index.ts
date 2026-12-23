@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, nebulaConfigSchema, type NebulaConfig } from './types';
-import { render } from './render';
 
 export const nebulaModule: BackgroundModule<NebulaConfig> = {
   id: 'nebula',
@@ -16,6 +15,6 @@ export const nebulaModule: BackgroundModule<NebulaConfig> = {
     { name: 'Deep Field', config: { dustColor: '#1e2a5a', glowColor: '#c4b5fd', density: 0.3, starCount: 700, twinkle: 0.7 } },
   ],
   configSchema: nebulaConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

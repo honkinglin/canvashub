@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, textFlowConfigSchema, type TextFlowConfig } from './types';
-import { render } from './render';
 
 export const textFlowModule: BackgroundModule<TextFlowConfig> = {
   id: 'text-flow',
@@ -16,6 +15,6 @@ export const textFlowModule: BackgroundModule<TextFlowConfig> = {
     { name: 'Dusk', config: { backgroundColor: '#1e1b2e' } },
   ],
   configSchema: textFlowConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

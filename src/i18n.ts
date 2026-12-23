@@ -32,6 +32,8 @@ type LocaleText = {
   resetFilters: string;
   openEffect: string;
   notFoundTitle: string;
+  loadFailed: string;
+  reload: string;
   notFoundButton: string;
   tabConfig: string;
   tabCode: string;
@@ -126,6 +128,8 @@ export const localeText: Record<Language, LocaleText> = {
     resetFilters: '清除筛选',
     openEffect: '打开',
     notFoundTitle: '未找到该背景',
+    loadFailed: '这里没有加载出来。可能是网络断开了，或者网站刚刚更新过。',
+    reload: '重新加载',
     notFoundButton: '返回作品库',
     tabConfig: '参数',
     tabCode: '代码',
@@ -218,6 +222,8 @@ export const localeText: Record<Language, LocaleText> = {
     resetFilters: 'Clear filters',
     openEffect: 'Open',
     notFoundTitle: 'Background not found',
+    loadFailed: 'This part didn’t load. The connection may have dropped, or the site was just updated.',
+    reload: 'Reload',
     notFoundButton: 'Return to Gallery',
     tabConfig: 'Config',
     tabCode: 'Code',

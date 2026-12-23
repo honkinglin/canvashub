@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, pixelFieldConfigSchema, type PixelFieldConfig } from './types';
-import { render } from './render';
 
 export const pixelFieldModule: BackgroundModule<PixelFieldConfig> = {
   id: 'pixel-field',
@@ -16,6 +15,6 @@ export const pixelFieldModule: BackgroundModule<PixelFieldConfig> = {
     { name: 'Mint', config: { backgroundColor: '#031110', particleColor: '#99f6e4' } },
   ],
   configSchema: pixelFieldConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

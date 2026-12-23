@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, edgeLinkConfigSchema, type EdgeLinkConfig } from './types';
-import { render } from './render';
 
 export const edgeLinkModule: BackgroundModule<EdgeLinkConfig> = {
   id: 'edge-link',
@@ -16,6 +15,6 @@ export const edgeLinkModule: BackgroundModule<EdgeLinkConfig> = {
     { name: 'Gold', config: { backgroundColor: '#0a0805', nodeColor: '#fbbf24', lineColor: '#78716c' } },
   ],
   configSchema: edgeLinkConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

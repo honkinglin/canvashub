@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { createServer, type Plugin, type ResolvedConfig } from 'vite';
+import { createServer, type Plugin, type ResolvedConfig, type Rolldown } from 'vite';
 
 interface EffectMeta {
   id: string;
@@ -180,6 +180,31 @@ const effectBody = (effect: EffectMeta, effects: EffectMeta[], base: string, tex
   ].join('\n');
 };
 
+/** Tells the browser to fetch these scripts right away instead of when the main script asks for them. */
+const withPreloads = (html: string, files: string[], base: string) => {
+  const links = files.map((file) => `    <link rel="modulepreload" crossorigin href="${base}${file}">\n`).join('');
+  return html.replace(/ *<\/head>/, () => `${links}  </head>`);
+};
+
+/** The script that `import()` of a source file loads, with the scripts it needs in turn, minus those every page has. */
+const lazyFiles = (bundle: Rolldown.OutputBundle, source: string) => {
+  const chunks = Object.values(bundle).filter((item) => item.type === 'chunk');
+  const collect = (chunk: Rolldown.OutputChunk, seen = new Set<string>()) => {
+    if (seen.has(chunk.fileName)) return seen;
+    seen.add(chunk.fileName);
+    for (const file of chunk.imports) {
+      const imported = bundle[file];
+      if (imported?.type === 'chunk') collect(imported, seen);
+    }
+    return seen;
+  };
+  const entry = chunks.find((chunk) => chunk.isEntry);
+  const target = chunks.find((chunk) => chunk.facadeModuleId === source);
+  if (!entry || !target) throw new Error(`route pages: no script of its own for ${source}`);
+  const always = collect(entry);
+  return [...collect(target)].filter((file) => !always.has(file));
+};
+
 /**
  * Static hosts like GitHub Pages have no SPA rewrites, so a deep link such as /bg/<id>
  * would be answered by 404.html with a 404 status. After the build this writes a real
@@ -189,12 +214,16 @@ const effectBody = (effect: EffectMeta, effects: EffectMeta[], base: string, tex
  */
 export function routePages(): Plugin {
   let config: ResolvedConfig;
+  let bundle: Rolldown.OutputBundle;
 
   return {
     name: 'canvashub-route-pages',
     apply: 'build',
     configResolved(resolved) {
       config = resolved;
+    },
+    writeBundle(_options, output) {
+      bundle = output;
     },
     async closeBundle() {
       const outDir = path.resolve(config.root, config.build.outDir);
@@ -209,13 +238,31 @@ export function routePages(): Plugin {
         appType: 'custom',
       });
       let registry: RegistryEffect[];
+      let featuredIds: string[];
       let i18n: I18n;
       try {
-        registry = (await server.ssrLoadModule('/src/backgrounds/index.ts')).backgrounds;
+        const effectsModule = await server.ssrLoadModule('/src/backgrounds/index.ts');
+        registry = effectsModule.backgrounds;
+        featuredIds = effectsModule.featuredIds;
         i18n = (await server.ssrLoadModule('/src/i18n.ts')) as unknown as I18n;
       } finally {
         await server.close();
       }
+
+      // What each page is about to import: its effect's drawing code and, for effects, the page itself.
+      const effectsDir = path.join(config.root, 'src/backgrounds');
+      const renderFiles = new Map<string, string[]>();
+      for (const dir of await fs.readdir(effectsDir)) {
+        const source = await fs.readFile(path.join(effectsDir, dir, 'index.ts'), 'utf8').catch(() => '');
+        const id = source.match(/id: '([^']+)'/)?.[1];
+        if (id) renderFiles.set(id, lazyFiles(bundle, path.join(effectsDir, dir, 'render.ts')));
+      }
+      const detailFiles = lazyFiles(bundle, path.join(config.root, 'src/pages/DemoDetailPage.tsx'));
+      const preloads = (id: string, extra: string[] = []) => {
+        const files = renderFiles.get(id);
+        if (!files) throw new Error(`route pages: no drawing code found for ${id}`);
+        return [...new Set([...extra, ...files])];
+      };
 
       const siteUrl = process.env.SITE_URL?.replace(/\/?$/, '/');
 
@@ -254,7 +301,7 @@ export function routePages(): Plugin {
         await fs.mkdir(path.join(dir, 'bg'), { recursive: true });
         await fs.writeFile(
           path.join(dir, 'index.html'),
-          withBody(withMeta(template, { ...home, page: '' }), `${homeBody(effects, description, base)}\n${otherLanguage(language, '', config.base)}`)
+          withBody(withPreloads(withMeta(template, { ...home, page: '' }), preloads(featuredIds[0]), config.base), `${homeBody(effects, description, base)}\n${otherLanguage(language, '', config.base)}`)
         );
         if (language === 'en') await fs.writeFile(path.join(outDir, '404.html'), withMeta(template, home));
 
@@ -269,7 +316,7 @@ export function routePages(): Plugin {
             image: shareImage(effect.id, locale.imageAlt(effect.name)) ?? homeImage,
           };
           const body = `${effectBody(effect, effects, base, locale)}\n${otherLanguage(language, page, config.base)}`;
-          await fs.writeFile(path.join(dir, `${page}.html`), withBody(withMeta(template, meta), body));
+          await fs.writeFile(path.join(dir, `${page}.html`), withBody(withPreloads(withMeta(template, meta), preloads(effect.id, detailFiles), config.base), body));
         }
       }
 

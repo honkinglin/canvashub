@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, classicFireworksConfigSchema, type ClassicFireworksConfig } from './types';
-import { render } from './render';
 
 export const classicFireworksModule: BackgroundModule<ClassicFireworksConfig> = {
   id: 'classic-fireworks',
@@ -16,6 +15,6 @@ export const classicFireworksModule: BackgroundModule<ClassicFireworksConfig> = 
     { name: 'Dusk', config: { backgroundColor: '#12061a', hueShiftSpeed: 60 } },
   ],
   configSchema: classicFireworksConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

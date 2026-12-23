@@ -3,7 +3,8 @@ import { Download, Loader2, Square, Video } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { localeText } from '../i18n';
 import type { Language } from '../ui/UIContext';
-import type { BackgroundModule, CanvasRenderFunction, ConfigRecord } from '../types';
+import type { BackgroundModule, ConfigRecord } from '../types';
+import { loadRender } from '../lib/effectLoader';
 import { downloadBlob, exportImage, exportVideo, pickVideoType, type ExportSize, type ExportSource } from '../lib/exportEffect';
 
 type Format = 'image' | 'video';
@@ -93,24 +94,22 @@ export default function ExportPanel({
 
   const start = async () => {
     const live = getLiveCanvas();
-    let source: ExportSource;
-    if (effectiveSize === 'view') {
-      if (!live) return;
-      source = { kind: 'live', canvas: live };
-    } else {
-      source = {
-        kind: 'render',
-        render: bgModule.render as CanvasRenderFunction<ConfigRecord>,
-        config,
-        size: SIZES[effectiveSize],
-        interaction: simulatePointer ? bgModule.interaction : 'none',
-      };
-    }
+    if (effectiveSize === 'view' && !live) return;
 
     const controller = new AbortController();
     abortRef.current = controller;
     setStatus({ kind: 'working', elapsed: null });
     try {
+      const source: ExportSource =
+        effectiveSize === 'view'
+          ? { kind: 'live', canvas: live! }
+          : {
+              kind: 'render',
+              render: await loadRender(bgModule),
+              config,
+              size: SIZES[effectiveSize],
+              interaction: simulatePointer ? bgModule.interaction : 'none',
+            };
       const result =
         format === 'image'
           ? await exportImage({ source, background, signal: controller.signal })

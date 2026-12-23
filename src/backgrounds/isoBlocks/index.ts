@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, isoBlocksConfigSchema, type IsoBlocksConfig } from './types';
-import { render } from './render';
 
 export const isoBlocksModule: BackgroundModule<IsoBlocksConfig> = {
   id: 'iso-blocks',
@@ -16,6 +15,6 @@ export const isoBlocksModule: BackgroundModule<IsoBlocksConfig> = {
     { name: 'Clay', config: { backgroundColor: '#efe6dc', lowColor: '#c98d6b', highColor: '#f6d2b6', sideShade: 0.4, maxHeight: 100, tileSize: 56, edgeOpacity: 0.7 } },
   ],
   configSchema: isoBlocksConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

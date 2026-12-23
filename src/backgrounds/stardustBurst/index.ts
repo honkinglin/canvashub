@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, stardustBurstConfigSchema, type StardustBurstConfig } from './types';
-import { render } from './render';
 
 export const stardustBurstModule: BackgroundModule<StardustBurstConfig> = {
   id: 'stardust-burst',
@@ -16,6 +15,6 @@ export const stardustBurstModule: BackgroundModule<StardustBurstConfig> = {
     { name: 'Forest', config: { backgroundColor: '#040a06', colorA: '#14532d', colorB: '#16a34a', colorC: '#bef264', colorD: '#fefce8' } },
   ],
   configSchema: stardustBurstConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

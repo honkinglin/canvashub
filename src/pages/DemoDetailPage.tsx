@@ -6,12 +6,14 @@ import CanvasBackground from '../components/CanvasBackground';
 import ConfigPanel from '../components/ConfigPanel';
 import PresetPicker from '../components/PresetPicker';
 import ExportPanel from '../components/ExportPanel';
+import { LoadFailed } from '../components/LoadFailed';
 import FavoriteButton from '../components/FavoriteButton';
 import { costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI, type Language } from '../ui/UIContext';
 import { generatePackageCode, type PackageFormat } from '../lib/npmSnippet';
+import { loadRender, preloadRenders } from '../lib/effectLoader';
 import { configFromParams, configToParams, isDarkColor, randomizeConfig } from '../lib/effectConfig';
-import type { BackgroundModule, CanvasRenderFunction, ConfigRecord, ConfigValue, EffectInteraction } from '../types';
+import type { BackgroundModule, ConfigRecord, ConfigValue, EffectInteraction } from '../types';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 
@@ -115,6 +117,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const [sheetTall, setSheetTall] = useState(carried?.sheetTall ?? false);
   const [pagePreview, setPagePreview] = useState(carried?.pagePreview ?? false);
   const [dim, setDim] = useState(carried?.dim ?? 20);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [codegen, setCodegen] = useState<{ id: string; generate: (config: ConfigRecord) => string } | null>(null);
   const [wantCode, setWantCode] = useState(false);
@@ -150,6 +153,13 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const next = backgrounds[(index + 1) % backgrounds.length];
   const prevName = getBackgroundLocalized(language, prev.id, prev.name, prev.description).name;
   const nextName = getBackgroundLocalized(language, next.id, next.name, next.description).name;
+  // Both neighbours are ready by the time someone steps to them.
+  useEffect(() => {
+    loadRender(bgModule).then(
+      () => preloadRenders([prev, next] as unknown as BackgroundModule<ConfigRecord>[]),
+      () => {}
+    );
+  }, [bgModule, prev, next]);
   const viewState: ViewState = { panelOpen, sheetTall, pagePreview, dim };
 
   // Step from the id in the address bar, not this render's: navigation runs as a
@@ -259,7 +269,12 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
 
   return (
     <div ref={stageRef} className="relative h-[calc(100dvh-64px)] overflow-hidden" style={{ background }}>
-      <CanvasBackground config={config} renderFn={bgModule.render as CanvasRenderFunction<ConfigRecord>} />
+      <CanvasBackground config={config} effect={bgModule} onLoadError={() => setLoadFailed(true)} />
+      {loadFailed && (
+        <div className={`absolute inset-0 grid place-items-center ${panelOpen ? 'max-lg:bottom-[46%] lg:right-[436px]' : ''} ${onCanvas}`}>
+          <LoadFailed />
+        </div>
+      )}
 
       {pagePreview && <MockPage text={text} dark={darkBackground} dim={dim} inset={panelOpen} />}
 

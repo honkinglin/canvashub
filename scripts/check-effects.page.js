@@ -110,7 +110,7 @@ const stage = document.createElement('canvas');
 stage.style.cssText = `position:fixed;left:0;top:0;width:${WIDTH}px;height:${HEIGHT}px`;
 
 /** Runs the effect as the site does: render, change the config, resize, clean up. */
-const checkRender = (bg, config) => {
+const checkRender = (bg, render, config) => {
   clock.reset();
   const canvas = stage.cloneNode();
   canvas.width = WIDTH;
@@ -120,7 +120,7 @@ const checkRender = (bg, config) => {
   const problems = [];
   let drawn = 0;
   try {
-    const effect = bg.render(canvas, ctx, config, { pixelRatio: 1 });
+    const effect = render(canvas, ctx, config, { pixelRatio: 1 });
     const result = play(window, clock, canvas, ctx);
     problems.push(...result.problems);
     drawn = result.drawn;
@@ -181,10 +181,11 @@ const checkSettings = (bg) => {
 window.checkEffect = async (id) => {
   const { getBackgroundById } = await import('/src/backgrounds/index.ts');
   const bg = getBackgroundById(id);
+  const render = await bg.loadRender();
   const results = [{ name: 'settings', ...checkSettings(bg) }];
-  results.push({ name: 'default', ...checkRender(bg, { ...bg.defaultConfig }) });
+  results.push({ name: 'default', ...checkRender(bg, render, { ...bg.defaultConfig }) });
   for (const preset of bg.presets ?? []) {
-    results.push({ name: preset.name, ...checkRender(bg, { ...bg.defaultConfig, ...preset.config }) });
+    results.push({ name: preset.name, ...checkRender(bg, render, { ...bg.defaultConfig, ...preset.config }) });
   }
   results.push({ name: 'snippet', ...(await checkSnippet(bg)) });
   return results;

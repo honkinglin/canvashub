@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, voronoiMosaicConfigSchema, type VoronoiMosaicConfig } from './types';
-import { render } from './render';
 
 export const voronoiMosaicModule: BackgroundModule<VoronoiMosaicConfig> = {
   id: 'voronoi-mosaic',
@@ -16,6 +15,6 @@ export const voronoiMosaicModule: BackgroundModule<VoronoiMosaicConfig> = {
     { name: 'Lichen', config: { backgroundColor: '#0b120c', colorA: '#1f3d24', colorB: '#4d6b2b', highlightColor: '#d9f99d', cellCount: 90, gap: 2 } },
   ],
   configSchema: voronoiMosaicConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

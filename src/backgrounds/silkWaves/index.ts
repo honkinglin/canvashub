@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, silkWavesConfigSchema, type SilkWavesConfig } from './types';
-import { render } from './render';
 
 export const silkWavesModule: BackgroundModule<SilkWavesConfig> = {
   id: 'silk-waves',
@@ -16,6 +15,6 @@ export const silkWavesModule: BackgroundModule<SilkWavesConfig> = {
     { name: 'Mint Cream', config: { backgroundColor: '#f0fdf4', colorA: '#4ade80', colorB: '#2dd4bf', colorC: '#7dd3fc', layers: 4, opacity: 0.7, sheen: 0.2 } },
   ],
   configSchema: silkWavesConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };

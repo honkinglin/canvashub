@@ -1,6 +1,5 @@
 import type { BackgroundModule } from '../../types';
 import { defaultConfig, orbitTrailsConfigSchema, type OrbitTrailsConfig } from './types';
-import { render } from './render';
 
 export const orbitTrailsModule: BackgroundModule<OrbitTrailsConfig> = {
   id: 'orbit-trails',
@@ -16,6 +15,6 @@ export const orbitTrailsModule: BackgroundModule<OrbitTrailsConfig> = {
     { name: 'Swarm', config: { backgroundColor: '#020604', particleCount: 60, sizeMax: 4 } },
   ],
   configSchema: orbitTrailsConfigSchema,
-  render,
+  loadRender: () => import('./render').then((m) => m.render),
   loadCodegen: () => import('./codegen').then((m) => m.generateCode),
 };
