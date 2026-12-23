@@ -6,7 +6,7 @@ import CanvasBackground from '../components/CanvasBackground';
 import ConfigPanel from '../components/ConfigPanel';
 import PresetPicker from '../components/PresetPicker';
 import ExportPanel from '../components/ExportPanel';
-import { LoadFailed } from '../components/LoadFailed';
+import { LoadBoundary, LoadFailed } from '../components/LoadFailed';
 import FavoriteButton from '../components/FavoriteButton';
 import { costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI, type Language } from '../ui/UIContext';
@@ -120,6 +120,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const [loadFailed, setLoadFailed] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [codegen, setCodegen] = useState<{ id: string; generate: (config: ConfigRecord) => string } | null>(null);
+  const [codeFailed, setCodeFailed] = useState(false);
   const [wantCode, setWantCode] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
 
@@ -141,7 +142,10 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
       .then((generate) => {
         if (!cancelled) setCodegen({ id: bgModule.id, generate });
       })
-      .catch((error) => console.error('Failed to load code generator', error));
+      .catch((error) => {
+        console.error('Failed to load code generator', error);
+        if (!cancelled) setCodeFailed(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -475,9 +479,13 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
               </div>
               <p className="text-[14px] leading-relaxed text-[var(--text-muted)]">{codeHint}</p>
               {code ? (
-                <Suspense fallback={<CodeSkeleton />}>
-                  <CodeRenderer code={code} language={codeLanguage} fileName={codeFileName} copyLabel={text.detailCopy} copiedLabel={text.detailCopied} />
-                </Suspense>
+                <LoadBoundary className="min-h-48 flex-1">
+                  <Suspense fallback={<CodeSkeleton />}>
+                    <CodeRenderer code={code} language={codeLanguage} fileName={codeFileName} copyLabel={text.detailCopy} copiedLabel={text.detailCopied} />
+                  </Suspense>
+                </LoadBoundary>
+              ) : codeFailed ? (
+                <LoadFailed className="min-h-48 flex-1" />
               ) : (
                 <CodeSkeleton />
               )}

@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import GalleryPage from './pages/GalleryPage';
-import { PageBoundary } from './components/LoadFailed';
+import { LoadBoundary } from './components/LoadFailed';
 import { getDetailPage, loadDetailPage } from './pages/loadDetailPage';
 
 // The controls and the export panel make up a good part of the site's code, and the home page needs neither.
@@ -12,11 +12,11 @@ function DetailRoute() {
   // Chosen once, so the page is not remounted when the code arrives.
   const [Page] = useState(() => getDetailPage() ?? LazyDetailPage);
   return (
-    <PageBoundary>
+    <LoadBoundary>
       <Suspense fallback={<div className="h-[calc(100dvh-64px)] bg-black" />}>
         <Page />
       </Suspense>
-    </PageBoundary>
+    </LoadBoundary>
   );
 }
 
