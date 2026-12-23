@@ -1,10 +1,14 @@
-// Renders the share images (og:image) into public/og/: one per effect plus home.jpg.
+// Renders the share images (og:image): one per effect plus home.jpg, in English into
+// public/og/ and in Chinese into public/og/zh/.
 //
 //   npm run og               # all of them
 //   npm run og -- aurora-veil # only some
+//   npm run og -- --lang=zh   # only one language
 //
 // Each image is the effect's own copy-ready snippet, played for a few seconds in headless
-// Chrome with its name set on top. Needs Google Chrome; set CHROME_PATH if it is elsewhere.
+// Chrome with its name set on top; both languages come from the same run. Chinese is set in
+// PingFang SC like the site itself, so make those images on a Mac. Needs Google Chrome; set
+// CHROME_PATH if it is elsewhere.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -17,21 +21,23 @@ const outDir = path.join(root, 'public/og');
 const WIDTH = 1200;
 const HEIGHT = 630;
 const PLAY_MS = 2600;
+/** The site's own Chinese face (--font-display in src/index.css). */
+const ZH_FONT = "'PingFang SC'";
 const HOME_EFFECT = 'aurora-veil';
-/** Where the defaults would give a poor still: a longer run, no simulated pointer or a few config changes. */
+/** Where the defaults would give a poor still: a longer run, no simulated pointer, a few config changes or the picture moved up by `lift` pixels. */
 const OVERRIDES = {
   'classic-fireworks': { playMs: 3000, clickEvery: 250, config: { particleCount: 80 } },
   'wave-dots': { pointer: false },
   // One short line, so it stays clear of the title below it.
   'glitch-text': { config: { text: 'SIGNAL', textSize: 0.6 } },
+  // Moved up for the same reason: the word is always centered and large.
+  'text-flow': { lift: 95 },
 };
 const isDark = (hex) => {
   const value = hex.replace('#', '');
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16) / 255);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.55;
 };
-
-const escapeHtml = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // The site's display face, inlined so the page needs nothing from disk or network.
 const fontFile = path.join(
@@ -40,31 +46,39 @@ const fontFile = path.join(
 );
 const fontUrl = `data:font/woff2;base64,${fs.readFileSync(fontFile).toString('base64')}`;
 
-/** The text laid over the effect: the wordmark small and the effect name large, or the hero for home. */
-const overlay = ({ title, kicker, dark }) => {
+/** The text laid over the effect: the wordmark small and the effect name large, or the hero for home. Filled in by `__ogText`. */
+const overlay = (dark) => {
   const ink = dark ? '#ffffff' : '#000000';
   const scrim = dark ? '0, 0, 0' : '255, 255, 255';
   return `
 <style>
   @font-face { font-family: 'Display'; src: url(${fontUrl}) format('woff2'); font-weight: 100 900; }
   .og-scrim { position: fixed; inset: 45% 0 0 0; background: linear-gradient(to top, rgba(${scrim}, 0.78), rgba(${scrim}, 0)); pointer-events: none; }
-  .og-text { position: fixed; left: 64px; right: 64px; bottom: 52px; color: ${ink}; font-family: 'Display', sans-serif; pointer-events: none; }
+  .og-text { position: fixed; left: 64px; right: 64px; bottom: 52px; color: ${ink}; font-family: 'Display', ${ZH_FONT}, sans-serif; pointer-events: none; }
   .og-kicker { font-size: 38px; font-weight: 700; letter-spacing: 0.02em; opacity: 0.85; margin-bottom: 14px; }
-  .og-title { font-size: 150px; font-weight: 800; line-height: 0.86; text-transform: uppercase; white-space: nowrap; }
+  .og-title { font-weight: 800; line-height: 0.86; text-transform: uppercase; white-space: nowrap; }
+  /* Chinese characters fill their whole box, so they need less size and more line. */
+  .og-text:lang(zh) .og-title { line-height: 1.05; margin-left: -0.04em; }
 </style>
 <div class="og-scrim"></div>
 <div class="og-text">
-  <div class="og-kicker">${escapeHtml(kicker)}</div>
-  <div class="og-title">${title}</div>
+  <div class="og-kicker"></div>
+  <div class="og-title"></div>
 </div>
 <script>
-  // Shrink long names until they fit on one line.
-  document.fonts.ready.then(() => {
+  window.__ogText = async ({ lang, kicker, title }) => {
+    const box = document.querySelector('.og-text');
     const el = document.querySelector('.og-title');
-    let size = 150;
+    box.lang = lang;
+    document.querySelector('.og-kicker').textContent = kicker;
+    el.textContent = title;
+    await document.fonts.ready;
+    // Shrink long names until they fit on one line.
+    let size = lang === 'zh' ? 132 : 150;
+    el.style.fontSize = size + 'px';
     while (el.scrollWidth > el.clientWidth && size > 60) el.style.fontSize = (size -= 4) + 'px';
-    window.__ogReady = true;
-  });
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  };
 </script>`;
 };
 
@@ -77,18 +91,30 @@ const server = await createServer({
   logLevel: 'silent',
 });
 const { backgrounds } = await server.ssrLoadModule('/src/backgrounds/index.ts');
-const only = process.argv.slice(2);
+const { getBackgroundLocalized } = await server.ssrLoadModule('/src/i18n.ts');
+const args = process.argv.slice(2);
+const only = args.filter((arg) => !arg.startsWith('--'));
+const wantedLang = args.find((arg) => arg.startsWith('--lang='))?.slice('--lang='.length);
+const LANGS = ['en', 'zh'].filter((lang) => !wantedLang || lang === wantedLang);
+if (!LANGS.length) throw new Error(`No such language: ${wantedLang}`);
 const jobs = [];
 for (const bg of backgrounds) {
   if (only.length && !only.includes(bg.id) && !(only.includes('home') && bg.id === HOME_EFFECT)) continue;
   const html = (await bg.loadCodegen())({ ...bg.defaultConfig, ...OVERRIDES[bg.id]?.config });
   const dark = isDark(bg.defaultConfig.backgroundColor ?? '#000000');
+  const { lift } = OVERRIDES[bg.id] ?? {};
+  const lifted = lift ? `<style>html, body { background: ${bg.defaultConfig.backgroundColor}; } canvas { transform: translateY(-${lift}px); }</style>` : '';
+  const page = html.replace('</body>', () => `${lifted}${overlay(dark)}\n</body>`);
   if (!only.length || only.includes(bg.id)) {
-    jobs.push({ file: `${bg.id}.jpg`, bg, html: html.replace('</body>', `${overlay({ title: escapeHtml(bg.name), kicker: 'CanvasHub', dark })}\n</body>`) });
+    const titleIn = (lang) => getBackgroundLocalized(lang, bg.id, bg.name, bg.description).name;
+    jobs.push({ file: `${bg.id}.jpg`, bg, html: page, text: Object.fromEntries(LANGS.map((lang) => [lang, { kicker: 'CanvasHub', title: titleIn(lang) }])) });
   }
   if (bg.id === HOME_EFFECT && (!only.length || only.includes('home'))) {
-    const kicker = `${backgrounds.length} moving backgrounds for your website`;
-    jobs.push({ file: 'home.jpg', bg, html: html.replace('</body>', `${overlay({ title: 'CanvasHub', kicker, dark })}\n</body>`) });
+    const text = {
+      en: { kicker: `${backgrounds.length} moving backgrounds for your website`, title: 'CanvasHub' },
+      zh: { kicker: `${backgrounds.length} 个会动的网页背景`, title: 'CanvasHub' },
+    };
+    jobs.push({ file: 'home.jpg', bg, html: page, text });
   }
 }
 await server.close();
@@ -114,7 +140,7 @@ const interact = async (interaction, elapsed, { playMs = PLAY_MS, clickEvery = 7
 };
 
 await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
-fs.mkdirSync(outDir, { recursive: true });
+fs.mkdirSync(path.join(outDir, 'zh'), { recursive: true });
 const pageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'canvashub-og-pages-'));
 try {
   for (const job of jobs) {
@@ -127,13 +153,15 @@ try {
       await interact(interaction, elapsed, options);
       await sleep(100);
     }
-    await send('Runtime.evaluate', {
-      expression: 'new Promise((r) => { const check = () => (window.__ogReady ? r() : setTimeout(check, 50)); check(); })',
-      awaitPromise: true,
-    });
-    const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
-    fs.writeFileSync(path.join(outDir, job.file), Buffer.from(data, 'base64'));
-    console.log(`og/${job.file}`);
+    for (const lang of LANGS) {
+      const expression = `window.__ogText(${JSON.stringify({ lang, ...job.text[lang] })})`;
+      const { exceptionDetails } = await send('Runtime.evaluate', { expression, awaitPromise: true });
+      if (exceptionDetails) throw new Error(`${job.file}: ${exceptionDetails.exception?.description ?? exceptionDetails.text}`);
+      const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
+      const file = lang === 'en' ? job.file : `${lang}/${job.file}`;
+      fs.writeFileSync(path.join(outDir, file), Buffer.from(data, 'base64'));
+      console.log(`og/${file}`);
+    }
   }
 } finally {
   await chrome.close();

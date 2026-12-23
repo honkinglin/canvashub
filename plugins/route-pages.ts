@@ -70,7 +70,7 @@ interface ShareImage {
   alt: string;
 }
 
-/** Share images from public/og (made by `npm run og`): 1200x630. */
+/** Share images from public/og, Chinese ones in public/og/zh (made by `npm run og`): 1200x630. */
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
 
@@ -267,19 +267,23 @@ export function routePages(): Plugin {
       const siteUrl = process.env.SITE_URL?.replace(/\/?$/, '/');
 
       // Share images need absolute URLs, so they are only linked when SITE_URL is known.
+      const imageNames = ['home', ...registry.map((bg) => bg.id)];
       const shareImages = new Set<string>();
       if (siteUrl) {
-        for (const name of ['home', ...registry.map((bg) => bg.id)]) {
+        for (const name of LANGUAGES.flatMap((language) => imageNames.map((image) => `${LOCALES[language].prefix}${image}`))) {
           const exists = await fs
             .access(path.join(outDir, 'og', `${name}.jpg`))
             .then(() => true)
             .catch(() => false);
           if (exists) shareImages.add(name);
-          else config.logger.warn(`route pages: no og/${name}.jpg, run \`npm run og -- ${name}\``);
+          else config.logger.warn(`route pages: no og/${name}.jpg, run \`npm run og -- ${name.split('/').pop()}\``);
         }
       }
-      const shareImage = (name: string, alt: string): ShareImage | undefined =>
-        shareImages.has(name) ? { url: `${siteUrl}og/${name}.jpg`, alt } : undefined;
+      /** The image in the page's language, or else the English one. */
+      const shareImage = (language: Language, name: string, alt: string): ShareImage | undefined => {
+        const file = [`${LOCALES[language].prefix}${name}`, name].find((candidate) => shareImages.has(candidate));
+        return file ? { url: `${siteUrl}og/${file}.jpg`, alt } : undefined;
+      };
 
       for (const language of LANGUAGES) {
         const locale = LOCALES[language];
@@ -295,7 +299,7 @@ export function routePages(): Plugin {
         }));
         const title = i18n.localeText[language].siteTitle;
         const description = i18n.localeText[language].siteDescription.replace('{count}', String(effects.length));
-        const homeImage = shareImage('home', locale.homeImageAlt);
+        const homeImage = shareImage(language, 'home', locale.homeImageAlt);
         const home: PageMeta = { language, title, description, siteUrl, image: homeImage };
 
         await fs.mkdir(path.join(dir, 'bg'), { recursive: true });
@@ -313,7 +317,7 @@ export function routePages(): Plugin {
             description: effect.description,
             page,
             siteUrl,
-            image: shareImage(effect.id, locale.imageAlt(effect.name)) ?? homeImage,
+            image: shareImage(language, effect.id, locale.imageAlt(effect.name)) ?? homeImage,
           };
           const body = `${effectBody(effect, effects, base, locale)}\n${otherLanguage(language, page, config.base)}`;
           await fs.writeFile(path.join(dir, `${page}.html`), withBody(withPreloads(withMeta(template, meta), preloads(effect.id, detailFiles), config.base), body));
