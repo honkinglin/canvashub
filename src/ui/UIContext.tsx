@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 export type Language = 'zh' | 'en';
 export type ThemeMode = 'light' | 'dark';
@@ -15,13 +15,26 @@ interface UIContextValue {
 
 const UIContext = createContext<UIContextValue | null>(null);
 
-const LANGUAGE_KEY = 'canvashub-language';
+// Holds only a language the visitor picked, never the detected one.
+const LANGUAGE_KEY = 'canvashub-language-choice';
+// Older versions saved their English default here on every first visit, so only 'zh' is a real choice.
+const LEGACY_LANGUAGE_KEY = 'canvashub-language';
 const THEME_KEY = 'canvashub-theme';
+
+/** The first of the browser's preferred languages that the site is written in. */
+const detectLanguage = (): Language => {
+  for (const tag of navigator.languages) {
+    const base = tag.toLowerCase().split('-')[0];
+    if (base === 'zh' || base === 'en') return base;
+  }
+  return 'en';
+};
 
 const getInitialLanguage = (): Language => {
   const saved = localStorage.getItem(LANGUAGE_KEY);
   if (saved === 'zh' || saved === 'en') return saved;
-  return 'en';
+  if (localStorage.getItem(LEGACY_LANGUAGE_KEY) === 'zh') return 'zh';
+  return detectLanguage();
 };
 
 const getInitialTheme = (): ThemeMode => {
@@ -32,11 +45,11 @@ const getInitialTheme = (): ThemeMode => {
 };
 
 export function UIProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>(getInitialLanguage);
+  const [language, setLanguageState] = useState<Language>(getInitialLanguage);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
 
   useEffect(() => {
-    localStorage.setItem(LANGUAGE_KEY, language);
+    document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
   }, [language]);
 
   useEffect(() => {
@@ -46,16 +59,21 @@ export function UIProvider({ children }: { children: ReactNode }) {
     document.documentElement.style.colorScheme = theme;
   }, [theme]);
 
+  const setLanguage = useCallback((next: Language) => {
+    localStorage.setItem(LANGUAGE_KEY, next);
+    setLanguageState(next);
+  }, []);
+
   const value = useMemo<UIContextValue>(
     () => ({
       language,
       theme,
       setLanguage,
-      toggleLanguage: () => setLanguage((prev) => (prev === 'zh' ? 'en' : 'zh')),
+      toggleLanguage: () => setLanguage(language === 'zh' ? 'en' : 'zh'),
       setTheme,
       toggleTheme: () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light')),
     }),
-    [language, theme]
+    [language, setLanguage, theme]
   );
 
   return <UIContext.Provider value={value}>{children}</UIContext.Provider>;
