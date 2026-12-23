@@ -6,7 +6,8 @@ import DemoDetailPage from './pages/DemoDetailPage';
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Layout />}>
+      {/* One route for both languages, so switching keeps the page and its settings mounted. */}
+      <Route path="/zh?" element={<Layout />}>
         <Route index element={<GalleryPage />} />
         <Route path="bg/:id" element={<DemoDetailPage />} />
       </Route>

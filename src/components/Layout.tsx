@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Github, MoonStar, SunMedium } from 'lucide-react';
 import { localeText } from '../i18n';
-import { useUI } from '../ui/UIContext';
+import { localizePath, saveLanguageChoice } from '../lib/locale';
+import { useUI, type Language } from '../ui/UIContext';
 
 export default function Layout() {
-  const { language, setLanguage, theme, toggleTheme } = useUI();
+  const { language, localPath, theme, toggleTheme } = useUI();
   const text = localeText[language];
-  const { pathname } = useLocation();
-  const isHome = pathname === '/';
+  const location = useLocation();
+  const isHome = localizePath(location.pathname, 'en') === '/';
   const [atTop, setAtTop] = useState(true);
   const overHero = isHome && atTop;
 
@@ -30,6 +31,21 @@ export default function Layout() {
   const toggleClass = (active: boolean) =>
     `px-1.5 py-2 sm:py-1 transition-colors ${active ? 'text-[var(--text-main)]' : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'}`;
 
+  // Replaces the address, so the back button still leaves the page rather than undoing the switch.
+  const languageLink = (target: Language, label: string) => (
+    <Link
+      to={{ ...location, pathname: localizePath(location.pathname, target) }}
+      replace
+      state={location.state}
+      hrefLang={target}
+      aria-current={language === target ? 'true' : undefined}
+      onClick={() => saveLanguageChoice(target)}
+      className={toggleClass(language === target)}
+    >
+      {label}
+    </Link>
+  );
+
   return (
     <div className="min-h-screen flex flex-col relative">
       <header
@@ -39,22 +55,18 @@ export default function Layout() {
         }`}
       >
         <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-5 md:px-10">
-          <Link to="/" className="flex items-center gap-2.5 text-[var(--text-main)]">
+          <Link to={localPath('/')} className="flex items-center gap-2.5 text-[var(--text-main)]">
             <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" className="h-7 w-7 rounded-[3px]" />
             <span className="display-title text-[23px] font-bold sm:text-[26px] leading-none tracking-wide">CanvasHub</span>
           </Link>
 
           <nav className="flex items-center gap-1 text-[14px] sm:gap-3 md:gap-5">
             <div className="flex items-center" role="group" aria-label={text.navLanguageToggle}>
-              <button onClick={() => setLanguage('zh')} aria-pressed={language === 'zh'} className={toggleClass(language === 'zh')}>
-                {text.langZh}
-              </button>
+              {languageLink('zh', text.langZh)}
               <span className="text-[var(--text-muted)]" aria-hidden>
                 /
               </span>
-              <button onClick={() => setLanguage('en')} aria-pressed={language === 'en'} className={toggleClass(language === 'en')}>
-                {text.langEn}
-              </button>
+              {languageLink('en', text.langEn)}
             </div>
 
             <button

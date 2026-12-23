@@ -128,7 +128,7 @@ npm run og       # render share images into public/og (needs Google Chrome)
 ```text
 plugins/
   standalone-effect.ts  # `render.ts?standalone`: bundles an effect into a dependency-free script
-  route-pages.ts        # build step: a static page per effect, 404 fallback, sitemap
+  route-pages.ts        # build step: a static page per effect in English and Chinese (zh/), 404 fallback, sitemap
 scripts/
   build-package.mjs     # builds the npm package from the same effect sources
   check-effects.mjs     # plays every effect, preset and snippet in headless Chrome

@@ -2,6 +2,9 @@ import type { Language } from './ui/UIContext';
 import type { EffectCategory, EffectCost, EffectInteraction } from './types';
 
 type LocaleText = {
+  siteTitle: string;
+  /** For search results and share cards; `{count}` is replaced with the number of effects. */
+  siteDescription: string;
   navGithubLabel: string;
   navLanguageToggle: string;
   navThemeToggle: string;
@@ -95,6 +98,8 @@ type LocaleText = {
 
 export const localeText: Record<Language, LocaleText> = {
   zh: {
+    siteTitle: 'CanvasHub - 好看的 Canvas 动态网页背景',
+    siteDescription: '{count} 个可互动的 Canvas 网页背景。在线实时调参，复制一段独立的 HTML/JS 代码就能用。',
     navGithubLabel: '打开 GitHub 仓库',
     navLanguageToggle: '切换语言',
     navThemeToggle: '切换明暗模式',
@@ -185,6 +190,8 @@ export const localeText: Record<Language, LocaleText> = {
     detailCopied: '已复制',
   },
   en: {
+    siteTitle: 'CanvasHub - Beautiful Canvas Backgrounds',
+    siteDescription: '{count} interactive canvas backgrounds for websites. Tune each one live and copy a standalone HTML/JS snippet.',
     navGithubLabel: 'Open GitHub repository',
     navLanguageToggle: 'Toggle language',
     navThemeToggle: 'Toggle theme',

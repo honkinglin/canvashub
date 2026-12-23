@@ -25,8 +25,6 @@ const CodeSkeleton = () => <div className="min-h-48 flex-1 animate-pulse rounded
 
 const extractScript = (code: string) => code.match(/<script>([\s\S]*?)<\/script>/i)?.[1]?.trim() ?? code;
 
-const SITE_TITLE = 'CanvasHub - Beautiful Canvas Backgrounds';
-
 const INTERACTION_ICON = {
   none: Sparkles,
   hover: MousePointer2,
@@ -103,6 +101,7 @@ const OWNS_ARROW_KEYS = 'input, textarea, select, [contenteditable="true"], [rol
 
 function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<ConfigRecord>; language: Language }) {
   const text = localeText[language];
+  const { localPath } = useUI();
   const navigate = useNavigate();
   const location = useLocation();
   const carried = isViewState(location.state) ? location.state : null;
@@ -162,7 +161,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
       const currentId = decodeURIComponent(window.location.pathname.split('/bg/').pop() ?? '');
       const from = backgrounds.findIndex((bg) => bg.id === currentId);
       const target = backgrounds[((from === -1 ? index : from) + delta + backgrounds.length) % backgrounds.length];
-      navigate(`/bg/${target.id}`, { replace: true, state: viewState });
+      navigate(localPath(`/bg/${target.id}`), { replace: true, state: viewState });
     };
   });
 
@@ -241,9 +240,9 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   useEffect(() => {
     document.title = `${localized.name} - CanvasHub`;
     return () => {
-      document.title = SITE_TITLE;
+      document.title = text.siteTitle;
     };
-  }, [localized.name]);
+  }, [localized.name, text.siteTitle]);
   const generatedCode = codegen?.id === bgModule.id ? codegen.generate(config) : null;
   const code =
     codeFormat === 'npm' || codeFormat === 'react'
@@ -269,7 +268,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
         <div className={`pointer-events-none absolute left-5 top-5 z-20 max-w-[calc(100%-2.5rem)] md:left-8 md:top-7 ${panelOpen ? 'lg:max-w-[calc(100%-470px)]' : ''} ${onCanvas}`}>
           <div className="flex items-center gap-2 sm:gap-5">
             <Link
-              to="/"
+              to={localPath('/')}
               className="pointer-events-auto inline-flex whitespace-nowrap items-center gap-1.5 text-[14px] opacity-80 transition-opacity hover:opacity-100"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -277,7 +276,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
             </Link>
             <nav aria-label={text.effectPager} className="pointer-events-auto -my-2 inline-flex items-center text-[14px]">
               <Link
-                to={`/bg/${prev.id}`}
+                to={localPath(`/bg/${prev.id}`)}
                 replace
                 state={viewState}
                 aria-label={`${text.prevEffect}: ${prevName}`}
@@ -290,7 +289,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                 {index + 1} / {backgrounds.length}
               </span>
               <Link
-                to={`/bg/${next.id}`}
+                to={localPath(`/bg/${next.id}`)}
                 replace
                 state={viewState}
                 aria-label={`${text.nextEffect}: ${nextName}`}
@@ -489,14 +488,14 @@ export default function DemoDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const bgModule = getBackgroundById(id || '');
-  const { language } = useUI();
+  const { language, localPath } = useUI();
   const text = localeText[language];
 
   if (!bgModule) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh]">
         <h2 className="text-2xl font-bold mb-4 text-[var(--text-main)]">{text.notFoundTitle}</h2>
-        <Button onClick={() => navigate('/')} variant="secondary">
+        <Button onClick={() => navigate(localPath('/'))} variant="secondary">
           {text.notFoundButton}
         </Button>
       </div>

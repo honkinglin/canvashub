@@ -4,7 +4,7 @@ import { getBackgroundById } from '../backgrounds';
 import CanvasBackground from './CanvasBackground';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import { getBackgroundLocalized, localeText } from '../i18n';
-import type { Language } from '../ui/UIContext';
+import { useUI, type Language } from '../ui/UIContext';
 import type { BackgroundModule, CanvasRenderFunction, ConfigRecord } from '../types';
 
 /** Effects that read well full-screen behind large type, in screening order. */
@@ -21,6 +21,7 @@ const featured = FEATURED.map((id) => getBackgroundById(id)).filter(Boolean) as 
  */
 export default function ScreeningHero({ language, total }: { language: Language; total: number }) {
   const text = localeText[language];
+  const { localPath } = useUI();
   const [index, setIndex] = useState(0);
   const reducedMotion = useReducedMotion();
   const [pinned, setPinned] = useState(false);
@@ -66,7 +67,7 @@ export default function ScreeningHero({ language, total }: { language: Language;
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-[15px]">
               <Link
-                to={`/bg/${current.id}`}
+                to={localPath(`/bg/${current.id}`)}
                 className="rounded-[3px] bg-[#edebe6] px-4 py-2.5 font-medium text-black transition-colors hover:bg-white"
               >
                 {text.heroOpen}

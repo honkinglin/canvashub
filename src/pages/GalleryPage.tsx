@@ -97,8 +97,13 @@ function CostMark({ cost, label }: { cost: EffectCost; label: string }) {
 }
 
 export default function GalleryPage() {
-  const { language } = useUI();
+  const { language, localPath } = useUI();
   const text = localeText[language];
+
+  useEffect(() => {
+    document.title = text.siteTitle;
+  }, [text.siteTitle]);
+
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const reducedMotion = useReducedMotion();
@@ -165,7 +170,7 @@ export default function GalleryPage() {
   const goRandom = () => {
     const pool = visible.length ? visible : backgrounds;
     const pick = pool[Math.floor(Math.random() * pool.length)];
-    navigate(`/bg/${pick.id}`);
+    navigate(localPath(`/bg/${pick.id}`));
   };
 
   return (
@@ -278,7 +283,7 @@ export default function GalleryPage() {
             return (
               <li key={bg.id} className="group relative">
                 <Link
-                  to={`/bg/${bg.id}`}
+                  to={localPath(`/bg/${bg.id}`)}
                   className="relative block aspect-[16/11] overflow-hidden bg-black text-white outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
                 >
                   <CanvasBackground
