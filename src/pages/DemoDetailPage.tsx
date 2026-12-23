@@ -438,16 +438,15 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                 </PanelAction>
               </div>
               <div className="flex flex-1 flex-col gap-8 overflow-y-auto px-5 py-5">
-                {bgModule.presets && bgModule.presets.length > 0 && (
-                  <PresetPicker
-                    schema={bgModule.configSchema}
-                    defaults={defaults}
-                    presets={bgModule.presets}
-                    config={config}
-                    onApply={setConfig}
-                    language={language}
-                  />
-                )}
+                <PresetPicker
+                  effectId={bgModule.id}
+                  schema={bgModule.configSchema}
+                  defaults={defaults}
+                  presets={bgModule.presets ?? []}
+                  config={config}
+                  onApply={setConfig}
+                  language={language}
+                />
                 <ConfigPanel schema={bgModule.configSchema} config={config} onChange={handleConfigChange} language={language} />
               </div>
             </div>

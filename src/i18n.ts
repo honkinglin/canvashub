@@ -53,6 +53,15 @@ type LocaleText = {
   expandControls: string;
   collapseControls: string;
   groupPresets: string;
+  groupStyles: string;
+  styleSave: string;
+  styleSaved: string;
+  styleHint: string;
+  /** `{n}` is replaced with a number. */
+  styleDefaultName: string;
+  styleName: string;
+  styleDelete: string;
+  styleFailed: string;
   presetOriginal: string;
   groupContent: string;
   groupColors: string;
@@ -149,6 +158,14 @@ export const localeText: Record<Language, LocaleText> = {
     expandControls: '展开面板',
     collapseControls: '缩小面板',
     groupPresets: '预设',
+    groupStyles: '我的样式',
+    styleSave: '保存当前样式',
+    styleSaved: '已保存',
+    styleHint: '调出喜欢的样子后可以保存在这里，只存在这个浏览器里。',
+    styleDefaultName: '样式 {n}',
+    styleName: '样式名称',
+    styleDelete: '删除样式',
+    styleFailed: '没有保存成功：这个浏览器不允许网站存储数据，或空间已满。可以用“分享”复制链接来保留。',
     presetOriginal: '原版',
     groupContent: '内容',
     groupColors: '颜色',
@@ -243,6 +260,14 @@ export const localeText: Record<Language, LocaleText> = {
     expandControls: 'Expand panel',
     collapseControls: 'Shrink panel',
     groupPresets: 'Presets',
+    groupStyles: 'My styles',
+    styleSave: 'Save this style',
+    styleSaved: 'Saved',
+    styleHint: 'Tune the effect to your liking and save it here. Styles stay in this browser.',
+    styleDefaultName: 'Style {n}',
+    styleName: 'Style name',
+    styleDelete: 'Delete style',
+    styleFailed: 'Not saved: this browser blocks site storage, or it is full. Use Share to keep a link instead.',
     presetOriginal: 'Original',
     groupContent: 'Content',
     groupColors: 'Colors',
