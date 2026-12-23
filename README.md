@@ -23,7 +23,7 @@
 
 ## What you get
 
-- **36 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
+- **39 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
 - **Presets and live controls**: start from one of each effect's curated color schemes, then fine-tune colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
 - **Shareable state**: every change is kept in the URL, so a tuned effect is one link away.
 - **Copy-ready code**: a full HTML page or just the script, with no dependencies, or the import for the [`canvashub`](./packages/canvashub) npm package (plain JS or a React component).
@@ -61,12 +61,15 @@
 | [Retro Horizon](https://honkinglin.github.io/canvashub/bg/retro-horizon) | Geometry | Pointer | Medium | A glowing perspective grid scrolls toward you under a striped sun; the pointer slides the camera sideways. |
 | [Isometric Blocks](https://honkinglin.github.io/canvashub/bg/iso-blocks) | Geometry | Pointer | Medium | An isometric field of columns rises and falls with a drifting noise terrain; the pointer lifts the blocks around it. |
 | [Voronoi Mosaic](https://honkinglin.github.io/canvashub/bg/voronoi-mosaic) | Geometry | Pointer | Light | Drifting seed points split the screen into Voronoi cells, set like tiles in grout; the pointer carries a glowing cell of its own. |
+| [Low Poly](https://honkinglin.github.io/canvashub/bg/low-poly) | Geometry | Pointer | Light | A sheet of flat triangles rises and falls like folded paper; a soft light follows the pointer across the facets. Made to sit behind text. |
 | [Pixel Field](https://honkinglin.github.io/canvashub/bg/pixel-field) | Pixel | Pointer | Medium | Dense pixel grid that bends away from cursor force, with spring-back motion and optional interlaced rendering. |
 | [Pixel Grid Trail](https://honkinglin.github.io/canvashub/bg/pixel-grid-trail) | Pixel | Pointer | Medium | Dark pixel grid lit by colorful mouse trails that fade and spread across nearby cells. |
 | [Wave Dots](https://honkinglin.github.io/canvashub/bg/wave-dots) | Pixel | Pointer | Heavy | Oscillating dot matrix that expands around cursor proximity and flows like a living wave field. |
+| [Pixel Fire](https://honkinglin.github.io/canvashub/bg/pixel-fire) | Pixel | Pointer | Light | Retro game flames climb from the bottom edge in chunky pixels and throw off sparks; the pointer sets fire to whatever it touches. |
 | [Dot Countdown](https://honkinglin.github.io/canvashub/bg/dot-countdown) | Text | Ambient | Medium | Color dots scatter, gather into countdown numbers, then break apart in a loop. |
 | [Glyph Rain](https://honkinglin.github.io/canvashub/bg/glyph-rain) | Text | Pointer | Light | Columns of falling characters with bright heads and fading trails; choose the character set, and glyphs near the pointer light up. |
 | [Text Flow](https://honkinglin.github.io/canvashub/bg/text-flow) | Text | Ambient | Medium | Particles emit from text and drift through a configurable flow field and gravity. |
+| [Glitch Text](https://honkinglin.github.io/canvashub/bg/glitch-text) | Text | Pointer | Light | Your own words torn by a bad signal: bands slip sideways, colors split and scanlines crawl; the pointer disturbs the lines it passes over. |
 | [Spiral Galaxy](https://honkinglin.github.io/canvashub/bg/spiral-galaxy) | Space | Pointer | Medium | Thousands of stars wheel around a glowing core in spiral arms; move the pointer to tilt the disk. |
 | [Nebula](https://honkinglin.github.io/canvashub/bg/nebula) | Space | Pointer | Medium | Slow clouds of cosmic dust with glowing pockets drift over a twinkling star field; the pointer shifts the layers by depth. |
 | [Meteor Shower](https://honkinglin.github.io/canvashub/bg/meteor-shower) | Space | Click | Light | Meteors streak across a quiet night sky and burn out; click or tap to send a burst of them through that spot. |

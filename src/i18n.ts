@@ -325,6 +325,18 @@ const zhBackgroundText: Record<string, { name: string; description: string }> = 
     name: '流光渐变',
     description: '大块柔和色斑缓慢漂移、相互融合，像流动的网格渐变，并轻轻跟随鼠标。很适合放在文字后面。',
   },
+  'glitch-text': {
+    name: '故障文字',
+    description: '自定义文字像信号不良一样撕裂错位、色彩分离，扫描线缓缓爬动，鼠标经过的地方干扰更强。',
+  },
+  'pixel-fire': {
+    name: '像素火焰',
+    description: '复古游戏风格的粗颗粒火焰从底部燃起，火星四溅，鼠标碰到哪里，哪里就会烧起来。',
+  },
+  'low-poly': {
+    name: '低多边形',
+    description: '三角面拼成的表面像折纸一样缓缓起伏，一束柔光跟着鼠标移动。很适合放在文字后面。',
+  },
   'voronoi-mosaic': {
     name: '晶格镶嵌',
     description: '缓缓漂移的种子点把画面切成一块块 Voronoi 晶格，像嵌在灰缝里的瓷砖；鼠标会带着一块发光的晶格移动。',
@@ -468,6 +480,20 @@ const zhBackgroundText: Record<string, { name: string; description: string }> = 
 };
 
 const zhConfigLabelMap: Record<string, string> = {
+  'Text Color': '文字颜色',
+  'Text Size': '文字大小',
+  'Glitches per Second': '每秒故障次数',
+  'Color Split': '色彩分离',
+  'Scanlines': '扫描线',
+  'Pixel Size': '像素大小',
+  'Flame Height': '火焰高度',
+  'Sparks': '火星数量',
+  'Pointer Heat': '鼠标热度',
+  'Facet Size': '三角面大小',
+  'Irregularity': '不规则程度',
+  'Relief': '起伏程度',
+  'Light Radius': '光照范围',
+  'Light Strength': '光照强度',
   'Top Color': '顶部颜色',
   'Ribbons': '光带数量',
   'Curtain Height': '光幕高度',
@@ -776,6 +802,10 @@ export function getConfigLabelLocalized(language: Language, label: string) {
 }
 
 const zhPresetNameMap: Record<string, string> = {
+  'Misprint': '套印错位',
+  'Meltdown': '崩溃',
+  'Gas Flame': '蓝焰',
+  'Wireframe': '线框',
   'Stained Glass': '彩绘玻璃',
   'Porcelain': '白瓷',
   'Lichen': '地衣',

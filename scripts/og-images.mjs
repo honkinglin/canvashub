@@ -22,6 +22,8 @@ const HOME_EFFECT = 'aurora-veil';
 const OVERRIDES = {
   'classic-fireworks': { playMs: 3000, clickEvery: 250, config: { particleCount: 80 } },
   'wave-dots': { pointer: false },
+  // One short line, so it stays clear of the title below it.
+  'glitch-text': { config: { text: 'SIGNAL', textSize: 0.6 } },
 };
 const isDark = (hex) => {
   const value = hex.replace('#', '');

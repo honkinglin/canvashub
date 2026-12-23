@@ -34,6 +34,9 @@ import { liquidGradientModule } from './liquidGradient';
 import { silkWavesModule } from './silkWaves';
 import { nebulaModule } from './nebula';
 import { meteorShowerModule } from './meteorShower';
+import { glitchTextModule } from './glitchText';
+import { pixelFireModule } from './pixelFire';
+import { lowPolyModule } from './lowPoly';
 
 export const backgrounds = [
   auroraVeilModule,
@@ -49,7 +52,10 @@ export const backgrounds = [
   retroHorizonModule,
   voronoiMosaicModule,
   isoBlocksModule,
+  lowPolyModule,
   glyphRainModule,
+  glitchTextModule,
+  pixelFireModule,
   confettiModule,
   textFlowModule,
   cursorTrailModule,

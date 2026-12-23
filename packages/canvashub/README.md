@@ -1,6 +1,6 @@
 # canvashub
 
-Animated canvas backgrounds for websites: 36 effects, each with a few curated presets. No dependencies, typed, and each effect is imported on its own, so you only ship the ones you use.
+Animated canvas backgrounds for websites: 39 effects, each with a few curated presets. No dependencies, typed, and each effect is imported on its own, so you only ship the ones you use.
 
 Browse and tune every effect live at **[honkinglin.github.io/canvashub](https://honkinglin.github.io/canvashub/)**. Its **Code → npm** tab writes the import for the look you tuned.
 
@@ -66,7 +66,7 @@ Every effect also carries its metadata: `name`, `description`, `category`, `inte
 
 Import each from `canvashub/effects/<id>`; the export is the id in camelCase (`aurora-veil` → `auroraVeil`), and also the default export.
 
-`ambient-fireworks`, `aurora-veil`, `branch-lines`, `bubble-bounce`, `bubble-drift`, `classic-fireworks`, `confetti`, `cursor-trail`, `dot-countdown`, `edge-link`, `fireworks-burst`, `flow-field`, `flow-triangles`, `glyph-rain`, `iso-blocks`, `liquid-gradient`, `magic-dust`, `mesh-glow`, `meteor-shower`, `nebula`, `orbit-trails`, `particles`, `pixel-field`, `pixel-grid-trail`, `rain-shower`, `retro-horizon`, `ripple-pond`, `silk-waves`, `snow-drift`, `spiral-galaxy`, `stardust-burst`, `starfield-warp`, `text-flow`, `topo-lines`, `voronoi-mosaic`, `wave-dots`
+`ambient-fireworks`, `aurora-veil`, `branch-lines`, `bubble-bounce`, `bubble-drift`, `classic-fireworks`, `confetti`, `cursor-trail`, `dot-countdown`, `edge-link`, `fireworks-burst`, `flow-field`, `flow-triangles`, `glitch-text`, `glyph-rain`, `iso-blocks`, `liquid-gradient`, `low-poly`, `magic-dust`, `mesh-glow`, `meteor-shower`, `nebula`, `orbit-trails`, `particles`, `pixel-field`, `pixel-fire`, `pixel-grid-trail`, `rain-shower`, `retro-horizon`, `ripple-pond`, `silk-waves`, `snow-drift`, `spiral-galaxy`, `stardust-burst`, `starfield-warp`, `text-flow`, `topo-lines`, `voronoi-mosaic`, `wave-dots`
 
 Heavier effects are best kept to desktop or smaller areas; each effect's `cost` says how heavy it is.
 
