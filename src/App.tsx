@@ -13,7 +13,7 @@ function DetailRoute() {
   const [Page] = useState(() => getDetailPage() ?? LazyDetailPage);
   return (
     <LoadBoundary>
-      <Suspense fallback={<div className="h-[calc(100dvh-64px)] bg-black" />}>
+      <Suspense fallback={<div className="h-[calc(100dvh-65px)] bg-black" />}>
         <Page />
       </Suspense>
     </LoadBoundary>

@@ -122,6 +122,8 @@ const fitMultiLineFontSize = (
   maxFont: number,
   minFont = 16
 ) => {
+  // Latin words shrink to fit one line instead of being cut in two; very long ones may still break.
+  const words = text.split(/\s+/).filter((word) => /^[\x21-\u024f]{2,16}$/.test(word));
   const hiCap = Math.max(minFont, maxFont);
   let low = minFont;
   let high = hiCap;
@@ -134,7 +136,8 @@ const fitMultiLineFontSize = (
     const lines = wrapTextByWidth(ctx, text, maxWidth);
     const lineHeight = mid * 1.04;
     const blockHeight = lines.length * lineHeight;
-    const fits = lines.length <= maxLines && blockHeight <= maxHeight;
+    const fits =
+      lines.length <= maxLines && blockHeight <= maxHeight && words.every((word) => ctx.measureText(word).width <= maxWidth);
 
     if (fits) {
       best = mid;

@@ -57,13 +57,13 @@ function PanelAction({
 }
 
 /** A sample landing page laid over the effect, to judge readability before using it. */
-function MockPage({ text, dark, dim, inset }: { text: Text; dark: boolean; dim: number; inset: boolean }) {
+function MockPage({ text, dark, dim }: { text: Text; dark: boolean; dim: number }) {
   const fg = dark ? 'text-white' : 'text-[#111318]';
   const muted = dark ? 'text-white/70' : 'text-[#111318]/65';
   return (
     <div className="pointer-events-none absolute inset-0">
       <div className="absolute inset-0" style={{ background: dark ? '#000' : '#fff', opacity: dim / 100 }} />
-      <div className={`relative flex h-full flex-col px-6 md:px-12 ${inset ? 'lg:pr-[468px]' : ''} ${fg}`}>
+      <div className={`relative flex h-full flex-col px-6 md:px-12 ${fg}`}>
         <div className="mt-16 flex h-14 items-center justify-between md:mt-20">
           <span className="font-semibold tracking-tight">Acme</span>
           <div className={`hidden gap-6 text-sm sm:flex ${muted}`}>
@@ -272,99 +272,102 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const onCanvas = darkBackground ? 'text-white [text-shadow:0_1px_14px_rgba(0,0,0,0.45)]' : 'text-black [text-shadow:0_1px_14px_rgba(255,255,255,0.5)]';
 
   return (
-    <div ref={stageRef} className="relative h-[calc(100dvh-64px)] overflow-hidden" style={{ background }}>
-      <CanvasBackground config={config} effect={bgModule} onLoadError={() => setLoadFailed(true)} />
-      {loadFailed && (
-        <div className={`absolute inset-0 grid place-items-center ${panelOpen ? 'max-lg:bottom-[46%] lg:right-[436px]' : ''} ${onCanvas}`}>
-          <LoadFailed />
-        </div>
-      )}
-
-      {pagePreview && <MockPage text={text} dark={darkBackground} dim={dim} inset={panelOpen} />}
-
-      {/* Title, set straight on the effect like the home page wordmark */}
-      {!pagePreview && (
-        <div className={`pointer-events-none absolute left-5 top-5 z-20 max-w-[calc(100%-2.5rem)] md:left-8 md:top-7 ${panelOpen ? 'lg:max-w-[calc(100%-470px)]' : ''} ${onCanvas}`}>
-          <div className="flex items-center gap-2 sm:gap-5">
-            <Link
-              to={localPath('/')}
-              className="pointer-events-auto inline-flex whitespace-nowrap items-center gap-1.5 text-[14px] opacity-80 transition-opacity hover:opacity-100"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              {text.backToGallery}
-            </Link>
-            <nav aria-label={text.effectPager} className="pointer-events-auto -my-2 inline-flex items-center text-[14px]">
-              <Link
-                to={localPath(`/bg/${prev.id}`)}
-                replace
-                state={viewState}
-                aria-label={`${text.prevEffect}: ${prevName}`}
-                title={`${text.prevEffect}: ${prevName} (←)`}
-                className="rounded-[3px] p-2 opacity-80 transition-opacity hover:opacity-100"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Link>
-              <span className="min-w-[3.25rem] text-center tabular-nums opacity-70" aria-hidden="true">
-                {index + 1} / {backgrounds.length}
-              </span>
-              <Link
-                to={localPath(`/bg/${next.id}`)}
-                replace
-                state={viewState}
-                aria-label={`${text.nextEffect}: ${nextName}`}
-                title={`${text.nextEffect}: ${nextName} (→)`}
-                className="rounded-[3px] p-2 opacity-80 transition-opacity hover:opacity-100"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Link>
-            </nav>
-            <FavoriteButton
-              id={bgModule.id}
-              name={localized.name}
-              className="pointer-events-auto -my-2 -ml-2 rounded-[3px] p-2 opacity-80 transition-opacity hover:opacity-100"
-            />
-          </div>
-          <h1 className="display-title mt-3 text-[clamp(3rem,7vw,6.5rem)] font-extrabold uppercase">{localized.name}</h1>
-          <p className="mt-3 flex items-center gap-4 text-[14px] opacity-85">
-            <span className="inline-flex items-center gap-1.5">
-              <InteractionIcon className="h-4 w-4" />
-              {interactionLabels[language][bgModule.interaction]}
-            </span>
-            <span>{costLabels[language][bgModule.cost]}</span>
-          </p>
-        </div>
-      )}
-
-      {/* View toolbar */}
-      <div
-        className={`absolute bottom-4 left-4 z-20 flex items-center gap-1 rounded-[4px] border border-[var(--surface-border)] bg-[var(--surface)] p-1 text-[var(--text-main)] backdrop-blur-xl md:bottom-6 md:left-8 ${
-          panelOpen ? 'max-lg:hidden' : ''
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => setPagePreview((value) => !value)}
-          aria-pressed={pagePreview}
-          title={text.pagePreviewHint}
-          className={`inline-flex items-center gap-2 rounded-[3px] px-3 py-2 text-[14px] transition-colors ${
-            pagePreview ? 'bg-[var(--text-main)] text-[var(--bg-main)]' : 'hover:bg-[var(--surface-soft)]'
-          }`}
-        >
-          <LayoutTemplate className="h-4 w-4" />
-          {text.pagePreview}
-        </button>
-        {pagePreview && (
-          <div className="flex items-center gap-3 px-2 sm:px-3">
-            <span className="text-[13px] text-[var(--text-muted)] max-sm:hidden">{text.dimLabel}</span>
-            <Slider aria-label={text.dimLabel} className="w-20 sm:w-28" min={0} max={80} step={1} value={[dim]} onValueChange={(next) => setDim(next[0] ?? dim)} />
-            <span className="w-9 text-right text-[13px] tabular-nums text-[var(--text-muted)]">{dim}%</span>
+    <div ref={stageRef} className="relative h-[calc(100dvh-65px)] overflow-hidden" style={{ background }}>
+      {/* The part the panel leaves free. The effect fills it, so its center is never covered; the tall phone sheet is brief and may overlap. */}
+      <div className={`absolute inset-0 overflow-hidden ${panelOpen ? 'max-lg:bottom-[46%] lg:right-[420px]' : ''}`}>
+        <CanvasBackground config={config} effect={bgModule} onLoadError={() => setLoadFailed(true)} />
+        {loadFailed && (
+          <div className={`absolute inset-0 grid place-items-center ${onCanvas}`}>
+            <LoadFailed />
           </div>
         )}
+
+        {pagePreview && <MockPage text={text} dark={darkBackground} dim={dim} />}
+
+        {/* Title, set straight on the effect like the home page wordmark */}
+        {!pagePreview && (
+          <div className={`pointer-events-none absolute left-5 top-5 z-20 max-w-[calc(100%-2.5rem)] md:left-8 md:top-7 md:max-w-[calc(100%-4rem)] ${onCanvas}`}>
+            <div className="flex items-center gap-2 sm:gap-5">
+              <Link
+                to={localPath('/')}
+                className="pointer-events-auto inline-flex whitespace-nowrap items-center gap-1.5 text-[14px] opacity-80 transition-opacity hover:opacity-100"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                {text.backToGallery}
+              </Link>
+              <nav aria-label={text.effectPager} className="pointer-events-auto -my-2 inline-flex items-center text-[14px]">
+                <Link
+                  to={localPath(`/bg/${prev.id}`)}
+                  replace
+                  state={viewState}
+                  aria-label={`${text.prevEffect}: ${prevName}`}
+                  title={`${text.prevEffect}: ${prevName} (←)`}
+                  className="rounded-[3px] p-2 opacity-80 transition-opacity hover:opacity-100"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Link>
+                <span className="min-w-[3.25rem] text-center tabular-nums opacity-70" aria-hidden="true">
+                  {index + 1} / {backgrounds.length}
+                </span>
+                <Link
+                  to={localPath(`/bg/${next.id}`)}
+                  replace
+                  state={viewState}
+                  aria-label={`${text.nextEffect}: ${nextName}`}
+                  title={`${text.nextEffect}: ${nextName} (→)`}
+                  className="rounded-[3px] p-2 opacity-80 transition-opacity hover:opacity-100"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+              </nav>
+              <FavoriteButton
+                id={bgModule.id}
+                name={localized.name}
+                className="pointer-events-auto -my-2 -ml-2 rounded-[3px] p-2 opacity-80 transition-opacity hover:opacity-100"
+              />
+            </div>
+            <h1 className="display-title mt-3 text-[clamp(3rem,7vw,6.5rem)] font-extrabold uppercase">{localized.name}</h1>
+            <p className="mt-3 flex items-center gap-4 text-[14px] opacity-85">
+              <span className="inline-flex items-center gap-1.5">
+                <InteractionIcon className="h-4 w-4" />
+                {interactionLabels[language][bgModule.interaction]}
+              </span>
+              <span>{costLabels[language][bgModule.cost]}</span>
+            </p>
+          </div>
+        )}
+
+        {/* View toolbar */}
+        <div
+          className={`absolute bottom-4 left-4 z-20 flex items-center gap-1 rounded-[4px] border border-[var(--surface-border)] bg-[var(--surface)] p-1 text-[var(--text-main)] backdrop-blur-xl md:bottom-6 md:left-8 ${
+            panelOpen ? 'max-lg:hidden' : ''
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setPagePreview((value) => !value)}
+            aria-pressed={pagePreview}
+            title={text.pagePreviewHint}
+            className={`inline-flex items-center gap-2 rounded-[3px] px-3 py-2 text-[14px] transition-colors ${
+              pagePreview ? 'bg-[var(--text-main)] text-[var(--bg-main)]' : 'hover:bg-[var(--surface-soft)]'
+            }`}
+          >
+            <LayoutTemplate className="h-4 w-4" />
+            {text.pagePreview}
+          </button>
+          {pagePreview && (
+            <div className="flex items-center gap-3 px-2 sm:px-3">
+              <span className="text-[13px] text-[var(--text-muted)] max-sm:hidden">{text.dimLabel}</span>
+              <Slider aria-label={text.dimLabel} className="w-20 sm:w-28" min={0} max={80} step={1} value={[dim]} onValueChange={(next) => setDim(next[0] ?? dim)} />
+              <span className="w-9 text-right text-[13px] tabular-nums text-[var(--text-muted)]">{dim}%</span>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Controls drawer */}
       {panelOpen ? (
-        <aside className={`absolute inset-x-2 bottom-2 z-30 flex flex-col overflow-hidden ${sheetTall ? 'h-[85%]' : 'h-[46%]'} rounded-[4px] border border-[var(--surface-border)] bg-[var(--surface)] text-[var(--text-main)] backdrop-blur-xl lg:inset-x-auto lg:bottom-4 lg:right-4 lg:top-4 lg:h-auto lg:w-[420px]`}>
+        <aside className={`absolute inset-x-0 bottom-0 z-30 flex flex-col overflow-hidden ${sheetTall ? 'h-[85%]' : 'h-[46%]'} border-t border-[var(--line)] bg-[var(--bg-main)] text-[var(--text-main)] lg:left-auto lg:top-0 lg:h-auto lg:w-[420px] lg:border-l lg:border-t-0`}>
           <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pl-5 pr-2">
             <div role="tablist" aria-label={localized.name} className="flex gap-6">
               {(
