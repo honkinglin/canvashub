@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  <img width="49%" src="./docs/grid.jpg" alt="The effects grid with category and interaction filters" />
-  <img width="49%" src="./docs/detail.jpg" alt="The Retro Horizon detail page with its config panel" />
+  <img width="49%" src="./docs/grid.jpg" alt="The effects grid with search, category and interaction filters, and favorites" />
+  <img width="49%" src="./docs/detail.jpg" alt="The Retro Horizon detail page, with presets, saved styles and controls beside the effect" />
 </p>
 
 ## What you get
@@ -26,6 +26,8 @@
 - **39 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
 - **Presets and live controls**: start from one of each effect's curated color schemes, then fine-tune colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
 - **Shareable state**: every change is kept in the URL, so a tuned effect is one link away.
+- **Your own shelf**: mark effects as favorites and save tuned looks as named styles, kept in your browser with no account.
+- **Search and filters**: find effects by name, category, how they react or how light they are. The site is in English and Chinese.
 - **Copy-ready code**: a full HTML page or just the script, with no dependencies, or the import for the [`canvashub`](./packages/canvashub) npm package (plain JS or a React component).
 - **Image and video export**: save the tuned effect as a PNG (up to 4K) or record a 5 to 15 second clip (MP4, or WebM where MP4 recording isn't supported) at landscape, square or portrait sizes, or exactly as it plays on screen with your pointer.
 - **Considerate by default**: visitors who ask for reduced motion see still frames, offscreen effects stop drawing, and high-density screens are capped at 2x.

@@ -304,7 +304,7 @@ export default function GalleryPage() {
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/85 to-transparent" />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 px-4 pb-3.5">
                     <div className="min-w-0">
-                      <h2 className="display-title truncate text-[30px] font-bold leading-none tracking-wide">{localized.name}</h2>
+                      <h2 className="display-title -mb-1.5 truncate pb-1.5 text-[30px] font-bold leading-none tracking-wide">{localized.name}</h2>
                       <p className="mt-1.5 line-clamp-1 max-h-0 text-[13px] text-white/75 opacity-0 transition-all duration-300 group-hover:max-h-6 group-hover:opacity-100 group-has-[a:focus-visible]:max-h-6 group-has-[a:focus-visible]:opacity-100">
                         {localized.description}
                       </p>
