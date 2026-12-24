@@ -18,6 +18,11 @@ type LocaleText = {
   heroBrowse: string;
   heroPlaylist: string;
   randomEffect: string;
+  skipToContent: string;
+  skipToEffects: string;
+  motionPause: string;
+  motionPlay: string;
+  resultCount: string;
   filterAll: string;
   filterLightOnly: string;
   filterLightOnlyHint: string;
@@ -123,6 +128,11 @@ export const localeText: Record<Language, LocaleText> = {
     heroBrowse: '浏览全部',
     heroPlaylist: '精选效果',
     randomEffect: '随机来一个',
+    skipToContent: '跳到主要内容',
+    skipToEffects: '跳到效果列表',
+    motionPause: '暂停动画',
+    motionPlay: '播放动画',
+    resultCount: '找到 {n} 个效果',
     filterAll: '全部',
     filterLightOnly: '仅轻量',
     filterLightOnlyHint: '只显示每帧开销低的效果，适合手机和低配设备',
@@ -225,6 +235,11 @@ export const localeText: Record<Language, LocaleText> = {
     heroBrowse: 'Browse all',
     heroPlaylist: 'Featured effects',
     randomEffect: 'Surprise me',
+    skipToContent: 'Skip to content',
+    skipToEffects: 'Skip to effects',
+    motionPause: 'Pause animations',
+    motionPlay: 'Play animations',
+    resultCount: '{n} effects found',
     filterAll: 'All',
     filterLightOnly: 'Lightweight',
     filterLightOnlyHint: 'Only effects with a low per-frame cost, good for phones and low-end devices',

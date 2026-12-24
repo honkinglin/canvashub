@@ -22,7 +22,7 @@ const formatNumber = (value: number, step = 1) => {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="text-[13px] font-medium text-[var(--text-muted)]">{title}</h3>
+      <h2 className="text-[13px] font-medium text-[var(--text-muted)]">{title}</h2>
       {children}
     </section>
   );
@@ -110,14 +110,14 @@ export default function ConfigPanel({ schema, config, onChange, language }: Conf
               return (
                 <div key={item.id} className="flex flex-col gap-2">
                   <div className="flex items-center justify-between text-[14px]">
-                    <label htmlFor={item.id} className="text-[var(--text-main)]">
+                    <label id={`${item.id}-label`} htmlFor={item.type === 'number' ? item.id : undefined} className="text-[var(--text-main)]">
                       {label(item)}
                     </label>
                     <span className="text-[13px] tabular-nums text-[var(--text-muted)]">{formatNumber(value, step)}</span>
                   </div>
                   {item.type === 'range' ? (
                     <Slider
-                      id={item.id}
+                      aria-labelledby={`${item.id}-label`}
                       min={min}
                       max={max}
                       step={step}

@@ -184,17 +184,17 @@ export default function GalleryPage() {
     <div className="pb-px">
       <ScreeningHero language={language} total={backgrounds.length} />
 
-      <div id="effects" className="sticky top-16 z-40 scroll-mt-16 border-b border-[var(--line)] bg-[var(--topbar-bg)] backdrop-blur-xl">
+      <div id="effects" tabIndex={-1} className="outline-none sticky top-16 z-40 scroll-mt-16 border-b border-[var(--line)] bg-[var(--topbar-bg)] backdrop-blur-xl">
         <div className="flex flex-col gap-1 px-3 py-2 md:px-8 min-[1800px]:flex-row min-[1800px]:items-center min-[1800px]:justify-between min-[1800px]:gap-6">
           <div className="scroll-fade -mx-3 flex gap-0.5 overflow-x-auto pl-3 pr-8 no-scrollbar lg:pr-3">
             <Filter active={!category} onClick={() => setFilter('category', null)}>
               {text.filterAll}
-              <sup className="text-[10px] opacity-60">{backgrounds.length}</sup>
+              <sup className="text-[10px]">{backgrounds.length}</sup>
             </Filter>
             {CATEGORY_ORDER.filter((key) => categoryCounts.has(key)).map((key) => (
               <Filter key={key} active={category === key} onClick={() => setFilter('category', category === key ? null : key)}>
                 {categoryLabels[language][key]}
-                <sup className="text-[10px] opacity-60">{categoryCounts.get(key)}</sup>
+                <sup className="text-[10px]">{categoryCounts.get(key)}</sup>
               </Filter>
             ))}
           </div>
@@ -215,7 +215,7 @@ export default function GalleryPage() {
                 placeholder={text.searchPlaceholder}
                 aria-label={text.searchLabel}
                 enterKeyHint="search"
-                className="h-8 w-[10.5rem] rounded-[3px] border border-[var(--line)] bg-transparent pl-7 pr-7 text-[16px] text-[var(--text-main)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--text-main)] sm:w-44 sm:text-[14px] [&::-webkit-search-cancel-button]:hidden"
+                className="h-8 w-[10.5rem] rounded-[3px] border border-[var(--input)] bg-transparent pl-7 pr-7 text-[16px] text-[var(--text-main)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--text-main)] sm:w-44 sm:text-[14px] [&::-webkit-search-cancel-button]:hidden"
               />
               {query ? (
                 <button
@@ -253,7 +253,7 @@ export default function GalleryPage() {
             <Filter active={favoritesOnly} onClick={() => setFilter('fav', favoritesOnly ? null : '1')}>
               <Heart className="h-3.5 w-3.5" />
               {text.filterFavorites}
-              {favoriteCount > 0 && <sup className="text-[10px] opacity-60">{favoriteCount}</sup>}
+              {favoriteCount > 0 && <sup className="text-[10px]">{favoriteCount}</sup>}
             </Filter>
             <span className="mx-2 h-4 w-px shrink-0 bg-[var(--line)]" />
             <button
@@ -268,6 +268,10 @@ export default function GalleryPage() {
         </div>
       </div>
 
+      <p className="sr-only" role="status">
+        {visible.length < backgrounds.length ? text.resultCount.replace('{n}', String(visible.length)) : ''}
+      </p>
+
       {visible.length === 0 ? (
         <div className="px-5 py-28 text-center">
           <p className="text-[var(--text-muted)]">{favoritesOnly && favoriteCount === 0 ? text.noFavorites : text.noResults}</p>
@@ -275,6 +279,7 @@ export default function GalleryPage() {
             type="button"
             onClick={() => {
               setQuery('');
+              searchRef.current?.focus({ preventScroll: true });
               setParams(new URLSearchParams(), { replace: true, preventScrollReset: true });
             }}
             className="mt-4 rounded-[3px] bg-[var(--text-main)] px-4 py-2 text-sm font-medium text-[var(--bg-main)]"

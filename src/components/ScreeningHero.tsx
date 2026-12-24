@@ -43,7 +43,6 @@ export default function ScreeningHero({ language, total }: { language: Language;
   }, [index]);
 
   const current = featured[index];
-  const currentText = getBackgroundLocalized(language, current.id, current.name, current.description);
 
 
   return (
@@ -93,6 +92,10 @@ export default function ScreeningHero({ language, total }: { language: Language;
               preloadRenders(featured);
             }}
             onMouseLeave={() => setHovering(false)}
+            onFocus={() => setHovering(true)}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setHovering(false);
+            }}
           >
             <ul className="flex flex-wrap gap-x-5 gap-y-2 lg:max-w-[40rem] lg:justify-end">
               {featured.map((bg, i) => {
@@ -110,7 +113,7 @@ export default function ScreeningHero({ language, total }: { language: Language;
                       }}
                       aria-current={active ? 'true' : undefined}
                       className={`display-title relative pb-1.5 text-[24px] font-bold tracking-wide transition-colors md:text-[30px] ${
-                        active ? 'text-white' : 'text-white/45 hover:text-white/80'
+                        active ? 'text-white' : 'text-white/65 hover:text-white/90'
                       }`}
                     >
                       {localized.name}
@@ -131,9 +134,6 @@ export default function ScreeningHero({ language, total }: { language: Language;
             </ul>
           </nav>
         </div>
-        <p className="sr-only" aria-live="polite">
-          {currentText.name}
-        </p>
       </div>
     </section>
   );

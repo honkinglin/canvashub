@@ -13,6 +13,7 @@
   --bg-main: #f6f6f4;
   --text-main: #000000;
   --text-muted: #63635f;
+  --danger: #b91c1c;
   --line: rgba(0, 0, 0, 0.14);
   --surface: rgba(246, 246, 244, 0.9);
   --surface-border: rgba(0, 0, 0, 0.12);
@@ -38,7 +39,8 @@
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  /* Outlines of inputs and switches: 3:1 against the page. */
+  --input: #868682;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -58,6 +60,7 @@
   --bg-main: #000000;
   --text-main: #edebe6;
   --text-muted: #8a8a86;
+  --danger: #f87171;
   --line: rgba(237, 235, 230, 0.14);
   --surface: rgba(20, 20, 19, 0.88);
   --surface-border: rgba(237, 235, 230, 0.12);
@@ -201,6 +204,11 @@ button, input, select {
   /* Over the hero the header sits on the effect, which is always dark. */
   --text-main: #edebe6;
   --text-muted: rgba(237, 235, 230, 0.68);
+  --ring: #edebe6;
+}
+/* The hero is dark in both themes. */
+.screening {
+  --ring: #edebe6;
 }
 .screening-frame {
   animation: screening-in 0.9s ease-out both;
@@ -307,7 +315,7 @@ button, input, select {
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --input: #757571;
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);

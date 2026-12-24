@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, LayoutTemplate, Link2, MousePointer2, MousePointerClick, PanelBottomClose, PanelRightClose, RotateCcw, SlidersHorizontal, Shuffle, Sparkles } from 'lucide-react';
 import { backgrounds, getBackgroundById } from '../backgrounds';
@@ -11,6 +11,7 @@ import FavoriteButton from '../components/FavoriteButton';
 import { costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI, type Language } from '../ui/UIContext';
 import { generatePackageCode, type PackageFormat } from '../lib/npmSnippet';
+import { useMotionPaused } from '../lib/useReducedMotion';
 import { loadRender, preloadRenders } from '../lib/effectLoader';
 import { configFromParams, configToParams, isDarkColor, randomizeConfig } from '../lib/effectConfig';
 import type { BackgroundModule, ConfigRecord, ConfigValue, EffectInteraction } from '../types';
@@ -61,7 +62,7 @@ function MockPage({ text, dark, dim }: { text: Text; dark: boolean; dim: number 
   const fg = dark ? 'text-white' : 'text-[#111318]';
   const muted = dark ? 'text-white/70' : 'text-[#111318]/65';
   return (
-    <div className="pointer-events-none absolute inset-0">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <div className="absolute inset-0" style={{ background: dark ? '#000' : '#fff', opacity: dim / 100 }} />
       <div className={`relative flex h-full flex-col px-6 md:px-12 ${fg}`}>
         <div className="mt-16 flex h-14 items-center justify-between md:mt-20">
@@ -99,7 +100,12 @@ const isViewState = (value: unknown): value is ViewState =>
   typeof value === 'object' && value !== null && 'panelOpen' in value && 'pagePreview' in value;
 
 /** Keys typed into these are the control's own, so the pager leaves them alone. */
-const OWNS_ARROW_KEYS = 'input, textarea, select, [contenteditable="true"], [role="slider"], [role="tab"], [role="radio"], [role="listbox"], [role="menu"]';
+const OWNS_ARROW_KEYS = 'input, textarea, select, [contenteditable="true"], [role="slider"], [role="tab"], [role="radio"], [role="listbox"], [role="menu"], [role="region"]';
+
+const TABS = ['config', 'code', 'export'] as const;
+
+/** The pager link that was just used. Each effect mounts its own page, which hands focus back to the same link. */
+let usedPager: 'prev' | 'next' | null = null;
 
 function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<ConfigRecord>; language: Language }) {
   const text = localeText[language];
@@ -110,7 +116,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const [params, setParams] = useSearchParams();
   const defaults = bgModule.defaultConfig;
   const [config, setConfig] = useState<ConfigRecord>(() => configFromParams(bgModule.configSchema, defaults, params));
-  const [activeTab, setActiveTab] = useState<'config' | 'code' | 'export'>('config');
+  const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>('config');
   const [codeFormat, setCodeFormat] = useState<CodeFormat>('html');
   const [panelOpen, setPanelOpen] = useState(carried?.panelOpen ?? true);
   // On phones the panel is a bottom sheet: half height leaves the effect in view, tall gives the controls room.
@@ -123,6 +129,32 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const [codeFailed, setCodeFailed] = useState(false);
   const [wantCode, setWantCode] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
+  const motionPaused = useMotionPaused();
+  const prevRef = useRef<HTMLAnchorElement>(null);
+  const nextRef = useRef<HTMLAnchorElement>(null);
+  const showPanelRef = useRef<HTMLButtonElement>(null);
+  const hidePanelRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (usedPager) (usedPager === 'prev' ? prevRef : nextRef).current?.focus({ preventScroll: true });
+    usedPager = null;
+  }, []);
+
+  // The button that was pressed goes away, so focus moves to the one that undoes it.
+  const togglePanel = (open: boolean) => {
+    setPanelOpen(open);
+    requestAnimationFrame(() => (open ? hidePanelRef : showPanelRef).current?.focus({ preventScroll: true }));
+  };
+
+  // Arrow keys, Home and End move between the tabs, as screen readers announce for a tab list.
+  const onTabKey = (event: ReactKeyboardEvent) => {
+    const at = TABS.indexOf(activeTab);
+    const to = { ArrowRight: (at + 1) % TABS.length, ArrowLeft: (at + TABS.length - 1) % TABS.length, Home: 0, End: TABS.length - 1 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    setActiveTab(TABS[to]);
+    document.getElementById(`tab-${TABS[to]}`)?.focus();
+  };
 
   // Keep the URL in step with the controls so any state can be shared or bookmarked.
   useEffect(() => {
@@ -269,13 +301,14 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const darkBackground = isDarkColor(background);
 
   const InteractionIcon = INTERACTION_ICON[bgModule.interaction];
+  const shade = darkBackground ? '0 0 0' : '255 255 255';
   const onCanvas = darkBackground ? 'text-white [text-shadow:0_1px_14px_rgba(0,0,0,0.45)]' : 'text-black [text-shadow:0_1px_14px_rgba(255,255,255,0.5)]';
 
   return (
     <div ref={stageRef} className="relative h-[calc(100dvh-65px)] overflow-hidden" style={{ background }}>
       {/* The part the panel leaves free. The effect fills it, so its center is never covered; the tall phone sheet is brief and may overlap. */}
       <div className={`absolute inset-0 overflow-hidden ${panelOpen ? 'max-lg:bottom-[46%] lg:right-[420px]' : ''}`}>
-        <CanvasBackground config={config} effect={bgModule} onLoadError={() => setLoadFailed(true)} />
+        <CanvasBackground config={config} effect={bgModule} still={motionPaused} label={`${localized.name}: ${localized.description}`} onLoadError={() => setLoadFailed(true)} />
         {loadFailed && (
           <div className={`absolute inset-0 grid place-items-center ${onCanvas}`}>
             <LoadFailed />
@@ -284,38 +317,49 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
 
         {pagePreview && <MockPage text={text} dark={darkBackground} dim={dim} />}
 
+        {pagePreview && <h1 className="sr-only">{localized.name}</h1>}
+
         {/* Title, set straight on the effect like the home page wordmark */}
         {!pagePreview && (
-          <div className={`pointer-events-none absolute left-5 top-5 z-20 max-w-[calc(100%-2.5rem)] md:left-8 md:top-7 md:max-w-[calc(100%-4rem)] ${onCanvas}`}>
+          <div className={`pointer-events-none absolute left-5 top-5 z-20 max-w-[calc(100%-2.5rem)] md:left-8 md:top-7 md:max-w-[calc(100%-4rem)] ${onCanvas}`} style={{ '--ring': 'currentColor' } as CSSProperties}>
+            {/* A soft shade in the corner, so the small type stays readable on bright effects. */}
+            <div
+              className="absolute -bottom-[45%] -left-8 -right-[30%] -top-8 -z-10"
+              style={{ background: `radial-gradient(farthest-side at 0 0, rgb(${shade} / 0.6), rgb(${shade} / 0.54) 60%, rgb(${shade} / 0))` }}
+            />
             <div className="flex items-center gap-2 sm:gap-5">
               <Link
                 to={localPath('/')}
-                className="pointer-events-auto inline-flex whitespace-nowrap items-center gap-1.5 text-[14px] opacity-80 transition-opacity hover:opacity-100"
+                className="pointer-events-auto inline-flex whitespace-nowrap items-center gap-1.5 text-[14px]"
               >
                 <ArrowLeft className="h-4 w-4" />
                 {text.backToGallery}
               </Link>
               <nav aria-label={text.effectPager} className="pointer-events-auto -my-2 inline-flex items-center text-[14px]">
                 <Link
+                  ref={prevRef}
+                  onClick={() => (usedPager = 'prev')}
                   to={localPath(`/bg/${prev.id}`)}
                   replace
                   state={viewState}
                   aria-label={`${text.prevEffect}: ${prevName}`}
                   title={`${text.prevEffect}: ${prevName} (←)`}
-                  className="rounded-[3px] p-2 opacity-80 transition-opacity hover:opacity-100"
+                  className="rounded-[3px] p-2"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Link>
-                <span className="min-w-[3.25rem] text-center tabular-nums opacity-70" aria-hidden="true">
+                <span className="min-w-[3.25rem] text-center tabular-nums" aria-hidden="true">
                   {index + 1} / {backgrounds.length}
                 </span>
                 <Link
+                  ref={nextRef}
+                  onClick={() => (usedPager = 'next')}
                   to={localPath(`/bg/${next.id}`)}
                   replace
                   state={viewState}
                   aria-label={`${text.nextEffect}: ${nextName}`}
                   title={`${text.nextEffect}: ${nextName} (→)`}
-                  className="rounded-[3px] p-2 opacity-80 transition-opacity hover:opacity-100"
+                  className="rounded-[3px] p-2"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </Link>
@@ -323,11 +367,11 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
               <FavoriteButton
                 id={bgModule.id}
                 name={localized.name}
-                className="pointer-events-auto -my-2 -ml-2 rounded-[3px] p-2 opacity-80 transition-opacity hover:opacity-100"
+                className="pointer-events-auto -my-2 -ml-2 rounded-[3px] p-2"
               />
             </div>
             <h1 className="display-title mt-3 text-[clamp(3rem,7vw,6.5rem)] font-extrabold uppercase">{localized.name}</h1>
-            <p className="mt-3 flex items-center gap-4 text-[14px] opacity-85">
+            <p className="mt-3 flex items-center gap-4 text-[14px]">
               <span className="inline-flex items-center gap-1.5">
                 <InteractionIcon className="h-4 w-4" />
                 {interactionLabels[language][bgModule.interaction]}
@@ -369,7 +413,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
       {panelOpen ? (
         <aside className={`absolute inset-x-0 bottom-0 z-30 flex flex-col overflow-hidden ${sheetTall ? 'h-[85%]' : 'h-[46%]'} border-t border-[var(--line)] bg-[var(--bg-main)] text-[var(--text-main)] lg:left-auto lg:top-0 lg:h-auto lg:w-[420px] lg:border-l lg:border-t-0`}>
           <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pl-5 pr-2">
-            <div role="tablist" aria-label={localized.name} className="flex gap-6">
+            <div role="tablist" aria-label={localized.name} onKeyDown={onTabKey} className="flex gap-6">
               {(
                 [
                   ['config', text.tabConfig],
@@ -383,7 +427,8 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                   role="tab"
                   id={`tab-${tab}`}
                   aria-selected={activeTab === tab}
-                  aria-controls={`panel-${tab}`}
+                  aria-controls={activeTab === tab ? `panel-${tab}` : undefined}
+                  tabIndex={activeTab === tab ? 0 : -1}
                   onClick={() => setActiveTab(tab)}
                   onPointerEnter={tab === 'code' ? () => setWantCode(true) : undefined}
                   onFocus={tab === 'code' ? () => setWantCode(true) : undefined}
@@ -409,7 +454,8 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
               </button>
               <button
                 type="button"
-                onClick={() => setPanelOpen(false)}
+                ref={hidePanelRef}
+                onClick={() => togglePanel(false)}
                 aria-label={text.hideControls}
                 title={text.hideControls}
                 className="grid h-10 w-10 place-items-center rounded-[3px] text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--text-main)] lg:h-9 lg:w-9"
@@ -434,7 +480,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                   icon={linkCopied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
                   className="ml-auto"
                 >
-                  {linkCopied ? text.linkCopied : text.shareLink}
+                  <span aria-live="polite">{linkCopied ? text.linkCopied : text.shareLink}</span>
                 </PanelAction>
               </div>
               <div className="flex flex-1 flex-col gap-8 overflow-y-auto px-5 py-5">
@@ -462,7 +508,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
             </div>
           ) : (
             <div role="tabpanel" id="panel-code" aria-labelledby="tab-code" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
-              <div className="flex gap-1 self-start" role="group">
+              <div className="flex gap-1 self-start" role="group" aria-label={text.tabCode}>
                 {(['html', 'javascript', 'npm', 'react'] as const).map((format) => (
                   <button
                     key={format}
@@ -497,7 +543,8 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
       ) : (
         <button
           type="button"
-          onClick={() => setPanelOpen(true)}
+          ref={showPanelRef}
+          onClick={() => togglePanel(true)}
           className="absolute bottom-4 right-4 z-30 inline-flex items-center gap-2 rounded-[4px] border border-[var(--surface-border)] bg-[var(--surface)] px-4 py-2.5 text-[14px] text-[var(--text-main)] backdrop-blur-xl transition-colors hover:bg-[var(--bg-main)] md:bottom-auto md:right-4 md:top-4"
         >
           <SlidersHorizontal className="h-4 w-4" />
@@ -519,7 +566,7 @@ export default function DemoDetailPage() {
   if (!bgModule) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh]">
-        <h2 className="text-2xl font-bold mb-4 text-[var(--text-main)]">{text.notFoundTitle}</h2>
+        <h1 className="text-2xl font-bold mb-4 text-[var(--text-main)]">{text.notFoundTitle}</h1>
         <Button onClick={() => navigate(localPath('/'))} variant="secondary">
           {text.notFoundButton}
         </Button>

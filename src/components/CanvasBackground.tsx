@@ -22,10 +22,12 @@ interface CanvasBackgroundProps {
    * card shows the effect roughly as it looks behind a full page. Only used with `autoplay`.
    */
   renderScale?: number;
+  /** Describes the effect to screen readers. Without it the canvas is decoration and is skipped. */
+  label?: string;
   /**
    * Show a still frame instead of the animation, for visitors who asked for reduced motion.
    * `'until-hover'` plays it while the pointer is over the element or it holds focus.
-   * Config changes are not applied to a still.
+   * Config changes redraw a still after a short pause.
    */
   still?: boolean | 'until-hover';
 }
@@ -39,6 +41,7 @@ export default function CanvasBackground({
   offscreenRootMargin = '220px',
   autoplay,
   renderScale = 1,
+  label,
   still = false,
 }: CanvasBackgroundProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -49,6 +52,9 @@ export default function CanvasBackground({
   const [engaged, setEngaged] = useState(false);
   const frozen = still === true || (still === 'until-hover' && !engaged);
   const configRef = useRef(config);
+  const redrawRef = useRef<(() => void) | null>(null);
+  /** The effect whose running picture is still on the canvas, so pausing keeps the frame on screen. */
+  const pictureRef = useRef<CanvasRenderFunction | null>(null);
   useEffect(() => {
     configRef.current = config;
   }, [config]);
@@ -137,6 +143,7 @@ export default function CanvasBackground({
     let driver: ReturnType<typeof startAutoplay> | null = null;
     let cancelWarmup: (() => void) | null = null;
     let isStill = false;
+    let startedAt = 0;
 
     const stopRun = () => {
       cancelWarmup?.();
@@ -155,6 +162,7 @@ export default function CanvasBackground({
       const running = renderFn(canvas, ctx, configRef.current, thumbnail ? { pointerTarget, pixelRatio } : undefined);
       controller = running;
       controllerRef.current = running;
+      startedAt = performance.now();
       if (frozen) {
         // Let it build up unseen, then keep the last frame.
         cancelWarmup = afterWarmup(canvas, () => {
@@ -177,8 +185,12 @@ export default function CanvasBackground({
       const width = rect.width * scale;
       const height = rect.height * scale;
 
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
+      const pixelWidth = Math.round(width * ratio);
+      const pixelHeight = Math.round(height * ratio);
+      if (isStill && canvas.width === pixelWidth && canvas.height === pixelHeight) return;
+
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       canvas.style.transform = scale === 1 ? '' : `scale(${1 / scale})`;
@@ -199,7 +211,10 @@ export default function CanvasBackground({
       };
     }
 
-    run();
+    if (frozen && pictureRef.current === renderFn) isStill = true;
+    else run();
+    pictureRef.current = null;
+    if (frozen) redrawRef.current = run;
 
     const wrapper = wrapperRef.current;
     const forward = (event: MouseEvent) => {
@@ -236,19 +251,25 @@ export default function CanvasBackground({
         wrapper.removeEventListener('mouseleave', onLeave);
         for (const type of forwarded) wrapper.removeEventListener(type, forward);
       }
+      redrawRef.current = null;
+      // Long enough to have built up a picture, as in afterWarmup.
+      if (!frozen && controller && performance.now() - startedAt > 700) pictureRef.current = renderFn;
       stopRun();
     };
   }, [renderFn, shouldRun, autoplay, renderScale, frozen]);
 
   useEffect(() => {
-    if (shouldRun && controllerRef.current) {
-      controllerRef.current.updateConfig(config);
-    }
+    if (!shouldRun) return;
+    controllerRef.current?.updateConfig(config);
+    // A finished still no longer listens, so draw it again once the changes settle.
+    if (controllerRef.current || !redrawRef.current) return;
+    const timer = window.setTimeout(() => redrawRef.current?.(), 200);
+    return () => window.clearTimeout(timer);
   }, [config, shouldRun]);
 
   return (
     <div ref={wrapperRef} className={`w-full h-full absolute inset-0 overflow-hidden ${className}`}>
-      <canvas ref={canvasRef} className="block w-full h-full" />
+      <canvas ref={canvasRef} className="block w-full h-full" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} />
     </div>
   );
 }

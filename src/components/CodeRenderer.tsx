@@ -43,7 +43,7 @@ export default function CodeRenderer({ code, language = 'tsx', copyLabel = 'Copy
           {copied ? (
             <>
               <Check className="w-3.5 h-3.5" />
-              <span>{copiedLabel}</span>
+              <span role="status">{copiedLabel}</span>
             </>
           ) : (
             <>
@@ -53,7 +53,7 @@ export default function CodeRenderer({ code, language = 'tsx', copyLabel = 'Copy
           )}
         </button>
       </div>
-      <div className="overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed">
+      <div tabIndex={0} role="region" aria-label={fileName ?? FILE_NAMES[language]} className="overflow-x-auto p-4 font-mono focus-visible:-outline-offset-2 focus-visible:outline-[#edebe6] text-[12.5px] leading-relaxed">
         <Highlight theme={themes.vsDark} code={code} language={language}>
           {({ className, style, tokens, getLineProps, getTokenProps }) => (
             <pre className={className} style={{ ...style, backgroundColor: 'transparent' }}>

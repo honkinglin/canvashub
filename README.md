@@ -30,7 +30,7 @@
 - **Search and filters**: find effects by name, category, how they react or how light they are. The site is in English and Chinese.
 - **Copy-ready code**: a full HTML page or just the script, with no dependencies, or the import for the [`canvashub`](./packages/canvashub) npm package (plain JS or a React component).
 - **Image and video export**: save the tuned effect as a PNG (up to 4K) or record a 5 to 15 second clip (MP4, or WebM where MP4 recording isn't supported) at landscape, square or portrait sizes, or exactly as it plays on screen with your pointer.
-- **Considerate by default**: visitors who ask for reduced motion see still frames, offscreen effects stop drawing, and high-density screens are capped at 2x.
+- **Considerate by default**: every animation can be paused from the header, controls work from the keyboard and are labelled for screen readers, visitors who ask for reduced motion see still frames, offscreen effects stop drawing, and high-density screens are capped at 2x.
 - **Metadata to choose by**: each effect is tagged with how it reacts (ambient, pointer, click) and its per-frame cost, so you can filter for light effects on phones.
 
 ## Effects
@@ -125,6 +125,7 @@ npm run build    # type-check + production build
 npm run preview  # preview production build
 npm run build:package  # build the npm package into packages/canvashub/dist
 npm run check:effects  # play every effect and fail if one is broken (needs Google Chrome)
+npm run check:a11y   # scan the main pages for accessibility problems (needs Google Chrome)
 npm run og       # render English and Chinese share images into public/og (needs Google Chrome on a Mac)
 ```
 

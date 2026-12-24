@@ -163,8 +163,8 @@ export default function ExportPanel({
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
-        <h3 className="text-[13px] font-medium text-[var(--text-muted)]">{text.exportFormat}</h3>
-        <div className="flex gap-1" role="group">
+        <h2 className="text-[13px] font-medium text-[var(--text-muted)]">{text.exportFormat}</h2>
+        <div className="flex gap-1" role="group" aria-label={text.exportFormat}>
           <Choice active={format === 'image'} onClick={() => setFormat('image')} disabled={busy}>
             {text.exportImage}
           </Choice>
@@ -176,8 +176,8 @@ export default function ExportPanel({
       </section>
 
       <section className="flex flex-col gap-3">
-        <h3 className="text-[13px] font-medium text-[var(--text-muted)]">{text.exportSize}</h3>
-        <div className="flex flex-col" role="group">
+        <h2 className="text-[13px] font-medium text-[var(--text-muted)]">{text.exportSize}</h2>
+        <div className="flex flex-col" role="group" aria-label={text.exportSize}>
           {sizeOptions.map((option) => {
             const usable = format === 'image' || option.id === 'view' || SIZES[option.id as Exclude<SizeId, 'view'>].videoOk;
             if (!usable) return null;
@@ -204,8 +204,8 @@ export default function ExportPanel({
 
       {format === 'video' && (
         <section className="flex flex-col gap-3">
-          <h3 className="text-[13px] font-medium text-[var(--text-muted)]">{text.exportLength}</h3>
-          <div className="flex gap-1" role="group">
+          <h2 className="text-[13px] font-medium text-[var(--text-muted)]">{text.exportLength}</h2>
+          <div className="flex gap-1" role="group" aria-label={text.exportLength}>
             {LENGTHS.map((length) => (
               <Choice key={length} active={seconds === length} onClick={() => setSeconds(length)} disabled={busy}>
                 {text.exportSeconds.replace('{n}', String(length))}
@@ -256,7 +256,7 @@ export default function ExportPanel({
           )}
         </div>
         {status.kind === 'error' && (
-          <p role="alert" className="text-[14px] text-red-500">
+          <p role="alert" className="text-[14px] text-[var(--danger)]">
             {status.message}
           </p>
         )}

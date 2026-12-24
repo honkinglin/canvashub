@@ -39,6 +39,7 @@ jobs:
           path: dist
 
   # Plays every effect in the runner's own Chrome; a broken one stops the deploy.
+  # So does an accessibility problem on the main pages.
   check-effects:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -50,6 +51,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check:effects
+      - run: npm run check:a11y
 
   deploy:
     needs: [build, check-effects]

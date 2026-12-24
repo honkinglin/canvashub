@@ -72,7 +72,7 @@ function LookGrid({ looks, activeId, colorIds, onApply }: { looks: Look[]; activ
 }
 
 /** Name and delete controls for the saved style in use. Mounted per style. */
-function StyleEditor({ effectId, style, focus, language }: { effectId: string; style: Look; focus: boolean; language: Language }) {
+function StyleEditor({ effectId, style, focus, onDeleted, language }: { effectId: string; style: Look; focus: boolean; onDeleted: () => void; language: Language }) {
   const text = localeText[language];
   const [name, setName] = useState(style.name);
   // Follows a rename from another tab without remounting, which would swallow a click that ends an edit.
@@ -110,7 +110,9 @@ function StyleEditor({ effectId, style, focus, language }: { effectId: string; s
       />
       <button
         type="button"
-        onClick={() => deleteStyle(effectId, style.id)}
+        onClick={() => {
+          if (deleteStyle(effectId, style.id)) onDeleted();
+        }}
         aria-label={`${text.styleDelete}: ${style.name}`}
         title={text.styleDelete}
         className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-soft)] hover:text-[var(--text-main)]"
@@ -127,6 +129,7 @@ export default function PresetPicker({ effectId, schema, defaults, presets, conf
   const stored = useSavedStyles(effectId);
   const [justSaved, setJustSaved] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const saveRef = useRef<HTMLButtonElement>(null);
 
   const colorIds = schema.filter((item) => item.type === 'color').map((item) => item.id);
   // Background first, so the strip reads as "these colors on this ground".
@@ -160,14 +163,15 @@ export default function PresetPicker({ effectId, schema, defaults, presets, conf
   return (
     <>
       <section className="flex flex-col gap-3">
-        <h3 className="text-[13px] font-medium text-[var(--text-muted)]">{text.groupPresets}</h3>
+        <h2 className="text-[13px] font-medium text-[var(--text-muted)]">{text.groupPresets}</h2>
         <LookGrid looks={curated} activeId={current?.id} colorIds={colorIds} onApply={onApply} />
       </section>
 
       <section className="flex flex-col gap-3">
         <div className="-my-1.5 flex items-center justify-between gap-2">
-          <h3 className="text-[13px] font-medium text-[var(--text-muted)]">{text.groupStyles}</h3>
+          <h2 className="text-[13px] font-medium text-[var(--text-muted)]">{text.groupStyles}</h2>
           <button
+            ref={saveRef}
             type="button"
             onClick={save}
             disabled={Boolean(current)}
@@ -188,11 +192,13 @@ export default function PresetPicker({ effectId, schema, defaults, presets, conf
             effectId={effectId}
             style={currentSaved}
             focus={currentSaved.id === justSaved && stored.at(-1)?.id === justSaved}
+            // The delete button goes away with the style; saving again is the natural next stop.
+            onDeleted={() => requestAnimationFrame(() => saveRef.current?.focus())}
             language={language}
           />
         )}
         {failed && !current && (
-          <p role="alert" className="text-[13px] leading-relaxed text-red-500">
+          <p role="alert" className="text-[13px] leading-relaxed text-[var(--danger)]">
             {text.styleFailed}
           </p>
         )}
