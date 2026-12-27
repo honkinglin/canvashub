@@ -10,12 +10,14 @@ interface EffectMeta {
   interaction: string;
   cost: string;
   presets: string[];
+  /** Ids of the effects the page links to as similar (src/backgrounds/similar.ts). */
+  similar: string[];
 }
 
 type Language = 'en' | 'zh';
 
 /** The parts of src/ read below; its own types need DOM and JSX settings this config lacks. */
-type RegistryEffect = Omit<EffectMeta, 'presets'> & { presets?: { name: string }[] };
+type RegistryEffect = Omit<EffectMeta, 'presets' | 'similar'> & { presets?: { name: string }[] };
 type Labels = Record<Language, Record<string, string>>;
 interface I18n {
   localeText: Labels;
@@ -39,6 +41,7 @@ const LOCALES = {
     cost: 'Performance cost',
     presets: 'Presets',
     listSeparator: ', ',
+    similar: 'Similar effects',
     more: (category: string) => `More ${category.toLowerCase()} effects`,
     homeImageAlt: 'CanvasHub: an aurora background behind the CanvasHub wordmark',
     imageAlt: (name: string) => `The ${name} background effect`,
@@ -54,6 +57,7 @@ const LOCALES = {
     cost: '性能开销',
     presets: '预设',
     listSeparator: '、',
+    similar: '相似效果',
     more: (category: string) => `更多${category}效果`,
     homeImageAlt: 'CanvasHub：极光背景上的 CanvasHub 字标',
     imageAlt: (name: string) => `${name}背景效果`,
@@ -165,7 +169,8 @@ const homeBody = (effects: EffectMeta[], description: string, base: string) => {
 };
 
 const effectBody = (effect: EffectMeta, effects: EffectMeta[], base: string, text: Locale) => {
-  const related = effects.filter((other) => other.category === effect.category && other.id !== effect.id);
+  const similar = effect.similar.flatMap((id) => effects.find((other) => other.id === id) ?? []);
+  const related = effects.filter((other) => other.category === effect.category && other.id !== effect.id && !similar.includes(other));
   return [
     `<p><a href="${base}">${text.allEffects}</a></p>`,
     `<h1 class="display-title">${escapeHtml(effect.name)}</h1>`,
@@ -176,6 +181,7 @@ const effectBody = (effect: EffectMeta, effects: EffectMeta[], base: string, tex
     `<dt>${text.cost}</dt><dd>${escapeHtml(effect.cost)}</dd>`,
     ...(effect.presets.length ? [`<dt>${text.presets}</dt><dd>${escapeHtml(effect.presets.join(text.listSeparator))}</dd>`] : []),
     '</dl>',
+    ...(similar.length ? [`<h2>${text.similar}</h2>`, effectList(similar, base)] : []),
     ...(related.length ? [`<h2>${escapeHtml(text.more(effect.category))}</h2>`, effectList(related, base)] : []),
   ].join('\n');
 };
@@ -239,11 +245,13 @@ export function routePages(): Plugin {
       });
       let registry: RegistryEffect[];
       let featuredIds: string[];
+      let similarTo: (id: string) => { id: string }[];
       let i18n: I18n;
       try {
         const effectsModule = await server.ssrLoadModule('/src/backgrounds/index.ts');
         registry = effectsModule.backgrounds;
         featuredIds = effectsModule.featuredIds;
+        similarTo = effectsModule.getSimilarBackgrounds;
         i18n = (await server.ssrLoadModule('/src/i18n.ts')) as unknown as I18n;
       } finally {
         await server.close();
@@ -296,6 +304,7 @@ export function routePages(): Plugin {
           interaction: i18n.interactionLabels[language][bg.interaction],
           cost: i18n.costLabels[language][bg.cost],
           presets: (bg.presets ?? []).map((preset) => i18n.getPresetNameLocalized(language, preset.name)),
+          similar: similarTo(bg.id).map((other) => other.id),
         }));
         const title = i18n.localeText[language].siteTitle;
         const description = i18n.localeText[language].siteDescription.replace('{count}', String(effects.length));

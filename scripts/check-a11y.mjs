@@ -130,6 +130,9 @@ const keyboard = async () => {
   await press('Enter', 1);
   await sleep(400);
   await expect('the pager keeps focus from one effect to the next', `!location.pathname.endsWith('retro-horizon') && document.activeElement.ariaLabel?.startsWith('Next')`);
+  await evaluate(`[...document.querySelectorAll('aside button')].find((e) => e.textContent === 'Similar').focus()`);
+  await press('Enter');
+  await expect('the Similar button moves focus to the similar effects', `!!document.activeElement.closest('section[aria-labelledby="similar-effects"]')`);
   const address = await evaluate('location.pathname');
   await focus('[role="tab"]');
   await press('ArrowRight');

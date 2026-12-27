@@ -8,6 +8,8 @@ type LocaleText = {
   navGithubLabel: string;
   /** Written in the other language, for those who cannot read this one. */
   switchLanguage: string;
+  similarEffects: string;
+  showSimilar: string;
   navThemeToggle: string;
   themeLight: string;
   themeDark: string;
@@ -117,6 +119,8 @@ export const localeText: Record<Language, LocaleText> = {
     siteDescription: '{count} 个可互动的 Canvas 网页背景。在线实时调参，复制一段独立的 HTML/JS 代码就能用。',
     navGithubLabel: '打开 GitHub 仓库',
     switchLanguage: 'Switch to English',
+    similarEffects: '相似效果',
+    showSimilar: '相似',
     navThemeToggle: '切换明暗模式',
     themeLight: '浅色',
     themeDark: '夜间',
@@ -222,6 +226,8 @@ export const localeText: Record<Language, LocaleText> = {
     siteDescription: '{count} interactive canvas backgrounds for websites. Tune each one live and copy a standalone HTML/JS snippet.',
     navGithubLabel: 'Open GitHub repository',
     switchLanguage: '切换到中文',
+    similarEffects: 'Similar effects',
+    showSimilar: 'Similar',
     navThemeToggle: 'Toggle theme',
     themeLight: 'Light',
     themeDark: 'Dark',

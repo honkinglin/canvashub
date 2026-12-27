@@ -148,6 +148,7 @@ src/
       codegen.ts   # wraps the bundled renderer into a copy-ready HTML page
       index.ts     # BackgroundModule: metadata, lazy render and codegen
     index.ts       # registry of all effects
+    similar.ts     # which effects each page suggests next
   package/         # npm package source: mount(), the React component; effects/ is generated
   runtime/         # helpers shared by renderers and exports (math, color, noise, mount)
   components/      # CanvasBackground, ConfigPanel, CodeRenderer, ...
@@ -165,9 +166,10 @@ src/
    - `codegen.ts`: `createStandaloneHtml({ title, config, runtime, backgroundColor })` with `runtime` imported from `./render.ts?standalone`.
    - `index.ts`: the `BackgroundModule`, with `category`, `interaction`, `cost`, `loadRender: () => import('./render').then((m) => m.render)` and `loadCodegen: () => import('./codegen').then((m) => m.generateCode)`. Optionally add `presets`: a few `{ name, config }` looks applied on top of `defaultConfig` (add a Chinese name for each in `src/i18n.ts`).
 2. Register it in [`src/backgrounds/index.ts`](./src/backgrounds/index.ts).
-3. Add the Chinese name, description and any new control labels in [`src/i18n.ts`](./src/i18n.ts).
-4. Render its share image with `npm run og -- <effect-id>` and commit `public/og/<effect-id>.jpg` and `public/og/zh/<effect-id>.jpg`. The Chinese one needs a Mac, for its font. A Chinese page without its own image uses the English one, and an effect without any shares the home image.
-5. Run `npm run check:effects -- <effect-id>`: it fails if the effect, a preset or its snippet throws, stays blank, never moves or keeps running after cleanup.
+3. Give it a list in [`src/backgrounds/similar.ts`](./src/backgrounds/similar.ts), and add it to at least two others, so people can find it from similar effects.
+4. Add the Chinese name, description and any new control labels in [`src/i18n.ts`](./src/i18n.ts).
+5. Render its share image with `npm run og -- <effect-id>` and commit `public/og/<effect-id>.jpg` and `public/og/zh/<effect-id>.jpg`. The Chinese one needs a Mac, for its font. A Chinese page without its own image uses the English one, and an effect without any shares the home image.
+6. Run `npm run check:effects -- <effect-id>`: it fails if the effect, a preset or its snippet throws, stays blank, never moves or keeps running after cleanup.
 
 ## Deployment
 

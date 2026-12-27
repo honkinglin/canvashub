@@ -1,17 +1,18 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, LayoutTemplate, Link2, MousePointer2, MousePointerClick, PanelBottomClose, PanelRightClose, RotateCcw, SlidersHorizontal, Shuffle, Sparkles } from 'lucide-react';
+import { ArrowLeft, Blend, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, LayoutTemplate, Link2, MousePointer2, MousePointerClick, PanelBottomClose, PanelRightClose, RotateCcw, SlidersHorizontal, Shuffle, Sparkles } from 'lucide-react';
 import { backgrounds, getBackgroundById } from '../backgrounds';
 import CanvasBackground from '../components/CanvasBackground';
 import ConfigPanel from '../components/ConfigPanel';
 import PresetPicker from '../components/PresetPicker';
 import ExportPanel from '../components/ExportPanel';
+import SimilarEffects from '../components/SimilarEffects';
 import { LoadBoundary, LoadFailed } from '../components/LoadFailed';
 import FavoriteButton from '../components/FavoriteButton';
 import { costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI, type Language } from '../ui/UIContext';
 import { generatePackageCode, type PackageFormat } from '../lib/npmSnippet';
-import { useMotionPaused } from '../lib/useReducedMotion';
+import { useMotionPaused, useReducedMotion } from '../lib/useReducedMotion';
 import { loadRender, preloadRenders } from '../lib/effectLoader';
 import { configFromParams, configToParams, isDarkColor, randomizeConfig } from '../lib/effectConfig';
 import type { BackgroundModule, ConfigRecord, ConfigValue, EffectInteraction } from '../types';
@@ -49,7 +50,7 @@ function PanelAction({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1.5 text-[14px] text-[var(--text-main)] transition-colors hover:bg-[var(--surface-soft)] ${className}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] px-2.5 py-1.5 text-[14px] text-[var(--text-main)] max-[359px]:gap-1 max-[359px]:px-1.5 transition-colors hover:bg-[var(--surface-soft)] ${className}`}
     >
       {icon}
       {children}
@@ -130,6 +131,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const [wantCode, setWantCode] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const motionPaused = useMotionPaused();
+  const reducedMotion = useReducedMotion();
   const prevRef = useRef<HTMLAnchorElement>(null);
   const nextRef = useRef<HTMLAnchorElement>(null);
   const showPanelRef = useRef<HTMLButtonElement>(null);
@@ -144,6 +146,13 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const togglePanel = (open: boolean) => {
     setPanelOpen(open);
     requestAnimationFrame(() => (open ? hidePanelRef : showPanelRef).current?.focus({ preventScroll: true }));
+  };
+
+  // The similar effects sit below the controls, out of view on most screens.
+  const showSimilar = () => {
+    const section = document.getElementById('similar-effects')?.parentElement;
+    section?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    section?.querySelector('a')?.focus({ preventScroll: true });
   };
 
   // Arrow keys, Home and End move between the tabs, as screen readers announce for a tab list.
@@ -468,12 +477,15 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
 
           {activeTab === 'config' ? (
             <div role="tabpanel" id="panel-config" aria-labelledby="tab-config" className="flex min-h-0 flex-1 flex-col">
-              <div className="flex items-center gap-1 border-b border-[var(--line)] px-3 py-1.5">
+              <div className="flex items-center border-b border-[var(--line)] px-3 py-1.5 max-[359px]:px-1 sm:gap-1">
                 <PanelAction onClick={() => setConfig({ ...defaults })} icon={<RotateCcw className="h-3.5 w-3.5" />}>
                   {text.resetConfig}
                 </PanelAction>
                 <PanelAction onClick={() => setConfig(randomizeConfig(bgModule.configSchema, defaults))} icon={<Shuffle className="h-3.5 w-3.5" />}>
                   {text.randomizeConfig}
+                </PanelAction>
+                <PanelAction onClick={showSimilar} icon={<Blend className="h-3.5 w-3.5" />}>
+                  {text.showSimilar}
                 </PanelAction>
                 <PanelAction
                   onClick={copyLink}
@@ -494,6 +506,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                   language={language}
                 />
                 <ConfigPanel schema={bgModule.configSchema} config={config} onChange={handleConfigChange} language={language} />
+                <SimilarEffects effectId={bgModule.id} state={{ ...viewState, sheetTall: false }} />
               </div>
             </div>
           ) : activeTab === 'export' ? (

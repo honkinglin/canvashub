@@ -37,6 +37,7 @@ import { meteorShowerModule } from './meteorShower';
 import { glitchTextModule } from './glitchText';
 import { pixelFireModule } from './pixelFire';
 import { lowPolyModule } from './lowPoly';
+import { similarIds } from './similar';
 
 export const backgrounds = [
   auroraVeilModule,
@@ -85,4 +86,11 @@ export const featuredIds = ['aurora-veil', 'retro-horizon', 'flow-field', 'spira
 
 export const getBackgroundById = (id: string) => {
   return backgrounds.find(b => b.id === id);
+};
+
+/** Four effects to look at after this one. One without a list of its own gets others from its category. */
+export const getSimilarBackgrounds = (id: string) => {
+  const own = getBackgroundById(id);
+  const ids = similarIds[id] ?? backgrounds.filter((bg) => bg.category === own?.category && bg.id !== id).map((bg) => bg.id);
+  return ids.slice(0, 4).flatMap((similar) => getBackgroundById(similar) ?? []);
 };
