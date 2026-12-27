@@ -112,7 +112,7 @@ const sampleTextPoints = (
   config: DotCountdownConfig
 ): Point[] => {
   const offscreen = document.createElement('canvas');
-  const offCtx = offscreen.getContext('2d');
+  const offCtx = offscreen.getContext('2d', { willReadFrequently: true });
   if (!offCtx) return [];
 
   offscreen.width = Math.max(1, Math.floor(width * 0.6));

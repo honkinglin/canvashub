@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { featuredIds, getBackgroundById } from '../backgrounds';
 import CanvasBackground from './CanvasBackground';
@@ -9,9 +9,12 @@ import { useUI, type Language } from '../ui/UIContext';
 import type { BackgroundModule, ConfigRecord } from '../types';
 
 const SLOT_MS = 9000;
+/** Longer than the fade in index.css, and than a still takes to appear (see afterWarmup). */
+const FADE_MS = 1000;
+/** How long the pointer rests on a title before it shows, so crossing the list starts nothing. */
+const HOVER_MS = 120;
 
 const featured = featuredIds.map((id) => getBackgroundById(id)).filter(Boolean) as unknown as BackgroundModule<ConfigRecord>[];
-
 
 /**
  * The home page's first screen: one effect running full-bleed behind the wordmark,
@@ -34,28 +37,63 @@ export default function ScreeningHero({ language, total }: { language: Language;
     return () => window.clearTimeout(timer);
   }, [index, held]);
 
-  // Have the next one ready before its turn, but not ahead of the one on screen.
+  // The effects on screen, newest on top. A new one fades in over the last, which stays
+  // until it is covered, so the picture never drops to black in between.
+  const [layers, setLayers] = useState([{ key: 0, index: 0 }]);
   useEffect(() => {
-    loadRender(featured[index]).then(
-      () => preloadRenders([featured[(index + 1) % featured.length]]),
-      () => {}
-    );
+    let cancelled = false;
+    const show = () => {
+      if (cancelled) return;
+      setLayers((shown) => {
+        const top = shown[shown.length - 1];
+        return top.index === index ? shown : [...shown.slice(-2), { key: top.key + 1, index }];
+      });
+    };
+    loadRender(featured[index]).then(() => {
+      show();
+      // Have the next one ready before its turn, but not ahead of the one on screen.
+      preloadRenders([featured[(index + 1) % featured.length]]);
+    }, show);
+    return () => {
+      cancelled = true;
+    };
   }, [index]);
+  useEffect(() => {
+    if (layers.length === 1) return;
+    const timer = window.setTimeout(() => setLayers((shown) => shown.slice(-1)), FADE_MS);
+    return () => window.clearTimeout(timer);
+  }, [layers]);
+
+  const hoverTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
+  const showSoon = (i: number) => {
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => setIndex(i), HOVER_MS);
+  };
+
+  const browse = (event: MouseEvent) => {
+    const target = document.getElementById('effects');
+    if (!target || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+    target.focus({ preventScroll: true });
+  };
 
   const current = featured[index];
 
-
   return (
     <section className="screening relative isolate h-[100svh] min-h-[600px] overflow-hidden bg-black text-[#edebe6]">
-      <div key={current.id} className="screening-frame absolute inset-0">
-        <CanvasBackground
-          config={current.defaultConfig}
-          effect={current}
-          pauseWhenOffscreen
-          offscreenRootMargin="0px"
-          still={reducedMotion}
-        />
-      </div>
+      {layers.map((layer) => (
+        <div key={layer.key} className="screening-frame absolute inset-0">
+          <CanvasBackground
+            config={featured[layer.index].defaultConfig}
+            effect={featured[layer.index]}
+            pauseWhenOffscreen
+            offscreenRootMargin="0px"
+            still={reducedMotion}
+          />
+        </div>
+      ))}
 
       {/* Keeps the type legible over bright effects; only the lower part is darkened. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black via-black/70 to-transparent" />
@@ -78,7 +116,7 @@ export default function ScreeningHero({ language, total }: { language: Language;
               >
                 {text.heroOpen}
               </Link>
-              <a href="#effects" className="text-[#edebe6]/80 underline-offset-4 transition-colors hover:text-white hover:underline">
+              <a href="#effects" onClick={browse} className="text-[#edebe6]/80 underline-offset-4 transition-colors hover:text-white hover:underline">
                 {text.heroBrowse}
               </a>
             </div>
@@ -91,7 +129,10 @@ export default function ScreeningHero({ language, total }: { language: Language;
               setHovering(true);
               preloadRenders(featured);
             }}
-            onMouseLeave={() => setHovering(false)}
+            onMouseLeave={() => {
+              window.clearTimeout(hoverTimer.current);
+              setHovering(false);
+            }}
             onFocus={() => setHovering(true)}
             onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget)) setHovering(false);
@@ -105,9 +146,10 @@ export default function ScreeningHero({ language, total }: { language: Language;
                   <li key={bg.id}>
                     <button
                       type="button"
-                      onMouseEnter={() => setIndex(i)}
+                      onMouseEnter={() => showSoon(i)}
                       onFocus={() => setIndex(i)}
                       onClick={() => {
+                        window.clearTimeout(hoverTimer.current);
                         setIndex(i);
                         setPinned(true);
                       }}

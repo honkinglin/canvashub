@@ -211,7 +211,7 @@ button, input, select {
   --ring: #edebe6;
 }
 .screening-frame {
-  animation: screening-in 0.9s ease-out both;
+  animation: screening-in 0.8s ease-in-out both;
 }
 .screening-progress {
   width: 0;

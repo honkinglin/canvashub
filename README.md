@@ -54,7 +54,7 @@
 | [Rain Shower](https://honkinglin.github.io/canvashub/bg/rain-shower) | Nature | Pointer | Medium | High-performance rain simulation with wind interaction, splash droplets, and object pooling. |
 | [Ripple Pond](https://honkinglin.github.io/canvashub/bg/ripple-pond) | Nature | Click | Light | Raindrops and clicks send rings spreading across dark still water, overlapping as they fade. |
 | [Snow Drift](https://honkinglin.github.io/canvashub/bg/snow-drift) | Nature | Pointer | Light | Soft snow particles drifting down with wind, sway, and optional pointer interaction. |
-| [Branch Lines](https://honkinglin.github.io/canvashub/bg/branch-lines) | Lines | Ambient | Heavy | Neon branching lines grow from center, split recursively, and paint colorful trails. |
+| [Branch Lines](https://honkinglin.github.io/canvashub/bg/branch-lines) | Lines | Ambient | Medium | Neon branching lines grow from center, split recursively, and paint colorful trails. |
 | [Edge Link](https://honkinglin.github.io/canvashub/bg/edge-link) | Lines | Pointer | Light | Dots drift in from the edges, pulse in alpha, and connect with nearby nodes plus cursor. |
 | [Flow Field](https://honkinglin.github.io/canvashub/bg/flow-field) | Lines | Pointer | Light | Hundreds of particles ride an invisible noise current, weaving silky trails; the pointer stirs a whirlpool. |
 | [Flow Triangles](https://honkinglin.github.io/canvashub/bg/flow-triangles) | Lines | Pointer | Light | Pointer-driven triangle particles flow through a procedural vector field with smooth color drift. |

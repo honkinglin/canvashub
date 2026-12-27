@@ -6,10 +6,9 @@ type LocaleText = {
   /** For search results and share cards; `{count}` is replaced with the number of effects. */
   siteDescription: string;
   navGithubLabel: string;
-  navLanguageToggle: string;
+  /** Written in the other language, for those who cannot read this one. */
+  switchLanguage: string;
   navThemeToggle: string;
-  langZh: string;
-  langEn: string;
   themeLight: string;
   themeDark: string;
   /** `{count}` is replaced with the number of effects. */
@@ -117,10 +116,8 @@ export const localeText: Record<Language, LocaleText> = {
     siteTitle: 'CanvasHub - 好看的 Canvas 动态网页背景',
     siteDescription: '{count} 个可互动的 Canvas 网页背景。在线实时调参，复制一段独立的 HTML/JS 代码就能用。',
     navGithubLabel: '打开 GitHub 仓库',
-    navLanguageToggle: '切换语言',
+    switchLanguage: 'Switch to English',
     navThemeToggle: '切换明暗模式',
-    langZh: '中',
-    langEn: 'EN',
     themeLight: '浅色',
     themeDark: '夜间',
     heroTagline: '{count} 个会动的网页背景。实时调参，复制一段代码就能放进你的页面。',
@@ -224,10 +221,8 @@ export const localeText: Record<Language, LocaleText> = {
     siteTitle: 'CanvasHub - Beautiful Canvas Backgrounds',
     siteDescription: '{count} interactive canvas backgrounds for websites. Tune each one live and copy a standalone HTML/JS snippet.',
     navGithubLabel: 'Open GitHub repository',
-    navLanguageToggle: 'Toggle language',
+    switchLanguage: '切换到中文',
     navThemeToggle: 'Toggle theme',
-    langZh: '中',
-    langEn: 'EN',
     themeLight: 'Light',
     themeDark: 'Dark',
     heroTagline: '{count} moving backgrounds for your website. Tune one live, then copy a snippet into your page.',

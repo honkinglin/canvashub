@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { Github, MoonStar, Pause, Play, SunMedium } from 'lucide-react';
+import { Github, Languages, MoonStar, Pause, Play, SunMedium } from 'lucide-react';
 import { localeText } from '../i18n';
 import { localizePath, saveLanguageChoice } from '../lib/locale';
 import { setMotionPaused, useMotionPaused, useReducedMotion } from '../lib/useReducedMotion';
@@ -53,24 +53,9 @@ export default function Layout() {
     };
   }, [isHome]);
 
-  const toggleClass = (active: boolean) =>
-    `px-1.5 max-[359px]:px-1 py-2 sm:py-1 transition-colors ${active ? 'text-[var(--text-main)]' : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'}`;
-
-  // Replaces the address, so the back button still leaves the page rather than undoing the switch.
-  const languageLink = (target: Language, label: string) => (
-    <Link
-      to={{ ...location, pathname: localizePath(location.pathname, target) }}
-      replace
-      state={location.state}
-      hrefLang={target}
-      lang={target === 'zh' ? 'zh-CN' : 'en'}
-      aria-current={language === target ? 'true' : undefined}
-      onClick={() => saveLanguageChoice(target)}
-      className={toggleClass(language === target)}
-    >
-      {label}
-    </Link>
-  );
+  const otherLanguage: Language = language === 'zh' ? 'en' : 'zh';
+  const iconClass =
+    'grid h-9 w-9 place-items-center rounded-[3px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)]';
 
   return (
     <div className="min-h-screen flex flex-col relative">
@@ -96,23 +81,30 @@ export default function Layout() {
             <span className="display-title text-[23px] font-bold sm:text-[26px] leading-none tracking-wide">CanvasHub</span>
           </Link>
 
-          <nav className="flex items-center gap-1 text-[14px] sm:gap-3 md:gap-5">
-            <div className="flex items-center" role="group" aria-label={text.navLanguageToggle}>
-              {languageLink('zh', text.langZh)}
-              <span className="text-[var(--text-muted)]" aria-hidden>
-                /
-              </span>
-              {languageLink('en', text.langEn)}
-            </div>
+          <nav className="-mr-2 flex items-center sm:gap-1">
+            {/* Replaces the address, so the back button still leaves the page rather than undoing the switch. */}
+            <Link
+              to={{ ...location, pathname: localizePath(location.pathname, otherLanguage) }}
+              replace
+              state={location.state}
+              hrefLang={otherLanguage}
+              lang={otherLanguage === 'zh' ? 'zh-CN' : 'en'}
+              onClick={() => saveLanguageChoice(otherLanguage)}
+              aria-label={text.switchLanguage}
+              title={text.switchLanguage}
+              className={iconClass}
+            >
+              <Languages className="h-[18px] w-[18px]" />
+            </Link>
 
             <button
               type="button"
               onClick={() => setMotionPaused(!paused)}
               aria-label={paused ? text.motionPlay : text.motionPause}
               title={paused ? text.motionPlay : text.motionPause}
-              className="p-2 max-[359px]:p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] sm:p-1"
+              className={iconClass}
             >
-              {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+              {paused ? <Play className="h-[18px] w-[18px]" /> : <Pause className="h-[18px] w-[18px]" />}
             </button>
 
             <button
@@ -120,9 +112,9 @@ export default function Layout() {
               onClick={toggleTheme}
               aria-label={text.navThemeToggle}
               title={theme === 'dark' ? text.themeDark : text.themeLight}
-              className="p-2 max-[359px]:p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] sm:p-1"
+              className={iconClass}
             >
-              {theme === 'dark' ? <MoonStar className="h-4 w-4" /> : <SunMedium className="h-4 w-4" />}
+              {theme === 'dark' ? <MoonStar className="h-[18px] w-[18px]" /> : <SunMedium className="h-[18px] w-[18px]" />}
             </button>
 
             <a
@@ -130,7 +122,8 @@ export default function Layout() {
               target="_blank"
               rel="noreferrer"
               aria-label={text.navGithubLabel}
-              className="p-2 max-[359px]:p-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text-main)] sm:p-1"
+              title={text.navGithubLabel}
+              className={iconClass}
             >
               <Github className="h-[18px] w-[18px]" />
             </a>

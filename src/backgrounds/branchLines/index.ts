@@ -7,7 +7,7 @@ export const branchLinesModule: BackgroundModule<BranchLinesConfig> = {
   description: 'Neon branching lines grow from center, split recursively, and paint colorful trails.',
   category: 'lines',
   interaction: 'none',
-  cost: 'high',
+  cost: 'medium',
   defaultConfig,
   presets: [
     { name: 'Black', config: { backgroundColor: '#000000', shadowBlur: 2 } },

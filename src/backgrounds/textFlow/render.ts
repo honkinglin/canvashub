@@ -47,7 +47,7 @@ const mapRange = (value: number, inMin: number, inMax: number, outMin: number, o
 
 const createOffscreen = () => {
   const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
   return { canvas, ctx };
 };

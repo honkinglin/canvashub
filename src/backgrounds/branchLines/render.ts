@@ -74,6 +74,12 @@ const pickDirection = (parent: { nx: number; ny: number }) => {
   return dir;
 };
 
+/** Glow layers around a line, from the widest to the narrowest, in multiples of the blur's sigma. */
+const GLOW_STEPS = [2, 1.3, 0.75, 0.25, -0.25, -0.8, -1.5];
+
+/** Share of a bell curve that lies below `x`. */
+const bellBelow = (x: number) => 1 / (1 + Math.exp(-1.7 * x));
+
 export const render: CanvasRenderFunction<BranchLinesConfig> = (canvas, ctx, initialConfig, options) => {
   let config = { ...initialConfig };
   let animationId = 0;
@@ -106,6 +112,33 @@ export const render: CanvasRenderFunction<BranchLinesConfig> = (canvas, ctx, ini
   const getColor = (x: number) => {
     const hue = (x / Math.max(1, width)) * 360 + frame;
     return `hsl(${hue}, 80%, 50%)`;
+  };
+
+  /**
+   * Strokes the current path with the glow a canvas shadow would give it. A shadow is blurred
+   * anew for every stroke, which with hundreds of lines is far too slow, so the blurred edge
+   * is built from a few wider see-through strokes instead.
+   */
+  const strokeGlow = (lineWidth: number, sigma: number) => {
+    // Too soft an edge to see: the shadow is just the line once more, which brightens it.
+    if (sigma < 0.5) {
+      ctx.lineWidth = lineWidth;
+      ctx.stroke();
+      return;
+    }
+    let covered = 0;
+    for (const step of GLOW_STEPS) {
+      const reach = lineWidth / 2 + step * sigma;
+      if (reach <= 0) break;
+      // How strong the blurred line is half a layer inside this one's edge.
+      const x = Math.max(0, reach - 0.25 * sigma);
+      const level = bellBelow((x + lineWidth / 2) / sigma) - bellBelow((x - lineWidth / 2) / sigma);
+      ctx.globalAlpha = Math.max(0, level - covered);
+      ctx.lineWidth = reach * 2;
+      ctx.stroke();
+      covered = level;
+    }
+    ctx.globalAlpha = 1;
   };
 
   const makeLine = (parent: BaseLine & { nx: number; ny: number }): Line => {
@@ -166,12 +199,13 @@ export const render: CanvasRenderFunction<BranchLinesConfig> = (canvas, ctx, ini
     frame += clamp(config.hueShiftSpeed, 0, 8) * frameScale;
 
     ctx.globalCompositeOperation = 'source-over';
-    ctx.shadowBlur = 0;
     ctx.fillStyle = `rgba(${bg.r}, ${bg.g}, ${bg.b}, ${clamp(config.trailFade, 0.001, 0.25)})`;
     ctx.fillRect(0, 0, width, height);
 
     ctx.globalCompositeOperation = 'lighter';
-    ctx.shadowBlur = clamp(config.shadowBlur, 0, 8);
+    const shadowBlur = clamp(config.shadowBlur, 0, 8);
+    // A shadow's sigma is half its blur, in screen pixels whatever the canvas scale.
+    const sigma = shadowBlur / 2 / ((options?.pixelRatio ?? window.devicePixelRatio) || 1);
 
     for (let i = lines.length - 1; i >= 0; i -= 1) {
       const line = lines[i];
@@ -201,11 +235,12 @@ export const render: CanvasRenderFunction<BranchLinesConfig> = (canvas, ctx, ini
         }
       }
 
-      ctx.strokeStyle = ctx.shadowColor = getColor(line.x);
-      ctx.lineWidth = line.width;
+      ctx.strokeStyle = getColor(line.x);
       ctx.beginPath();
       ctx.moveTo(line.x, line.y);
       ctx.lineTo(prevX, prevY);
+      if (sigma > 0) strokeGlow(line.width, sigma);
+      ctx.lineWidth = line.width;
       ctx.stroke();
 
       if (dead) {
@@ -222,10 +257,12 @@ export const render: CanvasRenderFunction<BranchLinesConfig> = (canvas, ctx, ini
       sinceLastSpawn = 0;
       lines.push(makeLine(starter));
 
+      ctx.shadowBlur = shadowBlur;
       ctx.fillStyle = ctx.shadowColor = getColor(starter.x);
       ctx.beginPath();
       ctx.arc(starter.x, starter.y, clamp(config.initialWidth, 1, 28), 0, Math.PI * 2);
       ctx.fill();
+      ctx.shadowBlur = 0;
     }
 
     animationId = requestAnimationFrame(draw);
