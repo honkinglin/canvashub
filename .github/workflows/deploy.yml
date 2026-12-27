@@ -53,8 +53,21 @@ jobs:
       - run: npm run check:effects
       - run: npm run check:a11y
 
+  # Times every effect; one slow enough to drag down the pages it is on stops the deploy.
+  check-speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check:speed
+
   deploy:
-    needs: [build, check-effects]
+    needs: [build, check-effects, check-speed]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

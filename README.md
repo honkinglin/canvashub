@@ -125,6 +125,7 @@ npm run build    # type-check + production build
 npm run preview  # preview production build
 npm run build:package  # build the npm package into packages/canvashub/dist
 npm run check:effects  # play every effect and fail if one is broken (needs Google Chrome)
+npm run check:speed  # time every effect and fail if one is far too slow (needs Google Chrome)
 npm run check:a11y   # scan the main pages for accessibility problems (needs Google Chrome)
 npm run og       # render English and Chinese share images into public/og (needs Google Chrome on a Mac)
 ```
@@ -137,6 +138,7 @@ plugins/
   route-pages.ts        # build step: a static page per effect in English and Chinese (zh/), 404 fallback, sitemap
 scripts/
   build-package.mjs     # builds the npm package from the same effect sources
+  check-speed.mjs       # times every effect against a fixed piece of canvas work
   check-effects.mjs     # plays every effect, preset and snippet in headless Chrome
   og-images.mjs         # renders each effect's share image (og:image) into public/og
 packages/canvashub/     # the npm package: package.json, README, built dist/
@@ -169,7 +171,7 @@ src/
 3. Give it a list in [`src/backgrounds/similar.ts`](./src/backgrounds/similar.ts), and add it to at least two others, so people can find it from similar effects.
 4. Add the Chinese name, description and any new control labels in [`src/i18n.ts`](./src/i18n.ts).
 5. Render its share image with `npm run og -- <effect-id>` and commit `public/og/<effect-id>.jpg` and `public/og/zh/<effect-id>.jpg`. The Chinese one needs a Mac, for its font. A Chinese page without its own image uses the English one, and an effect without any shares the home image.
-6. Run `npm run check:effects -- <effect-id>`: it fails if the effect, a preset or its snippet throws, stays blank, never moves or keeps running after cleanup.
+6. Run `npm run check:effects -- <effect-id>`: it fails if the effect, a preset or its snippet throws, stays blank, never moves or keeps running after cleanup. Then run `npm run check:speed -- <effect-id>`, which fails if it is slow enough to drag down the gallery.
 
 ## Deployment
 
@@ -196,7 +198,7 @@ Issues and PRs are welcome.
 
 - Keep each new effect self-contained inside its own folder.
 - Avoid `any` where possible.
-- Ensure `npm run lint`, `npm run build` and `npm run check:effects` pass before opening a PR.
+- Ensure `npm run lint`, `npm run build`, `npm run check:effects` and `npm run check:speed` pass before opening a PR.
 
 ## License
 

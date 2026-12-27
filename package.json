@@ -11,6 +11,7 @@
     "build:package": "node scripts/build-package.mjs",
     "og": "node scripts/og-images.mjs",
     "check:effects": "node scripts/check-effects.mjs",
+    "check:speed": "node scripts/check-speed.mjs",
     "check:a11y": "node scripts/check-a11y.mjs"
   },
   "dependencies": {
