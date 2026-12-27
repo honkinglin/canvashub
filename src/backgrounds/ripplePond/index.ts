@@ -8,6 +8,7 @@ export const ripplePondModule: BackgroundModule<RipplePondConfig> = {
   category: 'nature',
   interaction: 'click',
   cost: 'low',
+  added: '2026-12-07',
   defaultConfig,
   presets: [
     { name: 'Moonlit', config: { backgroundColor: '#0b1026', deepColor: '#03040d', ringColor: '#7c8bd9', highlightColor: '#f5f3ff' } },

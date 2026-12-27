@@ -8,6 +8,7 @@ export const voronoiMosaicModule: BackgroundModule<VoronoiMosaicConfig> = {
   category: 'geometry',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-12-15',
   defaultConfig,
   presets: [
     { name: 'Stained Glass', config: { backgroundColor: '#14100c', colorA: '#1e4d8c', colorB: '#a3253a', highlightColor: '#ffd166', cellCount: 60, gap: 6, shimmer: 0.6 } },

@@ -27,6 +27,10 @@ type LocaleText = {
   filterAll: string;
   filterLightOnly: string;
   filterLightOnlyHint: string;
+  sortLabel: string;
+  sortFeatured: string;
+  sortNewest: string;
+  sortLightest: string;
   noResults: string;
   searchPlaceholder: string;
   searchLabel: string;
@@ -137,6 +141,10 @@ export const localeText: Record<Language, LocaleText> = {
     filterAll: '全部',
     filterLightOnly: '仅轻量',
     filterLightOnlyHint: '只显示每帧开销低的效果，适合手机和低配设备',
+    sortLabel: '排序方式',
+    sortFeatured: '推荐排序',
+    sortNewest: '最新',
+    sortLightest: '最轻量',
     noResults: '没有符合条件的效果',
     searchPlaceholder: '搜索效果',
     searchLabel: '按名称或描述搜索效果',
@@ -244,6 +252,10 @@ export const localeText: Record<Language, LocaleText> = {
     filterAll: 'All',
     filterLightOnly: 'Lightweight',
     filterLightOnlyHint: 'Only effects with a low per-frame cost, good for phones and low-end devices',
+    sortLabel: 'Sort by',
+    sortFeatured: 'Featured',
+    sortNewest: 'Newest',
+    sortLightest: 'Lightest',
     noResults: 'No effects match these filters',
     searchPlaceholder: 'Search effects',
     searchLabel: 'Search effects by name or description',
@@ -357,6 +369,18 @@ const zhBackgroundText: Record<string, { name: string; description: string }> = 
   'ripple-pond': {
     name: '雨落池塘',
     description: '雨滴和点击在幽暗的水面上激起一圈圈涟漪，彼此交叠后渐渐散去。',
+  },
+  'ink-wash': {
+    name: '水墨晕染',
+    description: '墨滴落在湿润的宣纸上，沿着纤维洇开，再慢慢干去；鼠标像毛笔一样留下墨迹，点击会落下一大滴墨。',
+  },
+  fireflies: {
+    name: '萤火虫',
+    description: '萤火虫在夜色下的草地上飞舞，一阵一阵地明灭，草叶随风轻摆；它们会聚到鼠标周围。',
+  },
+  kaleidoscope: {
+    name: '万花筒',
+    description: '彩色玻璃片在镜子之间翻动，拼成缓缓旋转的星形图案；移动鼠标可以转动镜筒。',
   },
   'spiral-galaxy': {
     name: '旋涡星系',
@@ -521,6 +545,29 @@ const zhBackgroundText: Record<string, { name: string; description: string }> = 
 };
 
 const zhConfigLabelMap: Record<string, string> = {
+  'Paper Color': '纸张颜色',
+  'Ink Color': '墨色',
+  'Accent Amount': '强调色比例',
+  'Drops per Second': '每秒墨滴数',
+  'Drop Size': '墨滴大小',
+  'Ink Strength': '墨色浓度',
+  'Bleed': '洇开程度',
+  'Edge Darkness': '边缘深度',
+  'Paper Grain': '纸张纹理',
+  'Pointer Ink': '鼠标墨量',
+  'Grass Color': '草地颜色',
+  'Firefly Color': '萤火虫颜色',
+  'Firefly Count': '萤火虫数量',
+  'Firefly Size': '萤火虫大小',
+  'Blink Speed': '闪烁速度',
+  'Blink Together': '同步闪烁',
+  'Grass Height': '草的高度',
+  'Mirrors': '镜面数量',
+  'Shape Count': '图形数量',
+  'Shape Size': '图形大小',
+  'Rotation': '旋转速度',
+  'Shape Opacity': '图形透明度',
+  'Pointer Turn': '鼠标转动幅度',
   'Text Color': '文字颜色',
   'Text Size': '文字大小',
   'Glitches per Second': '每秒故障次数',
@@ -843,6 +890,16 @@ export function getConfigLabelLocalized(language: Language, label: string) {
 }
 
 const zhPresetNameMap: Record<string, string> = {
+  'Vermilion': '朱砂',
+  'Indigo': '靛蓝',
+  'Night Ink': '夜墨',
+  'Watercolor': '水彩',
+  'Summer Dusk': '夏日黄昏',
+  'Deep Forest': '密林',
+  'Blue Ghost': '蓝色幽光',
+  'In Unison': '齐明',
+  'Rose Window': '玫瑰花窗',
+  'Paper Cut': '剪纸',
   'Misprint': '套印错位',
   'Meltdown': '崩溃',
   'Gas Flame': '蓝焰',

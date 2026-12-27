@@ -8,6 +8,7 @@ export const auroraVeilModule: BackgroundModule<AuroraVeilConfig> = {
   category: 'gradient',
   interaction: 'none',
   cost: 'medium',
+  added: '2026-12-07',
   defaultConfig,
   presets: [
     { name: 'Solar Flare', config: { backgroundColor: '#0d0510', colorA: '#ff6b4a', colorB: '#ffb84d', colorC: '#ff4fa3' } },

@@ -8,6 +8,7 @@ export const isoBlocksModule: BackgroundModule<IsoBlocksConfig> = {
   category: 'geometry',
   interaction: 'hover',
   cost: 'medium',
+  added: '2026-12-15',
   defaultConfig,
   presets: [
     { name: 'Voxel Hills', config: { backgroundColor: '#9fd3e8', lowColor: '#3f7d3a', highColor: '#e8e2c4', heightSteps: 6, tileSize: 36, maxHeight: 110 } },

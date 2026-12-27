@@ -8,6 +8,7 @@ export const edgeLinkModule: BackgroundModule<EdgeLinkConfig> = {
   category: 'lines',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-03-05',
   defaultConfig,
   presets: [
     { name: 'Ice', config: { backgroundColor: '#020817', nodeColor: '#7dd3fc', lineColor: '#475569' } },

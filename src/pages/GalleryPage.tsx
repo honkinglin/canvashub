@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Heart, MousePointer2, MousePointerClick, Search, Shuffle, Sparkles, X } from 'lucide-react';
+import { ArrowDownWideNarrow, Heart, MousePointer2, MousePointerClick, Search, Shuffle, Sparkles, X } from 'lucide-react';
 import { backgrounds } from '../backgrounds';
 import CanvasBackground from '../components/CanvasBackground';
 import FavoriteButton from '../components/FavoriteButton';
@@ -21,7 +21,16 @@ const INTERACTION_ICON = {
   click: MousePointerClick,
 } satisfies Record<EffectInteraction, unknown>;
 
+type Sort = 'new' | 'light';
+const isSort = (value: string | null): value is Sort => value === 'new' || value === 'light';
+
 const COST_LEVEL: Record<EffectCost, number> = { low: 1, medium: 2, high: 3 };
+
+/** Ties keep the order of the registry, which is the featured order. */
+const SORTED: Record<Sort, typeof backgrounds> = {
+  new: [...backgrounds].sort((a, b) => b.added.localeCompare(a.added)),
+  light: [...backgrounds].sort((a, b) => COST_LEVEL[a.cost] - COST_LEVEL[b.cost]),
+};
 
 /** Lowercased text each effect can be found by, in both languages. */
 const SEARCH_TEXT = new Map(
@@ -119,6 +128,8 @@ export default function GalleryPage() {
   const interactionParam = params.get('interaction');
   const category = isCategory(categoryParam) ? categoryParam : null;
   const interaction = isInteraction(interactionParam) ? interactionParam : null;
+  const sortParam = params.get('sort');
+  const sort = isSort(sortParam) ? sortParam : null;
   const lightOnly = params.get('light') === '1';
   const favoritesOnly = params.get('fav') === '1';
   const favorites = useFavorites();
@@ -165,7 +176,7 @@ export default function GalleryPage() {
     return counts;
   }, []);
 
-  const visible = backgrounds.filter(
+  const visible = (sort ? SORTED[sort] : backgrounds).filter(
     (bg) =>
       (!category || bg.category === category) &&
       (!interaction || bg.interaction === interaction) &&
@@ -185,7 +196,7 @@ export default function GalleryPage() {
       <ScreeningHero language={language} total={backgrounds.length} />
 
       <div id="effects" tabIndex={-1} className="outline-none sticky top-16 z-40 scroll-mt-16 border-b border-[var(--line)] bg-[var(--topbar-bg)] backdrop-blur-xl">
-        <div className="flex flex-col gap-1 px-3 py-2 md:px-8 min-[1800px]:flex-row min-[1800px]:items-center min-[1800px]:justify-between min-[1800px]:gap-6">
+        <div className="flex flex-col gap-1 px-3 py-2 md:px-8 min-[1840px]:flex-row min-[1840px]:items-center min-[1840px]:justify-between min-[1840px]:gap-6">
           <div className="scroll-fade -mx-3 flex gap-0.5 overflow-x-auto pl-3 pr-8 no-scrollbar lg:pr-3">
             <Filter active={!category} onClick={() => setFilter('category', null)}>
               {text.filterAll}
@@ -256,6 +267,19 @@ export default function GalleryPage() {
               {favoriteCount > 0 && <sup className="text-[10px]">{favoriteCount}</sup>}
             </Filter>
             <span className="mx-2 h-4 w-px shrink-0 bg-[var(--line)]" />
+            <label className="relative flex shrink-0 items-center" title={text.sortLabel}>
+              <ArrowDownWideNarrow className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-[var(--text-muted)]" />
+              <select
+                value={sort ?? ''}
+                onChange={(event) => setFilter('sort', event.target.value || null)}
+                aria-label={text.sortLabel}
+                className="h-8 cursor-pointer appearance-none rounded-[3px] bg-transparent pl-7 pr-2 text-[16px] text-[var(--text-main)] transition-colors [field-sizing:content] hover:bg-[var(--surface-soft)] sm:text-[14px] [&>option]:bg-[var(--bg-main)]"
+              >
+                <option value="">{text.sortFeatured}</option>
+                <option value="new">{text.sortNewest}</option>
+                <option value="light">{text.sortLightest}</option>
+              </select>
+            </label>
             <button
               type="button"
               onClick={goRandom}
@@ -280,7 +304,7 @@ export default function GalleryPage() {
             onClick={() => {
               setQuery('');
               searchRef.current?.focus({ preventScroll: true });
-              setParams(new URLSearchParams(), { replace: true, preventScrollReset: true });
+              setParams(sort ? { sort } : {}, { replace: true, preventScrollReset: true });
             }}
             className="mt-4 rounded-[3px] bg-[var(--text-main)] px-4 py-2 text-sm font-medium text-[var(--bg-main)]"
           >

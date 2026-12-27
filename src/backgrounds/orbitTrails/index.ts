@@ -8,6 +8,7 @@ export const orbitTrailsModule: BackgroundModule<OrbitTrailsConfig> = {
   category: 'particles',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-03-06',
   defaultConfig,
   presets: [
     { name: 'Wide Orbit', config: { backgroundColor: '#00040a', orbitRadius: 140 } },

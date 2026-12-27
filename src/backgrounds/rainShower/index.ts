@@ -8,6 +8,7 @@ export const rainShowerModule: BackgroundModule<RainShowerConfig> = {
   category: 'nature',
   interaction: 'hover',
   cost: 'medium',
+  added: '2026-03-06',
   defaultConfig,
   presets: [
     { name: 'Neon City', config: { backgroundColor: '#0d0518', rainColor: '#f472b6' } },

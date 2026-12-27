@@ -8,6 +8,7 @@ export const particleModule: BackgroundModule<ParticleConfig> = {
   category: 'lines',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-03-03',
   defaultConfig,
   presets: [
     { name: 'Rose', config: { backgroundColor: '#12040a', lineColor: '#fda4af', nodeColor: '#fb7185' } },

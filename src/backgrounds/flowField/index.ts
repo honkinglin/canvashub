@@ -8,6 +8,7 @@ export const flowFieldModule: BackgroundModule<FlowFieldConfig> = {
   category: 'lines',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-12-07',
   defaultConfig,
   presets: [
     { name: 'Ember', config: { backgroundColor: '#0c0604', colorA: '#ff7a3d', colorB: '#ffd166' } },

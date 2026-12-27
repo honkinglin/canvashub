@@ -8,6 +8,7 @@ export const ambientFireworksModule: BackgroundModule<AmbientFireworksConfig> = 
   category: 'fireworks',
   interaction: 'click',
   cost: 'low',
+  added: '2026-03-07',
   defaultConfig,
   presets: [
     { name: 'Ice', config: { backgroundColor: '#010812', colorMode: 'fixed', particleColor: '#a5f3fc' } },

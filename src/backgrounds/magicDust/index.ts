@@ -8,6 +8,7 @@ export const magicDustModule: BackgroundModule<MagicDustConfig> = {
   category: 'particles',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-03-06',
   defaultConfig,
   presets: [
     { name: 'Ember', config: { backgroundColor: '#120804', colorA: '#ffd29a', colorB: '#ff6b3d', colorC: '#ffb347' } },

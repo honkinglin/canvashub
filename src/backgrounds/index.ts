@@ -37,12 +37,17 @@ import { meteorShowerModule } from './meteorShower';
 import { glitchTextModule } from './glitchText';
 import { pixelFireModule } from './pixelFire';
 import { lowPolyModule } from './lowPoly';
+import { inkWashModule } from './inkWash';
+import { firefliesModule } from './fireflies';
+import { kaleidoscopeModule } from './kaleidoscope';
 import { similarIds } from './similar';
 
 export const backgrounds = [
   auroraVeilModule,
   flowFieldModule,
   ripplePondModule,
+  inkWashModule,
+  firefliesModule,
   spiralGalaxyModule,
   nebulaModule,
   meteorShowerModule,
@@ -51,6 +56,7 @@ export const backgrounds = [
   silkWavesModule,
   topoLinesModule,
   retroHorizonModule,
+  kaleidoscopeModule,
   voronoiMosaicModule,
   isoBlocksModule,
   lowPolyModule,

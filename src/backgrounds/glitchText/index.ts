@@ -8,6 +8,7 @@ export const glitchTextModule: BackgroundModule<GlitchTextConfig> = {
   category: 'text',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-12-22',
   defaultConfig,
   presets: [
     { name: 'Terminal', config: { backgroundColor: '#030a05', textColor: '#7dffa0', colorA: '#0f7a3a', colorB: '#d6ffe0', colorSplit: 3, scanlines: 0.7 } },

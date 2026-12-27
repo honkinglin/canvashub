@@ -8,6 +8,7 @@ export const starfieldWarpModule: BackgroundModule<StarfieldWarpConfig> = {
   category: 'space',
   interaction: 'none',
   cost: 'medium',
+  added: '2026-03-05',
   defaultConfig,
   presets: [
     { name: 'Hyperspace', config: { backgroundColor: '#00010a', starColor: '#c7d2fe', warpEnabled: true } },

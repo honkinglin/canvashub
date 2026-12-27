@@ -8,6 +8,7 @@ export const lowPolyModule: BackgroundModule<LowPolyConfig> = {
   category: 'geometry',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-12-22',
   defaultConfig,
   presets: [
     { name: 'Paper', config: { backgroundColor: '#c9cdd4', colorA: '#f4f4f2', colorB: '#e6e9ee', highlightColor: '#ffffff', relief: 0.8 } },

@@ -8,6 +8,7 @@ export const classicFireworksModule: BackgroundModule<ClassicFireworksConfig> = 
   category: 'fireworks',
   interaction: 'click',
   cost: 'low',
+  added: '2026-03-06',
   defaultConfig,
   presets: [
     { name: 'Slow Night', config: { backgroundColor: '#020617', hueShiftSpeed: 6, autoLaunchInterval: 1800 } },

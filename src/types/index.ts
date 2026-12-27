@@ -68,6 +68,8 @@ export interface BackgroundModule<T = ConfigRecord> {
   category: EffectCategory;
   interaction: EffectInteraction;
   cost: EffectCost;
+  /** The day it joined the collection (YYYY-MM-DD), for sorting by newest. */
+  added: string;
   thumbnail?: string;
   configSchema: ConfigSchemaItem[];
   defaultConfig: T;

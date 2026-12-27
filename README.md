@@ -23,11 +23,11 @@
 
 ## What you get
 
-- **39 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
+- **42 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
 - **Presets and live controls**: start from one of each effect's curated color schemes, then fine-tune colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
 - **Shareable state**: every change is kept in the URL, so a tuned effect is one link away.
 - **Your own shelf**: mark effects as favorites and save tuned looks as named styles, kept in your browser with no account.
-- **Search and filters**: find effects by name, category, how they react or how light they are. The site is in English and Chinese.
+- **Search, filters and sorting**: find effects by name, category, how they react or how light they are, and put the newest or the lightest first. The site is in English and Chinese.
 - **Copy-ready code**: a full HTML page or just the script, with no dependencies, or the import for the [`canvashub`](./packages/canvashub) npm package (plain JS or a React component).
 - **Image and video export**: save the tuned effect as a PNG (up to 4K) or record a 5 to 15 second clip (MP4, or WebM where MP4 recording isn't supported) at landscape, square or portrait sizes, or exactly as it plays on screen with your pointer.
 - **Considerate by default**: every animation can be paused from the header, controls work from the keyboard and are labelled for screen readers, visitors who ask for reduced motion see still frames, offscreen effects stop drawing, and high-density screens are capped at 2x.
@@ -54,6 +54,8 @@
 | [Rain Shower](https://honkinglin.github.io/canvashub/bg/rain-shower) | Nature | Pointer | Medium | High-performance rain simulation with wind interaction, splash droplets, and object pooling. |
 | [Ripple Pond](https://honkinglin.github.io/canvashub/bg/ripple-pond) | Nature | Click | Light | Raindrops and clicks send rings spreading across dark still water, overlapping as they fade. |
 | [Snow Drift](https://honkinglin.github.io/canvashub/bg/snow-drift) | Nature | Pointer | Light | Soft snow particles drifting down with wind, sway, and optional pointer interaction. |
+| [Ink Wash](https://honkinglin.github.io/canvashub/bg/ink-wash) | Nature | Pointer | Light | Drops of ink soak into wet paper, feather along its fibers and slowly dry away; the pointer paints like a brush, and a click lets a large drop fall. |
+| [Fireflies](https://honkinglin.github.io/canvashub/bg/fireflies) | Nature | Pointer | Light | Fireflies drift over a dark meadow and blink in slow waves while the grass sways; they gather around the pointer. |
 | [Branch Lines](https://honkinglin.github.io/canvashub/bg/branch-lines) | Lines | Ambient | Medium | Neon branching lines grow from center, split recursively, and paint colorful trails. |
 | [Edge Link](https://honkinglin.github.io/canvashub/bg/edge-link) | Lines | Pointer | Light | Dots drift in from the edges, pulse in alpha, and connect with nearby nodes plus cursor. |
 | [Flow Field](https://honkinglin.github.io/canvashub/bg/flow-field) | Lines | Pointer | Light | Hundreds of particles ride an invisible noise current, weaving silky trails; the pointer stirs a whirlpool. |
@@ -64,6 +66,7 @@
 | [Isometric Blocks](https://honkinglin.github.io/canvashub/bg/iso-blocks) | Geometry | Pointer | Medium | An isometric field of columns rises and falls with a drifting noise terrain; the pointer lifts the blocks around it. |
 | [Voronoi Mosaic](https://honkinglin.github.io/canvashub/bg/voronoi-mosaic) | Geometry | Pointer | Light | Drifting seed points split the screen into Voronoi cells, set like tiles in grout; the pointer carries a glowing cell of its own. |
 | [Low Poly](https://honkinglin.github.io/canvashub/bg/low-poly) | Geometry | Pointer | Light | A sheet of flat triangles rises and falls like folded paper; a soft light follows the pointer across the facets. Made to sit behind text. |
+| [Kaleidoscope](https://honkinglin.github.io/canvashub/bg/kaleidoscope) | Geometry | Pointer | Light | Pieces of colored glass tumble between mirrors and fold into a slowly turning star pattern; move the pointer to turn the tube. |
 | [Pixel Field](https://honkinglin.github.io/canvashub/bg/pixel-field) | Pixel | Pointer | Medium | Dense pixel grid that bends away from cursor force, with spring-back motion and optional interlaced rendering. |
 | [Pixel Grid Trail](https://honkinglin.github.io/canvashub/bg/pixel-grid-trail) | Pixel | Pointer | Medium | Dark pixel grid lit by colorful mouse trails that fade and spread across nearby cells. |
 | [Wave Dots](https://honkinglin.github.io/canvashub/bg/wave-dots) | Pixel | Pointer | Heavy | Oscillating dot matrix that expands around cursor proximity and flows like a living wave field. |
@@ -166,7 +169,7 @@ src/
    - `types.ts`: config interface, `defaultConfig` and the control schema.
    - `render.ts`: `render(canvas, ctx, config, options)` returning `{ cleanup, updateConfig }`. Read the size as `canvas.width / pixelRatio` and listen for pointer events on `options.pointerTarget` (falling back to the canvas), so gallery thumbnails can drive it.
    - `codegen.ts`: `createStandaloneHtml({ title, config, runtime, backgroundColor })` with `runtime` imported from `./render.ts?standalone`.
-   - `index.ts`: the `BackgroundModule`, with `category`, `interaction`, `cost`, `loadRender: () => import('./render').then((m) => m.render)` and `loadCodegen: () => import('./codegen').then((m) => m.generateCode)`. Optionally add `presets`: a few `{ name, config }` looks applied on top of `defaultConfig` (add a Chinese name for each in `src/i18n.ts`).
+   - `index.ts`: the `BackgroundModule`, with `category`, `interaction`, `cost`, `added` (today's date), `loadRender: () => import('./render').then((m) => m.render)` and `loadCodegen: () => import('./codegen').then((m) => m.generateCode)`. Optionally add `presets`: a few `{ name, config }` looks applied on top of `defaultConfig` (add a Chinese name for each in `src/i18n.ts`).
 2. Register it in [`src/backgrounds/index.ts`](./src/backgrounds/index.ts).
 3. Give it a list in [`src/backgrounds/similar.ts`](./src/backgrounds/similar.ts), and add it to at least two others, so people can find it from similar effects.
 4. Add the Chinese name, description and any new control labels in [`src/i18n.ts`](./src/i18n.ts).

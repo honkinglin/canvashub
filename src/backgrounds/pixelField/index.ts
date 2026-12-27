@@ -8,6 +8,7 @@ export const pixelFieldModule: BackgroundModule<PixelFieldConfig> = {
   category: 'pixel',
   interaction: 'hover',
   cost: 'medium',
+  added: '2026-03-09',
   defaultConfig,
   presets: [
     { name: 'Ember', config: { backgroundColor: '#120603', particleColor: '#ffb37a' } },

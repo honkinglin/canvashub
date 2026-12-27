@@ -8,6 +8,7 @@ export const fireworksBurstModule: BackgroundModule<FireworksBurstConfig> = {
   category: 'fireworks',
   interaction: 'click',
   cost: 'low',
+  added: '2026-03-04',
   defaultConfig,
   presets: [
     { name: 'Gold', config: { backgroundColor: '#0a0603', colorA: '#fbbf24', colorB: '#f59e0b', colorC: '#fde68a', colorD: '#ffffff' } },

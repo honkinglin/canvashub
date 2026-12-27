@@ -8,6 +8,7 @@ export const textFlowModule: BackgroundModule<TextFlowConfig> = {
   category: 'text',
   interaction: 'none',
   cost: 'medium',
+  added: '2026-03-04',
   defaultConfig,
   presets: [
     { name: 'Night', config: { backgroundColor: '#0b0b10' } },

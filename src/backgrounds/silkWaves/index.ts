@@ -8,6 +8,7 @@ export const silkWavesModule: BackgroundModule<SilkWavesConfig> = {
   category: 'gradient',
   interaction: 'none',
   cost: 'low',
+  added: '2026-12-16',
   defaultConfig,
   presets: [
     { name: 'Dawn', config: { backgroundColor: '#fff6ee', colorA: '#fb923c', colorB: '#f43f5e', colorC: '#facc15', opacity: 0.6, sheen: 0.3 } },

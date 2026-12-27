@@ -8,6 +8,7 @@ export const pixelFireModule: BackgroundModule<PixelFireConfig> = {
   category: 'pixel',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-12-22',
   defaultConfig,
   presets: [
     { name: 'Gas Flame', config: { backgroundColor: '#05070f', edgeColor: '#1b2f8f', midColor: '#2f8cff', coreColor: '#d9f6ff', flameHeight: 0.45, sparks: 0 } },

@@ -8,6 +8,7 @@ export const meshGlowModule: BackgroundModule<MeshGlowConfig> = {
   category: 'gradient',
   interaction: 'hover',
   cost: 'medium',
+  added: '2026-12-06',
   defaultConfig,
   presets: [
     { name: 'Daylight', config: { backgroundColor: '#f6f5f1', colorA: '#ff8a65', colorB: '#7c9cff', colorC: '#5eead4', colorD: '#fcd34d' } },

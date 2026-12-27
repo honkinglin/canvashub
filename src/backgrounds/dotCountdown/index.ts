@@ -8,6 +8,7 @@ export const dotCountdownModule: BackgroundModule<DotCountdownConfig> = {
   category: 'text',
   interaction: 'none',
   cost: 'medium',
+  added: '2026-03-06',
   defaultConfig,
   presets: [
     { name: 'Midnight', config: { backgroundColor: '#0b1020', colorA: '#818cf8', colorB: '#c4b5fd', colorC: '#f0abfc', colorD: '#e0e7ff' } },

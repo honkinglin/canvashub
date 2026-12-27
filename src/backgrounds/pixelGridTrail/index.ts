@@ -8,6 +8,7 @@ export const pixelGridTrailModule: BackgroundModule<PixelGridTrailConfig> = {
   category: 'pixel',
   interaction: 'hover',
   cost: 'medium',
+  added: '2026-03-17',
   defaultConfig,
   presets: [
     { name: 'Ocean', config: { backgroundColor: '#020c18', baseCellColor: '#0b1b2e', color1: '#03045e', color2: '#0077b6', color3: '#00b4d8', color4: '#90e0ef', color5: '#caf0f8' } },

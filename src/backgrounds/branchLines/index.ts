@@ -8,6 +8,7 @@ export const branchLinesModule: BackgroundModule<BranchLinesConfig> = {
   category: 'lines',
   interaction: 'none',
   cost: 'medium',
+  added: '2026-03-06',
   defaultConfig,
   presets: [
     { name: 'Black', config: { backgroundColor: '#000000', shadowBlur: 2 } },

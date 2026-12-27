@@ -8,6 +8,7 @@ export const flowTrianglesModule: BackgroundModule<FlowTrianglesConfig> = {
   category: 'lines',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-03-06',
   defaultConfig,
   presets: [
     { name: 'Night', config: { backgroundColor: '#0b0d12', hueSaturation: 60, lightnessMin: 45, lightnessMax: 65 } },

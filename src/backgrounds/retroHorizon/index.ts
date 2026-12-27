@@ -8,6 +8,7 @@ export const retroHorizonModule: BackgroundModule<RetroHorizonConfig> = {
   category: 'geometry',
   interaction: 'hover',
   cost: 'medium',
+  added: '2026-12-06',
   defaultConfig,
   presets: [
     { name: 'Night Drive', config: { backgroundColor: '#020617', skyColor: '#0c2a5c', gridColor: '#22d3ee', sunTopColor: '#fef08a', sunBottomColor: '#f472b6' } },

@@ -8,6 +8,7 @@ export const snowDriftModule: BackgroundModule<SnowDriftConfig> = {
   category: 'nature',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-03-08',
   defaultConfig,
   presets: [
     { name: 'Dusk', config: { backgroundColor: '#241a3a', snowColor: '#fde7f3' } },

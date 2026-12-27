@@ -8,6 +8,7 @@ export const cursorTrailModule: BackgroundModule<CursorTrailConfig> = {
   category: 'particles',
   interaction: 'hover',
   cost: 'medium',
+  added: '2026-03-03',
   defaultConfig,
   presets: [
     { name: 'Ink', config: { backgroundColor: '#f5f5f4', particleColor: '#1c1917' } },

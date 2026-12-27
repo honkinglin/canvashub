@@ -8,6 +8,7 @@ export const liquidGradientModule: BackgroundModule<LiquidGradientConfig> = {
   category: 'gradient',
   interaction: 'hover',
   cost: 'medium',
+  added: '2026-12-16',
   defaultConfig,
   presets: [
     { name: 'Lagoon', config: { backgroundColor: '#03222b', colorA: '#0e7490', colorB: '#2dd4bf', colorC: '#ecfeff', scale: 1.3 } },

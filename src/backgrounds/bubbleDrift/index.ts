@@ -8,6 +8,7 @@ export const bubbleDriftModule: BackgroundModule<BubbleDriftConfig> = {
   category: 'nature',
   interaction: 'hover',
   cost: 'medium',
+  added: '2026-03-18',
   defaultConfig,
   presets: [
     { name: 'Lagoon', config: { backgroundColor: '#01120f', colorCore: '#ffffff', colorMid: '#99f6e4', colorEdge: '#0f766e' } },

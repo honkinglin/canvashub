@@ -8,6 +8,7 @@ export const glyphRainModule: BackgroundModule<GlyphRainConfig> = {
   category: 'text',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-12-06',
   defaultConfig,
   presets: [
     { name: 'Terminal', config: { charset: 'binary', backgroundColor: '#020802', glyphColor: '#22c55e', headColor: '#dcfce7', accentColor: '#86efac' } },

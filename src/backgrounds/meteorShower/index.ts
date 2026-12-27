@@ -8,6 +8,7 @@ export const meteorShowerModule: BackgroundModule<MeteorShowerConfig> = {
   category: 'space',
   interaction: 'click',
   cost: 'low',
+  added: '2026-12-16',
   defaultConfig,
   presets: [
     { name: 'Perseids', config: { frequency: 3, tailLength: 300, angle: 28 } },

@@ -8,6 +8,7 @@ export const bubbleBounceModule: BackgroundModule<BubbleBounceConfig> = {
   category: 'nature',
   interaction: 'none',
   cost: 'low',
+  added: '2026-03-23',
   defaultConfig,
   presets: [
     { name: 'Sunset', config: { backgroundColor: '#1a0a0f', colorA: '#7f1d1d', colorB: '#f97316', colorC: '#fb7185', colorD: '#9f1239', colorE: '#fdba74' } },

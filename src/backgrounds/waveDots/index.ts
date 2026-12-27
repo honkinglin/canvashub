@@ -8,6 +8,7 @@ export const waveDotsModule: BackgroundModule<WaveDotsConfig> = {
   category: 'pixel',
   interaction: 'hover',
   cost: 'high',
+  added: '2026-03-17',
   defaultConfig,
   presets: [
     { name: 'Ink', config: { backgroundColor: '#f5f5f4', dotColor: '#111111' } },

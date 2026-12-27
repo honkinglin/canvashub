@@ -8,6 +8,7 @@ export const topoLinesModule: BackgroundModule<TopoLinesConfig> = {
   category: 'lines',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-12-06',
   defaultConfig,
   presets: [
     { name: 'Blueprint', config: { backgroundColor: '#0b2a55', lineColor: '#9cc3ff', accentColor: '#ffffff' } },

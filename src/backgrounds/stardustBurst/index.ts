@@ -8,6 +8,7 @@ export const stardustBurstModule: BackgroundModule<StardustBurstConfig> = {
   category: 'fireworks',
   interaction: 'click',
   cost: 'low',
+  added: '2026-03-04',
   defaultConfig,
   presets: [
     { name: 'Ice', config: { backgroundColor: '#030a14', colorA: '#0c4a6e', colorB: '#0ea5e9', colorC: '#7dd3fc', colorD: '#f0f9ff' } },

@@ -8,6 +8,7 @@ export const nebulaModule: BackgroundModule<NebulaConfig> = {
   category: 'space',
   interaction: 'hover',
   cost: 'medium',
+  added: '2026-12-16',
   defaultConfig,
   presets: [
     { name: 'Orion', config: { dustColor: '#7a1f3d', glowColor: '#ff9e6d', density: 0.6 } },

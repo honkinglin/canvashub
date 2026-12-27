@@ -8,6 +8,7 @@ export const confettiModule: BackgroundModule<ConfettiConfig> = {
   category: 'particles',
   interaction: 'hover',
   cost: 'low',
+  added: '2026-03-04',
   defaultConfig,
   presets: [
     { name: 'Pastel', config: { backgroundColor: '#fbf8f3', colorA: '#f9a8d4', colorB: '#a5b4fc', colorC: '#86efac', colorD: '#fde68a', colorE: '#fdba74' } },

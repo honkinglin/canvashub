@@ -8,6 +8,7 @@ export const spiralGalaxyModule: BackgroundModule<SpiralGalaxyConfig> = {
   category: 'space',
   interaction: 'hover',
   cost: 'medium',
+  added: '2026-12-07',
   defaultConfig,
   presets: [
     { name: 'Andromeda', config: { backgroundColor: '#070312', coreColor: '#fbe7ff', armColor: '#a78bfa', accentColor: '#f472b6' } },
