@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { Check, Copy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { featuredIds, getBackgroundById } from '../backgrounds';
 import CanvasBackground from './CanvasBackground';
 import { loadRender, preloadRenders } from '../lib/effectLoader';
+import { generateChoosePrompt } from '../lib/agentPrompt';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import { getBackgroundLocalized, localeText } from '../i18n';
 import { useUI, type Language } from '../ui/UIContext';
@@ -79,6 +81,23 @@ export default function ScreeningHero({ language, total }: { language: Language;
     target.focus({ preventScroll: true });
   };
 
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+  const copyPrompt = async () => {
+    const prompt = generateChoosePrompt(language);
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setCopied(true);
+    } catch {
+      // No access to the clipboard: show the text so it can be copied by hand.
+      window.prompt(text.heroAgent, prompt);
+    }
+  };
+
   const current = featured[index];
 
   return (
@@ -119,6 +138,14 @@ export default function ScreeningHero({ language, total }: { language: Language;
               <a href="#effects" onClick={browse} className="text-[#edebe6]/80 underline-offset-4 transition-colors hover:text-white hover:underline">
                 {text.heroBrowse}
               </a>
+              <button
+                type="button"
+                onClick={copyPrompt}
+                className="flex items-center gap-1.5 text-[#edebe6]/80 underline-offset-4 transition-colors hover:text-white hover:underline"
+              >
+                {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                <span aria-live="polite">{copied ? text.heroAgentCopied : text.heroAgent}</span>
+              </button>
             </div>
           </div>
 

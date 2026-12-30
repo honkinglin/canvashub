@@ -1,9 +1,12 @@
 // Renders the share images (og:image): one per effect plus home.jpg, in English into
-// public/og/ and in Chinese into public/og/zh/.
+// public/og/ and in Chinese into public/og/zh/. Effects that are dark by default but have a
+// light look also get a picture of that look, smaller and without text, in public/og/light/;
+// the guides for coding agents link it.
 //
 //   npm run og               # all of them
 //   npm run og -- aurora-veil # only some
 //   npm run og -- --lang=zh   # only one language
+//   npm run og -- --light     # only the light looks
 //
 // Each image is the effect's own copy-ready snippet, played for a few seconds in headless
 // Chrome with its name set on top; both languages come from the same run. Chinese is set in
@@ -91,15 +94,22 @@ const server = await createServer({
   logLevel: 'silent',
 });
 const { backgrounds } = await server.ssrLoadModule('/src/backgrounds/index.ts');
+const { lightLook } = await server.ssrLoadModule('/src/lib/galleryLook.ts');
 const { getBackgroundLocalized } = await server.ssrLoadModule('/src/i18n.ts');
 const args = process.argv.slice(2);
 const only = args.filter((arg) => !arg.startsWith('--'));
 const wantedLang = args.find((arg) => arg.startsWith('--lang='))?.slice('--lang='.length);
 const LANGS = ['en', 'zh'].filter((lang) => !wantedLang || lang === wantedLang);
 if (!LANGS.length) throw new Error(`No such language: ${wantedLang}`);
+const lightOnly = args.includes('--light');
 const jobs = [];
 for (const bg of backgrounds) {
   if (only.length && !only.includes(bg.id) && !(only.includes('home') && bg.id === HOME_EFFECT)) continue;
+  const light = lightLook(bg);
+  if (light && light !== bg.defaultConfig && !wantedLang && (!only.length || only.includes(bg.id))) {
+    jobs.push({ file: `light/${bg.id}.jpg`, bg, html: (await bg.loadCodegen())({ ...light, ...OVERRIDES[bg.id]?.config }) });
+  }
+  if (lightOnly) continue;
   const html = (await bg.loadCodegen())({ ...bg.defaultConfig, ...OVERRIDES[bg.id]?.config });
   const dark = isDark(bg.defaultConfig.backgroundColor ?? '#000000');
   const { lift } = OVERRIDES[bg.id] ?? {};
@@ -140,11 +150,11 @@ const interact = async (interaction, elapsed, { playMs = PLAY_MS, clickEvery = 7
 };
 
 await send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1, mobile: false });
-fs.mkdirSync(path.join(outDir, 'zh'), { recursive: true });
+for (const dir of ['zh', 'light']) fs.mkdirSync(path.join(outDir, dir), { recursive: true });
 const pageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'canvashub-og-pages-'));
 try {
   for (const job of jobs) {
-    const pageFile = path.join(pageDir, job.file.replace(/\.jpg$/, '.html'));
+    const pageFile = path.join(pageDir, path.basename(job.file, '.jpg') + '.html');
     fs.writeFileSync(pageFile, job.html);
     await send('Page.navigate', { url: `file://${pageFile}` });
     const options = OVERRIDES[job.bg.id] ?? {};
@@ -152,6 +162,13 @@ try {
     for (let elapsed = 0; elapsed < (options.playMs ?? PLAY_MS); elapsed += 100) {
       await interact(interaction, elapsed, options);
       await sleep(100);
+    }
+    if (!job.text) {
+      const clip = { x: 0, y: 0, width: WIDTH, height: HEIGHT, scale: 2 / 3 };
+      const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80, clip });
+      fs.writeFileSync(path.join(outDir, job.file), Buffer.from(data, 'base64'));
+      console.log(`og/${job.file}`);
+      continue;
     }
     for (const lang of LANGS) {
       const expression = `window.__ogText(${JSON.stringify({ lang, ...job.text[lang] })})`;

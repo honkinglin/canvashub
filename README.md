@@ -154,7 +154,7 @@ scripts/
   build-package.mjs     # builds the npm package from the same effect sources
   check-speed.mjs       # times every effect against a fixed piece of canvas work
   check-effects.mjs     # plays every effect, preset and snippet in headless Chrome
-  og-images.mjs         # renders each effect's share image (og:image) into public/og
+  og-images.mjs         # renders each effect's share image (og:image), and its light look, into public/og
 packages/canvashub/     # the npm package: package.json, README, built dist/
 src/
   backgrounds/

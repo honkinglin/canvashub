@@ -18,6 +18,8 @@ type LocaleText = {
   heroOpen: string;
   heroBrowse: string;
   heroPlaylist: string;
+  heroAgent: string;
+  heroAgentCopied: string;
   randomEffect: string;
   skipToContent: string;
   skipToEffects: string;
@@ -86,6 +88,7 @@ type LocaleText = {
   codeHintAgent: string;
   codeHintAgentChoose: string;
   agentPromptTask: string;
+  agentPromptChoose: string;
   agentPromptGuide: string;
   agentPromptLook: string;
   agentPromptDefault: string;
@@ -145,6 +148,8 @@ export const localeText: Record<Language, LocaleText> = {
     heroOpen: '打开这个效果',
     heroBrowse: '浏览全部',
     heroPlaylist: '精选效果',
+    heroAgent: '让 AI 帮你加',
+    heroAgentCopied: '已复制，发给你的 AI 助手',
     randomEffect: '随机来一个',
     skipToContent: '跳到主要内容',
     skipToEffects: '跳到效果列表',
@@ -211,6 +216,7 @@ export const localeText: Record<Language, LocaleText> = {
     codeAgent: '给 AI',
     codeHintAgent: '复制后发给你的 AI 编程助手（如 Claude Code、Cursor），它会按你现在调好的样子把效果加进项目。',
     codeHintAgentChoose: '想让它自己挑效果？把这个说明发给它',
+    agentPromptChoose: '读 {url} ，给这个网站加一个合适的背景。',
     agentPromptTask: '把 CanvasHub 的背景效果“{name}”加到这个项目里。',
     agentPromptGuide: '先读这份说明，并按它的步骤做：{url}',
     agentPromptLook: '用我调好的样子，把下面的内容作为 mount 的第二个参数：',
@@ -269,6 +275,8 @@ export const localeText: Record<Language, LocaleText> = {
     heroOpen: 'Open this one',
     heroBrowse: 'Browse all',
     heroPlaylist: 'Featured effects',
+    heroAgent: 'Let your AI add one',
+    heroAgentCopied: 'Copied. Paste it to your AI',
     randomEffect: 'Surprise me',
     skipToContent: 'Skip to content',
     skipToEffects: 'Skip to effects',
@@ -335,6 +343,7 @@ export const localeText: Record<Language, LocaleText> = {
     codeAgent: 'AI prompt',
     codeHintAgent: 'Paste this into your coding agent (Claude Code, Cursor and others). It adds the effect to your project as you tuned it here.',
     codeHintAgentChoose: 'Want it to choose an effect? Give it this guide',
+    agentPromptChoose: 'Read {url} and add a background that suits this site.',
     agentPromptTask: 'Add the CanvasHub background effect "{name}" to this project.',
     agentPromptGuide: 'First read this guide and follow its steps: {url}',
     agentPromptLook: 'Use the look I tuned. Pass this as the second argument of mount:',

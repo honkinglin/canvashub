@@ -23,3 +23,6 @@ export function generateAgentPrompt(bg: BackgroundModule<ConfigRecord>, name: st
     text.agentPromptPlace,
   ].join('\n');
 }
+
+/** What to tell a coding agent so it picks an effect by itself. */
+export const generateChoosePrompt = (language: Language) => localeText[language].agentPromptChoose.replace('{url}', agentCatalogUrl());

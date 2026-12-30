@@ -129,7 +129,7 @@ const accepts = ({ type, options = {} }: Effect['configSchema'][number]) => {
   return options.min !== undefined && options.max !== undefined ? `${options.min} to ${Number(options.max.toFixed(2))}` : 'number';
 };
 
-const effectGuide = (effect: Effect, lead: string | undefined, site: string) => {
+const effectGuide = (effect: Effect, lead: string | undefined, lightPicture: string | undefined, site: string) => {
   const { id, name, defaultConfig, presets = [] } = effect;
   const file = `${site}effects/${id}`;
   const component = `${pascal(id)}Background`;
@@ -148,7 +148,8 @@ const effectGuide = (effect: Effect, lead: string | undefined, site: string) => 
 - Looks with a dark background (use light text): ${dark.join(', ') || 'none'}
 - Looks with a light background (use dark text): ${light.join(', ') || 'none'}
 - Live demo: ${site}bg/${id}
-- Picture: ${site}og/${id}.jpg
+- Picture of the default look: ${site}og/${id}.jpg${lightPicture ? `
+- Picture of ${lightPicture}, a light look: ${site}og/light/${id}.jpg` : ''}
 
 ## 1. Add the file
 
@@ -287,7 +288,7 @@ const catalog = (effects: Effect[], site: string) => {
 
 ## How to choose
 
-- Match the page's text: a dark background needs light text, a light one dark text. Most effects are dark by default; the list names the presets that are light. The pictures in the guides show the default look only.
+- Match the page's text: a dark background needs light text, a light one dark text. Most effects are dark by default; the list names the presets that are light. The guides link a picture of the default look and, where there is one, of a light look.
 - Decide where it goes. If the page is made of sections with their own backgrounds, put it behind the hero only; the guides show how.
 - Behind text, calm effects work best: gradients, slow lines and sparse particles. Keep busy ones such as fireworks and text effects for a hero section or an empty state.
 - Use one effect per screen. Prefer "low" cost on pages that already do a lot.
@@ -329,9 +330,11 @@ export function agentFiles(): Plugin {
       });
       let effects: Effect[];
       let leadColor: (effect: Effect) => string | undefined;
+      let lightLook: (effect: Effect) => Effect['defaultConfig'] | null;
       try {
         effects = (await server.ssrLoadModule('/src/backgrounds/index.ts')).backgrounds;
         leadColor = (await server.ssrLoadModule('/src/lib/brandColor.ts')).leadColor;
+        lightLook = (await server.ssrLoadModule('/src/lib/galleryLook.ts')).lightLook;
       } finally {
         await server.close();
       }
@@ -343,6 +346,14 @@ export function agentFiles(): Plugin {
         if (id) dirs.set(id, dir);
       }
 
+      /** The preset shown in og/light/<id>.jpg, for effects that are dark by default (made by `npm run og`). */
+      const lightPicture = async ({ id, defaultConfig, presets = [] }: Effect, look: Effect['defaultConfig'] | null) => {
+        if (!look || look === defaultConfig) return undefined;
+        const exists = await fs.access(path.join(outDir, 'og/light', `${id}.jpg`)).then(() => true, () => false);
+        if (!exists) config.logger.warn(`agent files: no og/light/${id}.jpg, run \`npm run og -- --light ${id}\``);
+        return exists ? presets.find((preset) => Object.entries({ ...defaultConfig, ...preset.config }).every(([key, value]) => look[key] === value))?.name : undefined;
+      };
+
       await fs.mkdir(path.join(outDir, 'effects'), { recursive: true });
       await Promise.all(
         effects.map(async (effect) => {
@@ -351,7 +362,7 @@ export function agentFiles(): Plugin {
           const file = path.join(outDir, 'effects', effect.id);
           await fs.writeFile(`${file}.js`, await bundleEffect(root, dir, effect, `${site}effects/${effect.id}.md`));
           await fs.writeFile(`${file}.d.ts`, declarations(effect));
-          await fs.writeFile(`${file}.md`, effectGuide(effect, leadColor(effect), site));
+          await fs.writeFile(`${file}.md`, effectGuide(effect, leadColor(effect), await lightPicture(effect, lightLook(effect)), site));
         })
       );
       await fs.writeFile(path.join(outDir, 'llms.txt'), catalog(effects, site));
