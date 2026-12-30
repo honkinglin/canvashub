@@ -7,7 +7,7 @@ export const waveDotsModule: BackgroundModule<WaveDotsConfig> = {
   description: 'Oscillating dot matrix that expands around cursor proximity and flows like a living wave field.',
   category: 'pixel',
   interaction: 'hover',
-  cost: 'high',
+  cost: 'low',
   added: '2026-03-17',
   defaultConfig,
   presets: [

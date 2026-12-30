@@ -69,7 +69,7 @@
 | [Kaleidoscope](https://honkinglin.github.io/canvashub/bg/kaleidoscope) | Geometry | Pointer | Light | Pieces of colored glass tumble between mirrors and fold into a slowly turning star pattern; move the pointer to turn the tube. |
 | [Pixel Field](https://honkinglin.github.io/canvashub/bg/pixel-field) | Pixel | Pointer | Medium | Dense pixel grid that bends away from cursor force, with spring-back motion and optional interlaced rendering. |
 | [Pixel Grid Trail](https://honkinglin.github.io/canvashub/bg/pixel-grid-trail) | Pixel | Pointer | Medium | Dark pixel grid lit by colorful mouse trails that fade and spread across nearby cells. |
-| [Wave Dots](https://honkinglin.github.io/canvashub/bg/wave-dots) | Pixel | Pointer | Heavy | Oscillating dot matrix that expands around cursor proximity and flows like a living wave field. |
+| [Wave Dots](https://honkinglin.github.io/canvashub/bg/wave-dots) | Pixel | Pointer | Light | Oscillating dot matrix that expands around cursor proximity and flows like a living wave field. |
 | [Pixel Fire](https://honkinglin.github.io/canvashub/bg/pixel-fire) | Pixel | Pointer | Light | Retro game flames climb from the bottom edge in chunky pixels and throw off sparks; the pointer sets fire to whatever it touches. |
 | [Dot Countdown](https://honkinglin.github.io/canvashub/bg/dot-countdown) | Text | Ambient | Medium | Color dots scatter, gather into countdown numbers, then break apart in a loop. |
 | [Glyph Rain](https://honkinglin.github.io/canvashub/bg/glyph-rain) | Text | Pointer | Light | Columns of falling characters with bright heads and fading trails; choose the character set, and glyphs near the pointer light up. |

@@ -31,6 +31,8 @@ interface Drop {
   shape: Shape;
   canvas: HTMLCanvasElement;
   painted: number;
+  /** The part of the canvas the ink has reached. */
+  box: { x: number; y: number; w: number; h: number };
 }
 
 const LARGE = { size: 208, count: 5 };
@@ -41,6 +43,11 @@ const MAX_SMALL = 70;
 const DAB_SPACING = 16;
 /** The growing edge is repainted this many times over a drop's growth; in between it is only scaled. */
 const STEPS = 90;
+/**
+ * Stains are put together on a smaller canvas that is then drawn over the paper in one go. Turning and
+ * scaling a dozen large pictures is nearly all of the work, and ink is too soft to show the difference.
+ */
+const LAYER_SCALE = 0.5;
 
 /**
  * Ink dropped on wet paper: every drop soaks outward along the fibers, leaves a darker rim where it
@@ -126,6 +133,7 @@ export const render: CanvasRenderFunction<InkWashConfig> = (canvas, ctx, initial
       shape: pickShape(kind),
       canvas: surface,
       painted: -1,
+      box: { x: 0, y: 0, w: 0, h: 0 },
     };
     drops.push(drop);
     return drop;
@@ -230,10 +238,26 @@ export const render: CanvasRenderFunction<InkWashConfig> = (canvas, ctx, initial
     const pixels = new Uint32Array(image.data.buffer);
     const { r, g, b } = hexToRgb(drop.accent ? config.accentColor : config.inkColor);
     const color = (b << 16) | (g << 8) | r;
-    for (let i = 0; i < pixels.length; i += 1) {
-      const alpha = alphaAt[shape.reach[i]];
-      if (alpha) pixels[i] = (((alpha * shape.tone[i]) >> 8) << 24) | color;
+    const { size } = shape;
+    let left = size;
+    let right = -1;
+    let top = size;
+    let bottom = -1;
+    for (let y = 0, i = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1, i += 1) {
+        const alpha = alphaAt[shape.reach[i]];
+        if (!alpha) continue;
+        pixels[i] = (((alpha * shape.tone[i]) >> 8) << 24) | color;
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        bottom = y;
+      }
     }
+    // One pixel of margin, so the edge still fades to nothing when it is scaled up.
+    const x = Math.max(0, left - 1);
+    const y = Math.max(0, top - 1);
+    drop.box = { x, y, w: Math.max(0, Math.min(size, right + 2) - x), h: Math.max(0, Math.min(size, bottom + 2) - y) };
     target.putImageData(image, 0, 0);
   };
 
@@ -258,6 +282,8 @@ export const render: CanvasRenderFunction<InkWashConfig> = (canvas, ctx, initial
       grainCtx.stroke();
     }
   }
+  const layer = document.createElement('canvas');
+  const layerCtx = layer.getContext('2d');
   const grainPattern = ctx.createPattern(grain, 'repeat');
 
   const draw = (now: number) => {
@@ -265,7 +291,7 @@ export const render: CanvasRenderFunction<InkWashConfig> = (canvas, ctx, initial
     lastTime = now;
     updateSize();
 
-    if (width <= 1 || height <= 1) {
+    if (width <= 1 || height <= 1 || !layerCtx) {
       animationId = requestAnimationFrame(draw);
       return;
     }
@@ -289,6 +315,15 @@ export const render: CanvasRenderFunction<InkWashConfig> = (canvas, ctx, initial
     const life = clamp(config.lifespan, 4, 30);
     const strength = clamp(config.inkStrength, 0.1, 1);
     const kept: Drop[] = [];
+    const layerWidth = Math.ceil(canvas.width * LAYER_SCALE);
+    const layerHeight = Math.ceil(canvas.height * LAYER_SCALE);
+    if (layer.width !== layerWidth || layer.height !== layerHeight) {
+      layer.width = layerWidth;
+      layer.height = layerHeight;
+    }
+    layerCtx.setTransform(1, 0, 0, 1, 0, 0);
+    layerCtx.clearRect(0, 0, layerWidth, layerHeight);
+    const toLayer = layerWidth / width;
     for (const drop of drops) {
       drop.age += dt;
       const total = drop.shape.size === SMALL.size ? life * 0.55 : life;
@@ -307,16 +342,18 @@ export const render: CanvasRenderFunction<InkWashConfig> = (canvas, ctx, initial
       }
 
       const dry = clamp((total - drop.age) / (total * 0.55), 0, 1);
-      ctx.globalAlpha = strength * drop.strength * dry * dry * (3 - 2 * dry);
-      ctx.save();
-      ctx.translate(drop.x, drop.y);
-      ctx.rotate(drop.angle);
-      ctx.scale(drop.flip, 1);
+      const { box } = drop;
+      if (!box.w || !box.h) continue;
+      layerCtx.globalAlpha = strength * drop.strength * dry * dry * (3 - 2 * dry);
+      layerCtx.setTransform(toLayer, 0, 0, toLayer, drop.x * toLayer, drop.y * toLayer);
+      layerCtx.rotate(drop.angle);
+      layerCtx.scale(drop.flip, 1);
       const r = drop.radius * 1.35;
-      ctx.drawImage(drop.canvas, -r, -r, r * 2, r * 2);
-      ctx.restore();
+      const unitSize = (r * 2) / drop.shape.size;
+      layerCtx.drawImage(drop.canvas, box.x, box.y, box.w, box.h, box.x * unitSize - r, box.y * unitSize - r, box.w * unitSize, box.h * unitSize);
     }
     drops = kept;
+    ctx.drawImage(layer, 0, 0, width, (layerHeight / layerWidth) * width);
 
     const grainAmount = clamp(config.paperGrain, 0, 1);
     if (grainAmount > 0 && grainPattern) {
