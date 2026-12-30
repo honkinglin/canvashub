@@ -11,6 +11,7 @@ import { LoadBoundary, LoadFailed } from '../components/LoadFailed';
 import FavoriteButton from '../components/FavoriteButton';
 import { costLabels, getBackgroundLocalized, interactionLabels, localeText } from '../i18n';
 import { useUI, type Language } from '../ui/UIContext';
+import { agentCatalogUrl, generateAgentPrompt } from '../lib/agentPrompt';
 import { generatePackageCode, type PackageFormat } from '../lib/npmSnippet';
 import { useMotionPaused, useReducedMotion } from '../lib/useReducedMotion';
 import { loadRender, preloadRenders } from '../lib/effectLoader';
@@ -20,7 +21,7 @@ import type { BackgroundModule, ConfigRecord, ConfigValue, EffectInteraction } f
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 
-type CodeFormat = 'html' | 'javascript' | PackageFormat;
+type CodeFormat = 'agent' | 'html' | 'javascript' | PackageFormat;
 type Text = (typeof localeText)[Language];
 
 // The code view (syntax highlighter and each effect's snippet generator) loads only when opened.
@@ -123,7 +124,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const defaults = bgModule.defaultConfig;
   const [config, setConfig] = useState<ConfigRecord>(() => configFromParams(bgModule.configSchema, defaults, params));
   const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>('config');
-  const [codeFormat, setCodeFormat] = useState<CodeFormat>('html');
+  const [codeFormat, setCodeFormat] = useState<CodeFormat>('agent');
   const [panelOpen, setPanelOpen] = useState(carried?.panelOpen ?? true);
   // On phones the panel is a bottom sheet: half height leaves the effect in view, tall gives the controls room.
   const [sheetTall, setSheetTall] = useState(carried?.sheetTall ?? false);
@@ -309,12 +310,14 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   }, [localized.name, text.siteTitle]);
   const generatedCode = codegen?.id === bgModule.id ? codegen.generate(config) : null;
   const code =
-    codeFormat === 'npm' || codeFormat === 'react'
+    codeFormat === 'agent'
+      ? generateAgentPrompt(bgModule, localized.name, config, language)
+      : codeFormat === 'npm' || codeFormat === 'react'
       ? generatePackageCode(bgModule, config, codeFormat)
       : generatedCode && (codeFormat === 'html' ? generatedCode : extractScript(generatedCode));
-  const codeLanguage = codeFormat === 'react' ? 'tsx' : codeFormat === 'npm' ? 'javascript' : codeFormat;
+  const codeLanguage = codeFormat === 'agent' ? 'text' : codeFormat === 'react' ? 'tsx' : codeFormat === 'npm' ? 'javascript' : codeFormat;
   const codeFileName = codeFormat === 'npm' ? 'main.js' : undefined;
-  const codeHint = codeFormat === 'npm' ? text.codeHintNpm : codeFormat === 'react' ? text.codeHintReact : text.codeHint;
+  const codeHint = codeFormat === 'agent' ? text.codeHintAgent : codeFormat === 'npm' ? text.codeHintNpm : codeFormat === 'react' ? text.codeHintReact : text.codeHint;
   const background = typeof config.backgroundColor === 'string' ? config.backgroundColor : '#000000';
   const darkBackground = isDarkColor(background);
 
@@ -531,8 +534,8 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
             </div>
           ) : (
             <div role="tabpanel" id="panel-code" aria-labelledby="tab-code" className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-4">
-              <div className="flex gap-1 self-start" role="group" aria-label={text.tabCode}>
-                {(['html', 'javascript', 'npm', 'react'] as const).map((format) => (
+              <div className="flex flex-wrap gap-1 self-start" role="group" aria-label={text.tabCode}>
+                {(['agent', 'html', 'javascript', 'npm', 'react'] as const).map((format) => (
                   <button
                     key={format}
                     type="button"
@@ -544,15 +547,27 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                         : 'text-[var(--text-muted)] hover:bg-[var(--surface-soft)] hover:text-[var(--text-main)]'
                     }`}
                   >
-                    {{ html: text.codeFullHtml, javascript: text.codeJsOnly, npm: text.codeNpm, react: text.codeReact }[format]}
+                    {{ agent: text.codeAgent, html: text.codeFullHtml, javascript: text.codeJsOnly, npm: text.codeNpm, react: text.codeReact }[format]}
                   </button>
                 ))}
               </div>
-              <p className="text-[14px] leading-relaxed text-[var(--text-muted)]">{codeHint}</p>
+              <p className="text-[14px] leading-relaxed text-[var(--text-muted)]">
+                {codeHint}
+                {codeFormat === 'agent' && (
+                  <>
+                    {' '}
+                    {text.codeHintAgentChoose}
+                    {language === 'zh' ? '：' : ': '}
+                    <a href={agentCatalogUrl()} target="_blank" rel="noreferrer" className="text-[var(--text-main)] underline underline-offset-4">
+                      llms.txt
+                    </a>
+                  </>
+                )}
+              </p>
               {code ? (
                 <LoadBoundary className="min-h-48 flex-1">
                   <Suspense fallback={<CodeSkeleton />}>
-                    <CodeRenderer code={code} language={codeLanguage} fileName={codeFileName} copyLabel={text.detailCopy} copiedLabel={text.detailCopied} />
+                    <CodeRenderer code={code} language={codeLanguage} fileName={codeFileName} copyLabel={text.detailCopy} copiedLabel={text.detailCopied} wrap={codeFormat === 'agent'} />
                   </Suspense>
                 </LoadBoundary>
               ) : codeFailed ? (

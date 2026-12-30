@@ -29,6 +29,7 @@
 - **See it in your color**: pick the color of your site in the gallery and every effect is shown in matching shades, on its own page too.
 - **Your own shelf**: mark effects as favorites and save tuned looks as named styles, kept in your browser with no account.
 - **Search, filters and sorting**: find effects by name, category, how they react or how light they are, and put the newest or the lightest first. The site is in English and Chinese.
+- **Made for coding agents**: copy a prompt that has your agent add the effect as you tuned it, or give it [llms.txt](https://honkinglin.github.io/canvashub/llms.txt) and let it choose. Each effect has a guide for agents and a self-contained JS file with types.
 - **Copy-ready code**: a full HTML page or just the script, with no dependencies, or the import for the [`canvashub`](./packages/canvashub) npm package (plain JS or a React component).
 - **Image and video export**: save the tuned effect as a PNG (up to 4K) or record a 5 to 15 second clip (MP4, or WebM where MP4 recording isn't supported) at landscape, square or portrait sizes, or exactly as it plays on screen with your pointer.
 - **Considerate by default**: every animation can be paused from the header, controls work from the keyboard and are labelled for screen readers, visitors who ask for reduced motion see still frames, offscreen effects stop drawing, and high-density screens are capped at 2x.
@@ -96,6 +97,14 @@ Cost is measured per frame on an 800×450 canvas against the other effects: **Li
 </script>
 ```
 
+### With a coding agent
+
+Open an effect, tune it, and copy the prompt under **Code → AI prompt** into Claude Code, Cursor or another agent. To let the agent choose, tell it:
+
+```text
+Read https://honkinglin.github.io/canvashub/llms.txt and add a background that suits this site.
+```
+
 ### From npm
 
 Every effect is also published in the [`canvashub`](./packages/canvashub) package, with its presets and types. The **Code → npm** and **Code → React** tabs write the import for the look you tuned.
@@ -139,6 +148,7 @@ npm run og       # render English and Chinese share images into public/og (needs
 ```text
 plugins/
   standalone-effect.ts  # `render.ts?standalone`: bundles an effect into a dependency-free script
+  agent-files.ts        # build step: llms.txt, and a guide and JS file per effect for coding agents
   route-pages.ts        # build step: a static page per effect in English and Chinese (zh/), 404 fallback, sitemap
 scripts/
   build-package.mjs     # builds the npm package from the same effect sources

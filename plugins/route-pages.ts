@@ -42,6 +42,7 @@ const LOCALES = {
     presets: 'Presets',
     listSeparator: ', ',
     similar: 'Similar effects',
+    agentGuide: 'Instructions for coding agents',
     more: (category: string) => `More ${category.toLowerCase()} effects`,
     homeImageAlt: 'CanvasHub: an aurora background behind the CanvasHub wordmark',
     imageAlt: (name: string) => `The ${name} background effect`,
@@ -58,6 +59,7 @@ const LOCALES = {
     presets: '预设',
     listSeparator: '、',
     similar: '相似效果',
+    agentGuide: '给 AI 编程助手的说明',
     more: (category: string) => `更多${category}效果`,
     homeImageAlt: 'CanvasHub：极光背景上的 CanvasHub 字标',
     imageAlt: (name: string) => `${name}背景效果`,
@@ -82,6 +84,8 @@ interface PageMeta {
   language: Language;
   title: string;
   description: string;
+  /** Address of the same content written for coding agents (plugins/agent-files.ts). */
+  agentGuide?: { href: string; type: string };
   /** The page's address below the language prefix, '' for home; left out for the 404 page. */
   page?: string;
   siteUrl?: string;
@@ -89,12 +93,13 @@ interface PageMeta {
 }
 
 /** Puts the page's own language, title, description and share tags into the built index.html. */
-const withMeta = (html: string, { language, title, description, page, siteUrl, image }: PageMeta) => {
+const withMeta = (html: string, { language, title, description, page, siteUrl, image, agentGuide }: PageMeta) => {
   const locale = LOCALES[language];
   const urlIn = (target: Language) => `${siteUrl}${LOCALES[target].prefix}${page}`;
   const url = siteUrl && page !== undefined ? urlIn(language) : undefined;
   const tags = [
     `<meta name="description" content="${escapeHtml(description)}" />`,
+    ...(agentGuide ? [`<link rel="alternate" type="${agentGuide.type}" href="${agentGuide.href}" />`] : []),
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="CanvasHub" />`,
     `<meta property="og:locale" content="${locale.ogLocale}" />`,
@@ -152,6 +157,9 @@ const otherLanguage = (language: Language, page: string, base: string) => {
   const { prefix, htmlLang, ownName } = LOCALES[other];
   return `<p><a href="${base}${prefix}${page}" hreflang="${other}" lang="${htmlLang}">${ownName}</a></p>`;
 };
+
+/** Agents that read this page without running it find their own version here. */
+const agentLink = (text: Locale, href: string) => `<p><a href="${href}">${text.agentGuide}</a></p>`;
 
 const homeBody = (effects: EffectMeta[], description: string, base: string) => {
   const categories = [...new Set(effects.map((effect) => effect.category))];
@@ -309,12 +317,12 @@ export function routePages(): Plugin {
         const title = i18n.localeText[language].siteTitle;
         const description = i18n.localeText[language].siteDescription.replace('{count}', String(effects.length));
         const homeImage = shareImage(language, 'home', locale.homeImageAlt);
-        const home: PageMeta = { language, title, description, siteUrl, image: homeImage };
+        const home: PageMeta = { language, title, description, siteUrl, image: homeImage, agentGuide: { href: `${config.base}llms.txt`, type: 'text/plain' } };
 
         await fs.mkdir(path.join(dir, 'bg'), { recursive: true });
         await fs.writeFile(
           path.join(dir, 'index.html'),
-          withBody(withPreloads(withMeta(template, { ...home, page: '' }), preloads(featuredIds[0]), config.base), `${homeBody(effects, description, base)}\n${otherLanguage(language, '', config.base)}`)
+          withBody(withPreloads(withMeta(template, { ...home, page: '' }), preloads(featuredIds[0]), config.base), `${homeBody(effects, description, base)}\n${agentLink(locale, `${config.base}llms.txt`)}\n${otherLanguage(language, '', config.base)}`)
         );
         if (language === 'en') await fs.writeFile(path.join(outDir, '404.html'), withMeta(template, home));
 
@@ -327,8 +335,9 @@ export function routePages(): Plugin {
             page,
             siteUrl,
             image: shareImage(language, effect.id, locale.imageAlt(effect.name)) ?? homeImage,
+            agentGuide: { href: `${config.base}effects/${effect.id}.md`, type: 'text/markdown' },
           };
-          const body = `${effectBody(effect, effects, base, locale)}\n${otherLanguage(language, page, config.base)}`;
+          const body = `${effectBody(effect, effects, base, locale)}\n${agentLink(locale, `${config.base}effects/${effect.id}.md`)}\n${otherLanguage(language, page, config.base)}`;
           await fs.writeFile(path.join(dir, `${page}.html`), withBody(withPreloads(withMeta(template, meta), preloads(effect.id, detailFiles), config.base), body));
         }
       }

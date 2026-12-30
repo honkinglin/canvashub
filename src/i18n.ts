@@ -80,6 +80,14 @@ type LocaleText = {
   groupColors: string;
   groupSettings: string;
   groupToggles: string;
+  codeAgent: string;
+  codeHintAgent: string;
+  codeHintAgentChoose: string;
+  agentPromptTask: string;
+  agentPromptGuide: string;
+  agentPromptLook: string;
+  agentPromptDefault: string;
+  agentPromptPlace: string;
   codeFullHtml: string;
   codeJsOnly: string;
   codeNpm: string;
@@ -196,6 +204,14 @@ export const localeText: Record<Language, LocaleText> = {
     groupColors: '颜色',
     groupSettings: '参数',
     groupToggles: '开关',
+    codeAgent: '给 AI',
+    codeHintAgent: '复制后发给你的 AI 编程助手（如 Claude Code、Cursor），它会按你现在调好的样子把效果加进项目。',
+    codeHintAgentChoose: '想让它自己挑效果？把这个说明发给它',
+    agentPromptTask: '把 CanvasHub 的背景效果“{name}”加到这个项目里。',
+    agentPromptGuide: '先读这份说明，并按它的步骤做：{url}',
+    agentPromptLook: '用我调好的样子，把下面的内容作为 mount 的第二个参数：',
+    agentPromptDefault: '用默认的样子，mount 不需要第二个参数。',
+    agentPromptPlace: '除非我另外说明，就放在整页内容的后面。做完后确认动画在动、上面的文字清晰可读、控制台没有报错。',
     codeFullHtml: '完整 HTML',
     codeJsOnly: '仅 JS',
     codeNpm: 'npm',
@@ -310,6 +326,14 @@ export const localeText: Record<Language, LocaleText> = {
     groupColors: 'Colors',
     groupSettings: 'Settings',
     groupToggles: 'Switches',
+    codeAgent: 'AI prompt',
+    codeHintAgent: 'Paste this into your coding agent (Claude Code, Cursor and others). It adds the effect to your project as you tuned it here.',
+    codeHintAgentChoose: 'Want it to choose an effect? Give it this guide',
+    agentPromptTask: 'Add the CanvasHub background effect "{name}" to this project.',
+    agentPromptGuide: 'First read this guide and follow its steps: {url}',
+    agentPromptLook: 'Use the look I tuned. Pass this as the second argument of mount:',
+    agentPromptDefault: 'Use the default look; mount needs no second argument.',
+    agentPromptPlace: 'Unless I say otherwise, place it behind the whole page. When done, check that it moves, that the text on top is easy to read and that the console has no errors.',
     codeFullHtml: 'Full HTML',
     codeJsOnly: 'JS only',
     codeNpm: 'npm',

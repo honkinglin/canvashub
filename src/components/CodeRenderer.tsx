@@ -4,7 +4,9 @@ import { Highlight, themes } from 'prism-react-renderer';
 
 interface CodeRendererProps {
   code: string;
-  language?: 'tsx' | 'html' | 'javascript';
+  language?: 'tsx' | 'html' | 'javascript' | 'text';
+  /** Breaks long lines instead of scrolling sideways, for prose. */
+  wrap?: boolean;
   copyLabel?: string;
   copiedLabel?: string;
   /** Shown in the header; defaults to a name for the language. */
@@ -15,9 +17,10 @@ const FILE_NAMES: Record<NonNullable<CodeRendererProps['language']>, string> = {
   html: 'index.html',
   javascript: 'canvashub.js',
   tsx: 'Background.tsx',
+  text: 'prompt.txt',
 };
 
-export default function CodeRenderer({ code, language = 'tsx', copyLabel = 'Copy', copiedLabel = 'Copied!', fileName }: CodeRendererProps) {
+export default function CodeRenderer({ code, language = 'tsx', copyLabel = 'Copy', copiedLabel = 'Copied!', fileName, wrap = false }: CodeRendererProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -56,7 +59,7 @@ export default function CodeRenderer({ code, language = 'tsx', copyLabel = 'Copy
       <div tabIndex={0} role="region" aria-label={fileName ?? FILE_NAMES[language]} className="overflow-x-auto p-4 font-mono focus-visible:-outline-offset-2 focus-visible:outline-[#edebe6] text-[12.5px] leading-relaxed">
         <Highlight theme={themes.vsDark} code={code} language={language}>
           {({ className, style, tokens, getLineProps, getTokenProps }) => (
-            <pre className={className} style={{ ...style, backgroundColor: 'transparent' }}>
+            <pre className={`${className} ${wrap ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : ''}`} style={{ ...style, backgroundColor: 'transparent' }}>
               {tokens.map((line, i) => (
                 <div key={i} {...getLineProps({ line })}>
                   {line.map((token, key) => (

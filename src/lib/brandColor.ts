@@ -93,12 +93,21 @@ const hueBetween = (from: number, to: number) => ((((to - from) % 360) + 540) % 
 /** `rrggbb` as in the address, to `#rrggbb`; anything else is no color. */
 export const parseBrand = (value: unknown) => (typeof value === 'string' && /^#?[0-9a-f]{6}$/i.test(value) ? `#${value.replace('#', '').toLowerCase()}` : null);
 
+const colorIds = (effect: Effect) => effect.configSchema.filter((item) => item.type === 'color' && item.id !== 'backgroundColor').map((item) => item.id);
+
+/** The setting that takes the visitor's color. */
+export const leadColor = (effect: Effect): string | undefined => {
+  const chroma = (key: string) => toLch(String(effect.defaultConfig[key])).c;
+  return LEAD[effect.id] ?? colorIds(effect).sort((a, b) => chroma(b) - chroma(a))[0];
+};
+
 /**
  * The effect's default look in the visitor's color. The lead color becomes theirs, moved
  * towards the original's lightness only as far as the effect needs to stay visible. The rest keep their
  * place around it, in hues drawn close, so the picture keeps its depth. Whites stay white.
  */
-export function brandConfig({ id, configSchema, defaultConfig }: Effect, brand: string): ConfigRecord {
+export function brandConfig(effect: Effect, brand: string): ConfigRecord {
+  const { configSchema, defaultConfig } = effect;
   const config: ConfigRecord = { ...defaultConfig };
   const target = toLch(brand);
   const grey = target.c < 0.02;
@@ -114,10 +123,10 @@ export function brandConfig({ id, configSchema, defaultConfig }: Effect, brand: 
     config.hueSaturation = Math.round(clamp(target.c / 0.12, 0, 1) * 100);
   }
 
-  const ids = configSchema.filter((item) => item.type === 'color' && item.id !== 'backgroundColor').map((item) => item.id);
+  const ids = colorIds(effect);
   const original = (key: string) => toLch(String(defaultConfig[key]));
   const ground = original('backgroundColor');
-  const leadId = LEAD[id] ?? [...ids].sort((a, b) => original(b).c - original(a).c)[0];
+  const leadId = leadColor(effect);
   const strength = clamp(target.c / 0.16, 0, 1.15);
 
   if (leadId) {

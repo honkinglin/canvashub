@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 import { standaloneEffect } from './plugins/standalone-effect'
+import { agentFiles } from './plugins/agent-files'
 import { routePages } from './plugins/route-pages'
 
 // https://vite.dev/config/
@@ -14,5 +15,5 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
-  plugins: [standaloneEffect(), react(), tailwindcss(), routePages()],
+  plugins: [standaloneEffect(), react(), tailwindcss(), routePages(), agentFiles()],
 })
