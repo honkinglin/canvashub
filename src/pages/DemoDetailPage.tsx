@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Blend, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, LayoutTemplate, Link2, MousePointer2, MousePointerClick, PanelBottomClose, PanelRightClose, RotateCcw, SlidersHorizontal, Shuffle, Sparkles } from 'lucide-react';
 import { backgrounds, getBackgroundById } from '../backgrounds';
@@ -14,6 +14,7 @@ import { useUI, type Language } from '../ui/UIContext';
 import { generatePackageCode, type PackageFormat } from '../lib/npmSnippet';
 import { useMotionPaused, useReducedMotion } from '../lib/useReducedMotion';
 import { loadRender, preloadRenders } from '../lib/effectLoader';
+import { brandConfig, brandSearch, parseBrand } from '../lib/brandColor';
 import { configFromParams, configToParams, isDarkColor, randomizeConfig } from '../lib/effectConfig';
 import type { BackgroundModule, ConfigRecord, ConfigValue, EffectInteraction } from '../types';
 import { Button } from '@/components/ui/button';
@@ -95,6 +96,7 @@ interface ViewState {
   sheetTall: boolean;
   pagePreview: boolean;
   dim: number;
+  brand: string | null;
 }
 
 const isViewState = (value: unknown): value is ViewState =>
@@ -115,6 +117,9 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const location = useLocation();
   const carried = isViewState(location.state) ? location.state : null;
   const [params, setParams] = useSearchParams();
+  // The color picked in the gallery. It stays for the next effects however this one is tuned.
+  const [brand] = useState(() => parseBrand((location.state as { brand?: unknown } | null)?.brand));
+  const branded = useMemo(() => (brand ? brandConfig(bgModule, brand) : null), [bgModule, brand]);
   const defaults = bgModule.defaultConfig;
   const [config, setConfig] = useState<ConfigRecord>(() => configFromParams(bgModule.configSchema, defaults, params));
   const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>('config');
@@ -168,10 +173,10 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   // Keep the URL in step with the controls so any state can be shared or bookmarked.
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setParams(configToParams(bgModule.configSchema, defaults, config), { replace: true });
+      setParams(configToParams(bgModule.configSchema, defaults, config), { replace: true, state: { brand } });
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [config, bgModule.configSchema, defaults, setParams]);
+  }, [config, bgModule.configSchema, defaults, brand, setParams]);
 
   // Fetch the snippet generator the first time the code tab is opened or hovered.
   const codeRequested = wantCode || activeTab === 'code';
@@ -205,7 +210,11 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
       () => {}
     );
   }, [bgModule, prev, next]);
-  const viewState: ViewState = { panelOpen, sheetTall, pagePreview, dim };
+  const viewState: ViewState = { panelOpen, sheetTall, pagePreview, dim, brand };
+  const effectLink = (bg: (typeof backgrounds)[number]) => ({
+    pathname: localPath(`/bg/${bg.id}`),
+    search: brandSearch(bg as unknown as BackgroundModule<ConfigRecord>, brand),
+  });
 
   // Step from the id in the address bar, not this render's: navigation runs as a
   // transition, so quick repeated presses can land before the next page mounts.
@@ -216,7 +225,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
       const currentId = decodeURIComponent(window.location.pathname.split('/bg/').pop() ?? '');
       const from = backgrounds.findIndex((bg) => bg.id === currentId);
       const target = backgrounds[((from === -1 ? index : from) + delta + backgrounds.length) % backgrounds.length];
-      navigate(localPath(`/bg/${target.id}`), { replace: true, state: viewState });
+      navigate(effectLink(target), { replace: true, state: viewState });
     };
   });
 
@@ -338,7 +347,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
             />
             <div className="flex items-center gap-2 sm:gap-5">
               <Link
-                to={localPath('/')}
+                to={{ pathname: localPath('/'), search: brand ? `?color=${brand.slice(1)}` : '' }}
                 className="pointer-events-auto inline-flex whitespace-nowrap items-center gap-1.5 text-[14px]"
               >
                 <ArrowLeft className="h-4 w-4" />
@@ -348,7 +357,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                 <Link
                   ref={prevRef}
                   onClick={() => (usedPager = 'prev')}
-                  to={localPath(`/bg/${prev.id}`)}
+                  to={effectLink(prev)}
                   replace
                   state={viewState}
                   aria-label={`${text.prevEffect}: ${prevName}`}
@@ -363,7 +372,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                 <Link
                   ref={nextRef}
                   onClick={() => (usedPager = 'next')}
-                  to={localPath(`/bg/${next.id}`)}
+                  to={effectLink(next)}
                   replace
                   state={viewState}
                   aria-label={`${text.nextEffect}: ${nextName}`}
@@ -501,12 +510,13 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                   schema={bgModule.configSchema}
                   defaults={defaults}
                   presets={bgModule.presets ?? []}
+                  branded={branded}
                   config={config}
                   onApply={setConfig}
                   language={language}
                 />
                 <ConfigPanel schema={bgModule.configSchema} config={config} onChange={handleConfigChange} language={language} />
-                <SimilarEffects effectId={bgModule.id} state={{ ...viewState, sheetTall: false }} />
+                <SimilarEffects effectId={bgModule.id} state={{ ...viewState, sheetTall: false }} brand={brand} />
               </div>
             </div>
           ) : activeTab === 'export' ? (

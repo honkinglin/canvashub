@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowDownWideNarrow, Heart, MousePointer2, MousePointerClick, Search, Shuffle, Sparkles, X } from 'lucide-react';
 import { backgrounds } from '../backgrounds';
+import BrandColorInput from '../components/BrandColorInput';
 import CanvasBackground from '../components/CanvasBackground';
 import FavoriteButton from '../components/FavoriteButton';
+import { brandConfig, brandSearch, parseBrand } from '../lib/brandColor';
 import { useFavorites } from '../lib/favorites';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import { loadDetailPage } from './loadDetailPage';
@@ -57,6 +59,8 @@ const matchesQuery = (id: string, terms: string[]) => {
   const haystack = SEARCH_TEXT.get(id) ?? '';
   return terms.every((term) => haystack.includes(term));
 };
+
+const all = backgrounds as unknown as BackgroundModule<ConfigRecord>[];
 
 const isCategory = (value: string | null): value is EffectCategory =>
   CATEGORY_ORDER.includes(value as EffectCategory);
@@ -130,6 +134,7 @@ export default function GalleryPage() {
   const interaction = isInteraction(interactionParam) ? interactionParam : null;
   const sortParam = params.get('sort');
   const sort = isSort(sortParam) ? sortParam : null;
+  const brand = parseBrand(params.get('color'));
   const lightOnly = params.get('light') === '1';
   const favoritesOnly = params.get('fav') === '1';
   const favorites = useFavorites();
@@ -185,10 +190,17 @@ export default function GalleryPage() {
       (terms.length === 0 || matchesQuery(bg.id, terms))
   );
 
+  /** Kept per color, so typing or filtering never hands a card a new object to redraw for. */
+  const configs = useMemo(
+    () => new Map(all.map((bg) => [bg.id, brand ? brandConfig(bg, brand) : bg.defaultConfig])),
+    [brand]
+  );
+  const detailLink = (bg: BackgroundModule<ConfigRecord>) => ({ pathname: localPath(`/bg/${bg.id}`), search: brandSearch(bg, brand) });
+
   const goRandom = () => {
     const pool = visible.length ? visible : backgrounds;
     const pick = pool[Math.floor(Math.random() * pool.length)];
-    navigate(localPath(`/bg/${pick.id}`));
+    navigate(detailLink(pick as unknown as BackgroundModule<ConfigRecord>), { state: { brand } });
   };
 
   return (
@@ -196,7 +208,7 @@ export default function GalleryPage() {
       <ScreeningHero language={language} total={backgrounds.length} />
 
       <div id="effects" tabIndex={-1} className="outline-none sticky top-16 z-40 scroll-mt-16 border-b border-[var(--line)] bg-[var(--topbar-bg)] backdrop-blur-xl">
-        <div className="flex flex-col gap-1 px-3 py-2 md:px-8 min-[1840px]:flex-row min-[1840px]:items-center min-[1840px]:justify-between min-[1840px]:gap-6">
+        <div className="flex flex-col gap-1 px-3 py-2 md:px-8 min-[1960px]:flex-row min-[1960px]:items-center min-[1960px]:justify-between min-[1960px]:gap-6">
           <div className="scroll-fade -mx-3 flex gap-0.5 overflow-x-auto pl-3 pr-8 no-scrollbar lg:pr-3">
             <Filter active={!category} onClick={() => setFilter('category', null)}>
               {text.filterAll}
@@ -267,6 +279,7 @@ export default function GalleryPage() {
               {favoriteCount > 0 && <sup className="text-[10px]">{favoriteCount}</sup>}
             </Filter>
             <span className="mx-2 h-4 w-px shrink-0 bg-[var(--line)]" />
+            <BrandColorInput value={brand} onChange={(color) => setFilter('color', color && color.slice(1))} text={text} />
             <label className="relative flex shrink-0 items-center" title={text.sortLabel}>
               <ArrowDownWideNarrow className="pointer-events-none absolute left-2 h-3.5 w-3.5 text-[var(--text-muted)]" />
               <select
@@ -304,7 +317,7 @@ export default function GalleryPage() {
             onClick={() => {
               setQuery('');
               searchRef.current?.focus({ preventScroll: true });
-              setParams(sort ? { sort } : {}, { replace: true, preventScrollReset: true });
+              setParams({ ...(sort && { sort }), ...(brand && { color: brand.slice(1) }) }, { replace: true, preventScrollReset: true });
             }}
             className="mt-4 rounded-[3px] bg-[var(--text-main)] px-4 py-2 text-sm font-medium text-[var(--bg-main)]"
           >
@@ -319,11 +332,12 @@ export default function GalleryPage() {
             return (
               <li key={bg.id} className="group relative">
                 <Link
-                  to={localPath(`/bg/${bg.id}`)}
+                  to={detailLink(bg as unknown as BackgroundModule<ConfigRecord>)}
+                  state={{ brand }}
                   className="relative block aspect-[16/11] overflow-hidden bg-black text-white outline-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
                 >
                   <CanvasBackground
-                    config={bg.defaultConfig as ConfigRecord}
+                    config={configs.get(bg.id)!}
                     effect={bg as unknown as BackgroundModule<ConfigRecord>}
                     autoplay={bg.interaction}
                     renderScale={2}

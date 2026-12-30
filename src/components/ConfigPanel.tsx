@@ -58,7 +58,7 @@ export default function ConfigPanel({ schema, config, onChange, language }: Conf
                     <SelectContent>
                       {item.options?.options?.map((option) => (
                         <SelectItem key={option} value={option}>
-                          {option}
+                          {getConfigLabelLocalized(language, option)}
                         </SelectItem>
                       ))}
                     </SelectContent>

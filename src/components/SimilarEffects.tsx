@@ -1,16 +1,26 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { getSimilarBackgrounds } from '../backgrounds';
 import CanvasBackground from './CanvasBackground';
 import { getBackgroundLocalized, localeText } from '../i18n';
+import { brandConfig, brandSearch } from '../lib/brandColor';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import { useUI } from '../ui/UIContext';
 import type { BackgroundModule, ConfigRecord } from '../types';
 
 /** Links to effects with a similar look, as small live previews that run only while in view. */
-export default function SimilarEffects({ effectId, state }: { effectId: string; state: unknown }) {
+export default function SimilarEffects({ effectId, state, brand }: { effectId: string; state: unknown; brand: string | null }) {
   const { language, localPath } = useUI();
   const reducedMotion = useReducedMotion();
-  const similar = getSimilarBackgrounds(effectId) as unknown as BackgroundModule<ConfigRecord>[];
+  // Kept while the controls beside it change, so the previews aren't redrawn for nothing.
+  const similar = useMemo(
+    () =>
+      (getSimilarBackgrounds(effectId) as unknown as BackgroundModule<ConfigRecord>[]).map((bg) => ({
+        bg,
+        config: brand ? brandConfig(bg, brand) : bg.defaultConfig,
+      })),
+    [effectId, brand]
+  );
   if (!similar.length) return null;
 
   return (
@@ -19,12 +29,12 @@ export default function SimilarEffects({ effectId, state }: { effectId: string; 
         {localeText[language].similarEffects}
       </h2>
       <ul className="grid grid-cols-2 gap-x-2 gap-y-3">
-        {similar.map((bg) => (
+        {similar.map(({ bg, config }) => (
           <li key={bg.id}>
-            <Link to={localPath(`/bg/${bg.id}`)} state={state} className="group block rounded-[3px] text-[14px]">
+            <Link to={{ pathname: localPath(`/bg/${bg.id}`), search: brandSearch(bg, brand) }} state={state} className="group block rounded-[3px] text-[14px]">
               <span className="relative block aspect-[16/10] overflow-hidden rounded-[3px] bg-black">
                 <CanvasBackground
-                  config={bg.defaultConfig}
+                  config={config}
                   effect={bg}
                   autoplay={bg.interaction}
                   renderScale={4}

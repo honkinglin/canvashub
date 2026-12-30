@@ -12,6 +12,8 @@ interface PresetPickerProps {
   schema: ConfigSchemaItem[];
   defaults: ConfigRecord;
   presets: EffectPreset<ConfigRecord>[];
+  /** The effect in the color chosen in the gallery, if there is one. */
+  branded: ConfigRecord | null;
   config: ConfigRecord;
   onApply: (config: ConfigRecord) => void;
   language: Language;
@@ -24,6 +26,7 @@ interface Look {
 }
 
 const NAME_LENGTH = 40;
+const BRAND_LOOK = 'brand';
 
 const matches = (schema: ConfigSchemaItem[], a: ConfigRecord, b: ConfigRecord) =>
   schema.every((item) => {
@@ -124,7 +127,7 @@ function StyleEditor({ effectId, style, focus, onDeleted, language }: { effectId
 }
 
 /** The default look, each curated preset, and the looks the visitor saved in this browser. */
-export default function PresetPicker({ effectId, schema, defaults, presets, config, onApply, language }: PresetPickerProps) {
+export default function PresetPicker({ effectId, schema, defaults, presets, branded, config, onApply, language }: PresetPickerProps) {
   const text = localeText[language];
   const stored = useSavedStyles(effectId);
   const [justSaved, setJustSaved] = useState<string | null>(null);
@@ -137,6 +140,7 @@ export default function PresetPicker({ effectId, schema, defaults, presets, conf
 
   const curated: Look[] = [
     { id: 'default', name: text.presetOriginal, config: defaults },
+    ...(branded ? [{ id: BRAND_LOOK, name: text.brandColor, config: branded }] : []),
     ...presets.map((preset) => ({
       id: `preset-${preset.name}`,
       name: getPresetNameLocalized(language, preset.name),
@@ -148,7 +152,10 @@ export default function PresetPicker({ effectId, schema, defaults, presets, conf
     ...style,
     config: configFromParams(schema, defaults, new URLSearchParams(Object.entries(style.config).map(([key, value]) => [key, String(value)]))),
   }));
-  const current = [...curated, ...saved].find((look) => matches(schema, config, look.config));
+  const inUse = [...curated, ...saved].filter((look) => matches(schema, config, look.config));
+  // The look in the visitor's color is gone with the next color, so it can still be saved.
+  const current = inUse.find((look) => look.id !== BRAND_LOOK);
+  const activeId = (current ?? inUse[0])?.id;
   const currentSaved = saved.find((look) => look.id === current?.id);
 
   const save = () => {
@@ -164,7 +171,7 @@ export default function PresetPicker({ effectId, schema, defaults, presets, conf
     <>
       <section className="flex flex-col gap-3">
         <h2 className="text-[13px] font-medium text-[var(--text-muted)]">{text.groupPresets}</h2>
-        <LookGrid looks={curated} activeId={current?.id} colorIds={colorIds} onApply={onApply} />
+        <LookGrid looks={curated} activeId={activeId} colorIds={colorIds} onApply={onApply} />
       </section>
 
       <section className="flex flex-col gap-3">

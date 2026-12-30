@@ -1,5 +1,6 @@
 import type { CanvasRenderFunction } from '../../types';
 import type { ClassicFireworksConfig } from './types';
+import { hexToHsl } from '../../runtime/color';
 
 interface Point {
   x: number;
@@ -94,11 +95,15 @@ export const render: CanvasRenderFunction<ClassicFireworksConfig> = (canvas, ctx
   let height = 0;
   let sizeSignature = '';
   let bg = hexToRgb(config.backgroundColor);
+  let own = hexToHsl(config.sparkColor);
 
   const fireworks: Firework[] = [];
   const particles: Particle[] = [];
 
   let hue = 120;
+  const saturation = () => (config.colorMode === 'fixed' ? own.s : 100);
+  /** In one color, each burst still gets its own neighbouring shade. */
+  const currentHue = () => (config.colorMode === 'fixed' ? own.h + 8 * Math.sin((hue * Math.PI) / 60) : hue);
   let autoElapsed = 0;
   let holdElapsed = 0;
   let pointerDown = false;
@@ -138,6 +143,9 @@ export const render: CanvasRenderFunction<ClassicFireworksConfig> = (canvas, ctx
     const decayMin = clamp(config.particleDecayMin, 0.002, 0.08);
     const decayMax = clamp(config.particleDecayMax, decayMin + 0.001, 0.12);
 
+    const spread = config.colorMode === 'fixed' ? 8 : 20;
+    const burstHue = currentHue();
+
     for (let i = 0; i < count; i += 1) {
       particles.push({
         x,
@@ -145,7 +153,7 @@ export const render: CanvasRenderFunction<ClassicFireworksConfig> = (canvas, ctx
         trail: makeTrail(config.particleTrailLength, x, y),
         angle: randomBetween(0, Math.PI * 2),
         speed: randomBetween(speedMin, speedMax),
-        hue: randomBetween(hue - 20, hue + 20),
+        hue: randomBetween(burstHue - spread, burstHue + spread),
         brightness: randomBetween(50, 80),
         alpha: 1,
         decay: randomBetween(decayMin, decayMax),
@@ -229,7 +237,7 @@ export const render: CanvasRenderFunction<ClassicFireworksConfig> = (canvas, ctx
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = `rgba(${bg.r}, ${bg.g}, ${bg.b}, ${clamp(config.trailFade, 0.05, 0.9)})`;
     ctx.fillRect(0, 0, width, height);
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = config.colorMode === 'fixed' ? 'source-over' : 'lighter';
 
     for (let i = fireworks.length - 1; i >= 0; i -= 1) {
       const fw = fireworks[i];
@@ -262,12 +270,12 @@ export const render: CanvasRenderFunction<ClassicFireworksConfig> = (canvas, ctx
       const tail = fw.trail[fw.trail.length - 1];
       ctx.moveTo(tail.x, tail.y);
       ctx.lineTo(fw.x, fw.y);
-      ctx.strokeStyle = `hsl(${hue}, 100%, ${fw.brightness}%)`;
+      ctx.strokeStyle = `hsl(${currentHue()}, ${saturation()}%, ${fw.brightness}%)`;
       ctx.stroke();
 
       ctx.beginPath();
       ctx.arc(fw.tx, fw.ty, fw.targetRadius, 0, Math.PI * 2);
-      ctx.strokeStyle = `hsl(${hue}, 100%, ${fw.brightness}%)`;
+      ctx.strokeStyle = `hsl(${currentHue()}, ${saturation()}%, ${fw.brightness}%)`;
       ctx.stroke();
     }
 
@@ -291,7 +299,7 @@ export const render: CanvasRenderFunction<ClassicFireworksConfig> = (canvas, ctx
       ctx.beginPath();
       ctx.moveTo(tail.x, tail.y);
       ctx.lineTo(p.x, p.y);
-      ctx.strokeStyle = `hsla(${p.hue}, 100%, ${p.brightness}%, ${p.alpha})`;
+      ctx.strokeStyle = `hsla(${p.hue}, ${saturation()}%, ${p.brightness}%, ${p.alpha})`;
       ctx.stroke();
     }
 
@@ -331,6 +339,7 @@ export const render: CanvasRenderFunction<ClassicFireworksConfig> = (canvas, ctx
     updateConfig: (newConfig) => {
       const prev = config;
       config = { ...newConfig };
+      own = hexToHsl(config.sparkColor);
 
       if (prev.backgroundColor !== config.backgroundColor) {
         bg = hexToRgb(config.backgroundColor);

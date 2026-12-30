@@ -2,6 +2,8 @@ import type { ConfigRecord, ConfigSchemaItem } from '../../types';
 
 export interface ClassicFireworksConfig extends ConfigRecord {
   backgroundColor: string;
+  colorMode: string;
+  sparkColor: string;
   trailFade: number;
   hueShiftSpeed: number;
   autoLaunchInterval: number;
@@ -21,6 +23,8 @@ export interface ClassicFireworksConfig extends ConfigRecord {
 
 export const defaultConfig: ClassicFireworksConfig = {
   backgroundColor: '#000000',
+  colorMode: 'rainbow',
+  sparkColor: '#fbbf24',
   trailFade: 0.45,
   hueShiftSpeed: 24,
   autoLaunchInterval: 1100,
@@ -40,6 +44,8 @@ export const defaultConfig: ClassicFireworksConfig = {
 
 export const classicFireworksConfigSchema: ConfigSchemaItem[] = [
   { id: 'backgroundColor', label: 'Background Color', type: 'color' },
+  { id: 'colorMode', label: 'Color Mode', type: 'select', options: { options: ['rainbow', 'fixed'] } },
+  { id: 'sparkColor', label: 'Spark Color', type: 'color' },
   { id: 'trailFade', label: 'Trail Fade', type: 'range', options: { min: 0.05, max: 0.9, step: 0.01 } },
   { id: 'hueShiftSpeed', label: 'Hue Shift Speed', type: 'range', options: { min: 0, max: 120, step: 1 } },
   { id: 'autoLaunchInterval', label: 'Auto Launch Interval', type: 'range', options: { min: 120, max: 3000, step: 10 } },

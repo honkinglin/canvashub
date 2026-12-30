@@ -12,6 +12,7 @@ export interface OrbitTrailsConfig extends ConfigRecord {
   sizeMax: number;
   hueMin: number;
   hueMax: number;
+  hueSaturation: number;
   pressBoost: boolean;
 }
 
@@ -27,6 +28,7 @@ export const defaultConfig: OrbitTrailsConfig = {
   sizeMax: 8,
   hueMin: 0,
   hueMax: 360,
+  hueSaturation: 100,
   pressBoost: true,
 };
 
@@ -42,5 +44,6 @@ export const orbitTrailsConfigSchema: ConfigSchemaItem[] = [
   { id: 'sizeMax', label: 'Size Max', type: 'range', options: { min: 1, max: 16, step: 0.1 } },
   { id: 'hueMin', label: 'Hue Min', type: 'range', options: { min: 0, max: 360, step: 1 } },
   { id: 'hueMax', label: 'Hue Max', type: 'range', options: { min: 0, max: 360, step: 1 } },
+  { id: 'hueSaturation', label: 'Hue Saturation', type: 'range', options: { min: 0, max: 100, step: 1 } },
   { id: 'pressBoost', label: 'Press Boost', type: 'boolean' },
 ];

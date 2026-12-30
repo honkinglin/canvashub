@@ -28,6 +28,9 @@ type LocaleText = {
   filterLightOnly: string;
   filterLightOnlyHint: string;
   sortLabel: string;
+  brandColor: string;
+  brandColorHint: string;
+  brandColorClear: string;
   sortFeatured: string;
   sortNewest: string;
   sortLightest: string;
@@ -142,6 +145,9 @@ export const localeText: Record<Language, LocaleText> = {
     filterLightOnly: '仅轻量',
     filterLightOnlyHint: '只显示每帧开销低的效果，适合手机和低配设备',
     sortLabel: '排序方式',
+    brandColor: '你的颜色',
+    brandColorHint: '用你网站的颜色看所有效果',
+    brandColorClear: '恢复原来的颜色',
     sortFeatured: '推荐排序',
     sortNewest: '最新',
     sortLightest: '最轻量',
@@ -253,6 +259,9 @@ export const localeText: Record<Language, LocaleText> = {
     filterLightOnly: 'Lightweight',
     filterLightOnlyHint: 'Only effects with a low per-frame cost, good for phones and low-end devices',
     sortLabel: 'Sort by',
+    brandColor: 'Your color',
+    brandColorHint: 'See every effect in the color of your site',
+    brandColorClear: 'Back to the original colors',
     sortFeatured: 'Featured',
     sortNewest: 'Newest',
     sortLightest: 'Lightest',
@@ -834,6 +843,11 @@ const zhConfigLabelMap: Record<string, string> = {
   'Particle Size Max': '粒子最大尺寸',
   'Burst Margin': '爆发边距',
   'Color Mode': '颜色模式',
+  'Spark Color': '火花颜色',
+  'Triangle Color': '三角形颜色',
+  random: '随机',
+  rainbow: '彩虹',
+  fixed: '固定颜色',
   'Click Burst': '点击爆发',
   'Snow Color': '雪花颜色',
   'Drift Min': '最小横向漂移',

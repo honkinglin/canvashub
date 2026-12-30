@@ -196,10 +196,15 @@ export const render: CanvasRenderFunction<OrbitTrailsConfig> = (canvas, ctx, ini
 
       p.orbit += (orbitRadius - p.orbit) * 0.02 * frameScale;
       p.hue += p.hueShift * 0.08 * frameScale;
+      // Within a chosen part of the color wheel the hue swings back at the ends instead of leaving it.
+      const vivid = clamp(config.hueSaturation, 0, 100) / 100;
+      const low = clamp(config.hueMin, 0, 360);
+      const high = clamp(config.hueMax, low + 1, 360);
+      if (high - low < 360 && ((p.hue > high && p.hueShift > 0) || (p.hue < low && p.hueShift < 0))) p.hueShift = -p.hueShift;
 
       const gradient = ctx.createLinearGradient(prevX, prevY, p.x, p.y);
-      gradient.addColorStop(0, hsla(p.hue - 28, 88, 60, 0.22));
-      gradient.addColorStop(1, hsla(p.hue + 16, 96, 70, 0.95));
+      gradient.addColorStop(0, hsla(p.hue - 28, 88 * vivid, 60, 0.22));
+      gradient.addColorStop(1, hsla(p.hue + 16, 96 * vivid, 70, 0.95));
 
       ctx.beginPath();
       ctx.strokeStyle = gradient;
@@ -209,7 +214,7 @@ export const render: CanvasRenderFunction<OrbitTrailsConfig> = (canvas, ctx, ini
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.fillStyle = hsla(p.hue + 8, 98, 72, 0.96);
+      ctx.fillStyle = hsla(p.hue + 8, 98 * vivid, 72, 0.96);
       ctx.arc(p.x, p.y, p.size * 0.5, 0, Math.PI * 2);
       ctx.fill();
     }

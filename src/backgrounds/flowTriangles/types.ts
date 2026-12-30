@@ -2,6 +2,8 @@ import type { ConfigRecord, ConfigSchemaItem } from '../../types';
 
 export interface FlowTrianglesConfig extends ConfigRecord {
   backgroundColor: string;
+  colorMode: string;
+  triangleColor: string;
   particleCount: number;
   cellSize: number;
   forceStrength: number;
@@ -19,6 +21,8 @@ export interface FlowTrianglesConfig extends ConfigRecord {
 
 export const defaultConfig: FlowTrianglesConfig = {
   backgroundColor: '#ffffff',
+  colorMode: 'rainbow',
+  triangleColor: '#6366f1',
   particleCount: 250,
   cellSize: 20,
   forceStrength: 0.1,
@@ -36,6 +40,8 @@ export const defaultConfig: FlowTrianglesConfig = {
 
 export const flowTrianglesConfigSchema: ConfigSchemaItem[] = [
   { id: 'backgroundColor', label: 'Background Color', type: 'color' },
+  { id: 'colorMode', label: 'Color Mode', type: 'select', options: { options: ['rainbow', 'fixed'] } },
+  { id: 'triangleColor', label: 'Triangle Color', type: 'color' },
   { id: 'particleCount', label: 'Particle Count', type: 'range', options: { min: 50, max: 2500, step: 10 } },
   { id: 'cellSize', label: 'Cell Size', type: 'range', options: { min: 8, max: 64, step: 1 } },
   { id: 'forceStrength', label: 'Force Strength', type: 'range', options: { min: 0.01, max: 1, step: 0.01 } },

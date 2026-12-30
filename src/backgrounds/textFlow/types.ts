@@ -3,6 +3,8 @@ import type { ConfigRecord, ConfigSchemaItem } from '../../types';
 export interface TextFlowConfig extends ConfigRecord {
   text: string;
   backgroundColor: string;
+  colorMode: string;
+  textColor: string;
   flow: number;
   topSpeed: number;
   lifeSpan: number;
@@ -17,6 +19,8 @@ export interface TextFlowConfig extends ConfigRecord {
 export const defaultConfig: TextFlowConfig = {
   text: 'Hello',
   backgroundColor: '#ffffff',
+  colorMode: 'random',
+  textColor: '#2563eb',
   flow: 2,
   topSpeed: 500,
   lifeSpan: 1000,
@@ -31,6 +35,8 @@ export const defaultConfig: TextFlowConfig = {
 export const textFlowConfigSchema: ConfigSchemaItem[] = [
   { id: 'text', label: 'Text', type: 'text' },
   { id: 'backgroundColor', label: 'Background Color', type: 'color' },
+  { id: 'colorMode', label: 'Color Mode', type: 'select', options: { options: ['random', 'fixed'] } },
+  { id: 'textColor', label: 'Text Color', type: 'color' },
   { id: 'flow', label: 'Flow', type: 'range', options: { min: 0, max: 100, step: 1 } },
   { id: 'topSpeed', label: 'Top Speed', type: 'range', options: { min: 10, max: 1000, step: 5 } },
   { id: 'lifeSpan', label: 'Lifespan', type: 'range', options: { min: 100, max: 2000, step: 10 } },

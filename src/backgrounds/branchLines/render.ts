@@ -1,5 +1,6 @@
 import type { CanvasRenderFunction } from '../../types';
 import type { BranchLinesConfig } from './types';
+import { hexToHsl } from '../../runtime/color';
 
 interface Dir {
   x: number;
@@ -88,6 +89,7 @@ export const render: CanvasRenderFunction<BranchLinesConfig> = (canvas, ctx, ini
   let height = 0;
   let sizeSignature = '';
   let bg = hexToRgb(config.backgroundColor);
+  let own = hexToHsl(config.lineColor);
 
   let lines: Line[] = [];
   let frame = 0;
@@ -111,6 +113,8 @@ export const render: CanvasRenderFunction<BranchLinesConfig> = (canvas, ctx, ini
 
   const getColor = (x: number) => {
     const hue = (x / Math.max(1, width)) * 360 + frame;
+    // One color still drifts a little, so crossing branches stay apart.
+    if (config.colorMode === 'fixed') return `hsl(${own.h + 8 * Math.sin((hue * Math.PI) / 180)}, ${own.s}%, ${own.l}%)`;
     return `hsl(${hue}, 80%, 50%)`;
   };
 
@@ -202,7 +206,8 @@ export const render: CanvasRenderFunction<BranchLinesConfig> = (canvas, ctx, ini
     ctx.fillStyle = `rgba(${bg.r}, ${bg.g}, ${bg.b}, ${clamp(config.trailFade, 0.001, 0.25)})`;
     ctx.fillRect(0, 0, width, height);
 
-    ctx.globalCompositeOperation = 'lighter';
+    // Light added up turns blue lines cyan and red ones orange, so one color is simply painted.
+    ctx.globalCompositeOperation = config.colorMode === 'fixed' ? 'source-over' : 'lighter';
     const shadowBlur = clamp(config.shadowBlur, 0, 8);
     // A shadow's sigma is half its blur, in screen pixels whatever the canvas scale.
     const sigma = shadowBlur / 2 / ((options?.pixelRatio ?? window.devicePixelRatio) || 1);
@@ -277,6 +282,7 @@ export const render: CanvasRenderFunction<BranchLinesConfig> = (canvas, ctx, ini
     updateConfig: (newConfig) => {
       const prev = config;
       config = { ...newConfig };
+      own = hexToHsl(config.lineColor);
       if (prev.backgroundColor !== config.backgroundColor) {
         bg = hexToRgb(config.backgroundColor);
       }

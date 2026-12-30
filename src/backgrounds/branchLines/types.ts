@@ -2,6 +2,8 @@ import type { ConfigRecord, ConfigSchemaItem } from '../../types';
 
 export interface BranchLinesConfig extends ConfigRecord {
   backgroundColor: string;
+  colorMode: string;
+  lineColor: string;
   minDist: number;
   maxDist: number;
   initialWidth: number;
@@ -20,6 +22,8 @@ export interface BranchLinesConfig extends ConfigRecord {
 
 export const defaultConfig: BranchLinesConfig = {
   backgroundColor: '#222222',
+  colorMode: 'rainbow',
+  lineColor: '#38bdf8',
   minDist: 10,
   maxDist: 30,
   initialWidth: 10,
@@ -38,6 +42,8 @@ export const defaultConfig: BranchLinesConfig = {
 
 export const branchLinesConfigSchema: ConfigSchemaItem[] = [
   { id: 'backgroundColor', label: 'Background Color', type: 'color' },
+  { id: 'colorMode', label: 'Color Mode', type: 'select', options: { options: ['rainbow', 'fixed'] } },
+  { id: 'lineColor', label: 'Line Color', type: 'color' },
   { id: 'minDist', label: 'Min Distance', type: 'range', options: { min: 2, max: 80, step: 1 } },
   { id: 'maxDist', label: 'Max Distance', type: 'range', options: { min: 6, max: 120, step: 1 } },
   { id: 'initialWidth', label: 'Initial Width', type: 'range', options: { min: 1, max: 28, step: 0.2 } },

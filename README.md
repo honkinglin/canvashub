@@ -26,6 +26,7 @@
 - **42 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
 - **Presets and live controls**: start from one of each effect's curated color schemes, then fine-tune colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
 - **Shareable state**: every change is kept in the URL, so a tuned effect is one link away.
+- **See it in your color**: pick the color of your site in the gallery and every effect is shown in matching shades, on its own page too.
 - **Your own shelf**: mark effects as favorites and save tuned looks as named styles, kept in your browser with no account.
 - **Search, filters and sorting**: find effects by name, category, how they react or how light they are, and put the newest or the lightest first. The site is in English and Chinese.
 - **Copy-ready code**: a full HTML page or just the script, with no dependencies, or the import for the [`canvashub`](./packages/canvashub) npm package (plain JS or a React component).
@@ -174,7 +175,7 @@ src/
 3. Give it a list in [`src/backgrounds/similar.ts`](./src/backgrounds/similar.ts), and add it to at least two others, so people can find it from similar effects.
 4. Add the Chinese name, description and any new control labels in [`src/i18n.ts`](./src/i18n.ts).
 5. Render its share image with `npm run og -- <effect-id>` and commit `public/og/<effect-id>.jpg` and `public/og/zh/<effect-id>.jpg`. The Chinese one needs a Mac, for its font. A Chinese page without its own image uses the English one, and an effect without any shares the home image.
-6. Run `npm run check:effects -- <effect-id>`: it fails if the effect, a preset or its snippet throws, stays blank, never moves or keeps running after cleanup. Then run `npm run check:speed -- <effect-id>`, which fails if it is slow enough to drag down the gallery.
+6. Run `npm run check:effects -- <effect-id>`: it fails if the effect, a preset or its snippet throws, stays blank, never moves or keeps running after cleanup. Then run `npm run check:speed -- <effect-id>`, which fails if it is slow enough to drag down the gallery. Also look at it in the gallery with a color picked: if the wrong setting takes the color, name the right one in `LEAD` in `src/lib/brandColor.ts`.
 
 ## Deployment
 

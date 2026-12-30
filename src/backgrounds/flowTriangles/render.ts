@@ -1,5 +1,6 @@
 import type { CanvasRenderFunction } from '../../types';
 import type { FlowTrianglesConfig } from './types';
+import { hexToHsl } from '../../runtime/color';
 
 interface Vec2 {
   x: number;
@@ -150,11 +151,14 @@ export const render: CanvasRenderFunction<FlowTrianglesConfig> = (canvas, ctx, i
     resetVec(p.position, emitter.x, emitter.y);
     resetVec(p.velocity, -1 + Math.random() * 2, -1 + Math.random() * 2);
     p.alpha = 1;
-    const hue = Math.floor((emitter.x / Math.max(1, width)) * 256);
-    const sat = clamp(config.hueSaturation, 0, 100);
+    const across = emitter.x / Math.max(1, width);
+    const own = config.colorMode === 'fixed' ? hexToHsl(config.triangleColor) : null;
+    const hue = own ? own.h + (across - 0.5) * 50 : Math.floor(across * 256);
+    const sat = own ? own.s : clamp(config.hueSaturation, 0, 100);
     const lMin = clamp(config.lightnessMin, 10, 90);
     const lMax = clamp(config.lightnessMax, lMin + 1, 100);
-    const lightness = randomBetween(lMin, lMax);
+    const middle = own ? own.l : (lMin + lMax) / 2;
+    const lightness = clamp(middle + randomBetween(lMin - lMax, lMax - lMin) / 2, 0, 100);
     p.color = `hsl(${hue}, ${sat}%, ${lightness}%)`;
 
     cursor += 1;

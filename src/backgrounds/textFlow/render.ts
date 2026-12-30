@@ -1,5 +1,6 @@
 import type { CanvasRenderFunction } from '../../types';
 import type { TextFlowConfig } from './types';
+import { hexToHsl } from '../../runtime/color';
 
 interface Vec2 {
   x: number;
@@ -230,6 +231,12 @@ export const render: CanvasRenderFunction<TextFlowConfig> = (canvas, ctx, initia
   let animationId = 0;
   let lastNow = performance.now();
 
+  const pickColor = () => {
+    if (config.colorMode !== 'fixed') return COLORS[Math.floor(Math.random() * COLORS.length)];
+    const { h, s, l } = hexToHsl(config.textColor);
+    return `hsl(${randomBetween(h - 16, h + 16)}, ${s}%, ${clamp(l + randomBetween(-12, 12), 0, 100)}%)`;
+  };
+
   let width = 0;
   let height = 0;
   let signature = '';
@@ -270,7 +277,7 @@ export const render: CanvasRenderFunction<TextFlowConfig> = (canvas, ctx, initia
       start: now,
       duration: 1000,
       drag: 1,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      color: pickColor(),
     };
 
     const initBurst = vectorFromAngle(randomBetween(0, Math.PI * 2), randomBetween(0, 10));
@@ -295,7 +302,7 @@ export const render: CanvasRenderFunction<TextFlowConfig> = (canvas, ctx, initia
     particle.duration = clamp(config.lifeSpan, 100, 2000) * randomBetween(0.2, 1.2);
     particle.drag = randomBetween(0.9, 1);
     particle.size = particle.baseSize * randomBetween(0.5, 1.5);
-    particle.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    particle.color = pickColor();
     const initBurst = vectorFromAngle(randomBetween(0, Math.PI * 2), randomBetween(0, 10));
     particle.vx += initBurst.x;
     particle.vy += initBurst.y;
