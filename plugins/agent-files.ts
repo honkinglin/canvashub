@@ -115,6 +115,12 @@ const isLight = (hex: string) => {
 const ground = (config: Record<string, Value>) => (isLight(String(config.backgroundColor)) ? 'light' : 'dark');
 const groundsOf = (effect: Effect) => [effect.defaultConfig, ...(effect.presets ?? []).map((preset) => ({ ...effect.defaultConfig, ...preset.config }))].map(ground);
 
+const rgba = (hex: Value) => `rgb(${[1, 3, 5].map((at) => parseInt(String(hex).slice(at, at + 2), 16)).join(' ')} / 0.8)`;
+
+/** The effect's page opened in this look; it reads its settings from the address. */
+const lookUrl = (effect: Effect, config: Record<string, Value>, site: string) =>
+  `${site}bg/${effect.id}?${new URLSearchParams(Object.entries(config).map(([key, value]): [string, string] => [key, String(value)]))}`;
+
 const accepts = ({ type, options = {} }: Effect['configSchema'][number]) => {
   if (type === 'select') return options.options!.map((option) => `\`"${option}"\``).join(', ');
   if (type === 'color') return '`#rrggbb`';
@@ -127,7 +133,7 @@ const effectGuide = (effect: Effect, lead: string | undefined, site: string) => 
   const { id, name, defaultConfig, presets = [] } = effect;
   const file = `${site}effects/${id}`;
   const component = `${pascal(id)}Background`;
-  const example = presets.length ? `{ preset: ${JSON.stringify(presets[0].name)} }` : '{}';
+  const tone = ground(defaultConfig);
   const grounds = [{ name: 'default', ground: ground(defaultConfig) }, ...presets.map((preset) => ({ name: preset.name, ground: ground({ ...defaultConfig, ...preset.config }) }))];
   const light = grounds.filter((look) => look.ground === 'light').map((look) => look.name);
   const dark = grounds.filter((look) => look.ground === 'dark').map((look) => look.name);
@@ -153,25 +159,34 @@ curl -fsSL ${file}.js -o ${id}.js
 curl -fsSL ${file}.d.ts -o ${id}.d.ts   # TypeScript projects only
 \`\`\`
 
-Put both files side by side, wherever the project keeps such code. Do not edit or reformat them; every setting below goes through \`mount\`.
+Put the files wherever the project keeps such code, side by side if you took both. Do not edit or reformat them; every setting below goes through \`mount\`.
 
-## 2. Mount it
+## 2. Make room for it
 
-Give the canvas a wrapper that has a size. The canvas fills its wrapper and follows it when it resizes.
+The effect sits behind the page's content, so nothing in between may cover it. Before mounting, decide where it goes:
 
-React (TypeScript). It cleans up after itself, so Strict Mode is fine:
+- **Behind the whole page.** Remove \`background\` from \`body\` and from every full-page wrapper such as \`#root\`, \`main\` or a layout element. Keep the page color on \`html\` only. If sections have their own opaque backgrounds, the effect shows only between them; then use one section instead.
+- **Behind one section, such as the hero.** Use this when the page is made of opaque sections, or is long and mostly text. Give the section \`position: relative; isolation: isolate; overflow: hidden\`, and use \`position: absolute\` instead of \`fixed\` in the code below. The section's own background can stay.
+
+## 3. Mount it
+
+The wrapper needs a size; the canvas fills it and follows it. \`options\` below is empty, which gives the default look (${tone} background). If the user gave you options, use exactly those. Otherwise choose under "Options" and "Presets".
+
+React (TypeScript). Render \`<${component} />\` once: as the first child of the app's layout for the whole page, or of the section. It cleans up after itself, so Strict Mode is fine:
 
 \`\`\`tsx
 'use client'; // only needed with React Server Components, such as Next.js
 
 import { useEffect, useRef } from 'react';
-import { mount } from './${id}.js';
+import { mount, type MountOptions } from './${id}.js';
+
+const options: MountOptions = {};
 
 export function ${component}() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const background = mount(ref.current!, ${example});
+    const background = mount(ref.current!, options);
     return () => background.destroy();
   }, []);
 
@@ -183,7 +198,9 @@ export function ${component}() {
 }
 \`\`\`
 
-Plain HTML:
+For the whole page, no parent of it may have \`transform\` or \`filter\`, which make \`fixed\` relative to that parent; if one does, render it higher up.
+
+Plain HTML. Put the wrapper first in \`<body>\` (or first in the section) and the script last in \`<body>\`:
 
 \`\`\`html
 <div aria-hidden="true" style="position: fixed; inset: 0; z-index: -1; pointer-events: none">
@@ -191,17 +208,19 @@ Plain HTML:
 </div>
 <script type="module">
   import { mount } from './${id}.js';
-  mount(document.getElementById('background'), ${example});
+
+  const options = {};
+  mount(document.getElementById('background'), options);
 </script>
 \`\`\`
 
+Browsers load modules only over HTTP. The effect works on any web host and local server, but not when the HTML file is opened by double-clicking it (\`file://\`). Tell the user if they work that way.
+
 Vue, Svelte, Angular and others: call \`mount(canvas, options)\` once the element is in the page (\`onMounted\`, \`onMount\`, \`ngAfterViewInit\`) and \`destroy()\` when it leaves. Never call \`mount\` during server rendering; importing the file there is safe.
 
-Behind one section instead of the whole page: give the section \`position: relative; isolation: isolate; overflow: hidden\` and use \`position: absolute\` instead of \`fixed\` on the wrapper.
+## 4. Options
 
-## 3. Options
-
-\`mount(canvas, { preset, config })\`: \`preset\` picks a look, \`config\` changes single values on top of it. Leave both out for the default look. The returned object has \`update(config)\`, \`setPreset(name)\` and \`destroy()\`.
+\`mount(canvas, { preset, config })\`: \`preset\` picks a look, \`config\` changes single values on top of it. Leave both out for the default look. Do not combine a preset with options the user tuned unless they name it. The returned object has \`update(config)\`, \`setPreset(name)\` and \`destroy()\`.
 
 It already shows a still frame to visitors who ask for reduced motion, stops drawing when scrolled out of view, and limits itself to 2 pixels per CSS pixel. Do not build these again.
 
@@ -209,18 +228,39 @@ It already shows a still frame to visitors who ask for reduced motion, stops dra
 | --- | --- | --- | --- |
 ${effect.configSchema.map((item) => `| \`${item.id}\` | ${item.label} | ${accepts(item)} | \`${JSON.stringify(defaultConfig[item.id])}\` |`).join('\n')}
 
-${lead ? `To match a brand color, set \`${lead}\` to it first, then move the other colors towards the same hue. Keep \`backgroundColor\` about as dark or light as it is.` : ''}
+### Match the site
+
+- Set \`backgroundColor\` to the page's own background color, so no edge shows where the effect ends. Keep it on the same side, dark or light, as the look you started from.${lead ? `
+- For a brand color, start with \`${lead}\` and move the other colors towards the same hue. On a dark background use the brand color or a lighter one. On a light background use a paler tint of it: the full color draws dark shapes through the text.` : ''}
 
 ## Presets
 
-${presets.map((preset) => `- \`${preset.name}\`: \`${JSON.stringify(preset.config)}\``).join('\n')}
+${presets.map((preset) => `- \`${preset.name}\` (${ground({ ...defaultConfig, ...preset.config })} background): \`${JSON.stringify(preset.config)}\`\n  Live: ${lookUrl(effect, preset.config, site)}`).join('\n')}
 
-## 4. Check the result
+## 5. Keep the text readable
 
-1. The background moves and the browser console has no errors.
-2. If nothing shows, an element in front has an opaque background (often \`#root\`, \`main\` or a layout wrapper), \`html\` and \`body\` both have one, or the wrapper has no height.
-3. Text on top is readable at every moment, not only in one frame. If not, put a half-transparent layer in the background color between the effect and the text.
-4. Links and buttons on top still work, and the page has no new scrollbar at phone width.
+Aim for a contrast of 4.5:1 for body text (3:1 for large headings) against the strongest color that can pass behind it, not only against the background. If it falls short, in this order:
+
+1. If the look is yours to choose, soften it: paler colors, or lower settings such as opacity, intensity, line width or count. Leave a look the user tuned as it is.
+2. Put a backing in the page color behind the text blocks only, never over the whole effect. Small text over crisp lines or dots needs about 80% opacity; soft gradients need less:
+
+\`\`\`css
+.text-block {
+  background: ${rgba(defaultConfig.backgroundColor)};
+  box-shadow: 0 0 12px 12px ${rgba(defaultConfig.backgroundColor)};
+}
+\`\`\`
+
+(That is this effect's default background color; use the one you set.)
+
+## 6. Check the result
+
+Use a real browser, headless is fine, at desktop and phone width (375px):
+
+1. It moves: two screenshots a second apart differ. If the system asks for reduced motion, a still frame is correct.
+2. If nothing shows, go back to step 2: something opaque covers it, or the wrapper has no height.
+3. The text is readable in several screenshots taken seconds apart; the picture is different on every load.
+4. There are no new console errors, links and buttons on top still work, and no sideways scrollbar appears.
 
 Other effects and general advice: ${site}llms.txt
 `.replace(/\n{3,}/g, '\n\n');
@@ -230,7 +270,9 @@ const catalog = (effects: Effect[], site: string) => {
   const categories = [...new Set(effects.map((effect) => effect.category))];
   const line = (effect: Effect) => {
     const grounds = new Set(groundsOf(effect));
-    const tones = grounds.size === 2 ? 'dark or light' : [...grounds][0];
+    const light = (effect.presets ?? []).filter((preset) => ground({ ...effect.defaultConfig, ...preset.config }) === 'light').map((preset) => preset.name);
+    const own = ground(effect.defaultConfig);
+    const tones = grounds.size === 1 ? own : own === 'dark' ? `dark, or light with preset ${light.join(' or ')}` : 'light, or dark with a preset';
     return `- [${effect.name}](${site}effects/${effect.id}.md): ${effect.description} (background: ${tones}; reacts to: ${effect.interaction === 'none' ? 'nothing' : REACTS_TO[effect.interaction]}; cost: ${effect.cost})`;
   };
   return `# CanvasHub
@@ -239,13 +281,14 @@ const catalog = (effects: Effect[], site: string) => {
 
 ## How to add one
 
-1. Choose an effect from the list below. If the user named one, use that. If not, pick two or three that suit the site and let the user decide; they can see them at ${site}bg/<id>.
+1. Choose an effect from the list below. If the user named one, use that. If not, pick two or three that suit the site and let the user decide; they can see them at ${site}bg/<id>. If you cannot ask, take the calmest one that fits the site and say which others you considered.
 2. Fetch its guide, ${site}effects/<id>.md. It has the commands, code for React and plain HTML, every setting with its range, the presets, and what to check.
 3. Follow the guide. Use the file it names as it is; do not rewrite the effect from memory or from a screenshot.
 
 ## How to choose
 
-- Match the page's text. Most effects are dark and need light text. "dark or light" below means at least one preset has the other tone.
+- Match the page's text: a dark background needs light text, a light one dark text. Most effects are dark by default; the list names the presets that are light. The pictures in the guides show the default look only.
+- Decide where it goes. If the page is made of sections with their own backgrounds, put it behind the hero only; the guides show how.
 - Behind text, calm effects work best: gradients, slow lines and sparse particles. Keep busy ones such as fireworks and text effects for a hero section or an empty state.
 - Use one effect per screen. Prefer "low" cost on pages that already do a lot.
 - An effect that reacts to clicks still lets links and buttons on top work.
