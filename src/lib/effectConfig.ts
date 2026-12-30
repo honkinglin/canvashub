@@ -64,10 +64,13 @@ const hslToHex = (h: number, s: number, l: number) => {
   return `#${channel(0)}${channel(8)}${channel(4)}`;
 };
 
-export const isDarkColor = (hex: string) => {
+/** 0 (black) to 255 (white). */
+export const luminance = (hex: string) => {
   const { r, g, b } = hexToRgb(hex);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 140;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
+
+export const isDarkColor = (hex: string) => luminance(hex) < 140;
 
 /**
  * A new variation that stays recognisable: numbers are scaled ×0.6–1.6 around the

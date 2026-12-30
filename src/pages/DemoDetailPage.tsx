@@ -15,7 +15,7 @@ import { agentCatalogUrl, generateAgentPrompt } from '../lib/agentPrompt';
 import { generatePackageCode, type PackageFormat } from '../lib/npmSnippet';
 import { useMotionPaused, useReducedMotion } from '../lib/useReducedMotion';
 import { loadRender, preloadRenders } from '../lib/effectLoader';
-import { brandConfig, brandSearch, parseBrand } from '../lib/brandColor';
+import { gallerySearch, lookConfig, lookFromState, lookSearch, type GalleryLook } from '../lib/galleryLook';
 import { configFromParams, configToParams, isDarkColor, randomizeConfig } from '../lib/effectConfig';
 import type { BackgroundModule, ConfigRecord, ConfigValue, EffectInteraction } from '../types';
 import { Button } from '@/components/ui/button';
@@ -92,12 +92,11 @@ function MockPage({ text, dark, dim }: { text: Text; dark: boolean; dim: number 
 }
 
 /** View state carried from one effect to the next when browsing with the pager. */
-interface ViewState {
+interface ViewState extends GalleryLook {
   panelOpen: boolean;
   sheetTall: boolean;
   pagePreview: boolean;
   dim: number;
-  brand: string | null;
 }
 
 const isViewState = (value: unknown): value is ViewState =>
@@ -118,9 +117,9 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const location = useLocation();
   const carried = isViewState(location.state) ? location.state : null;
   const [params, setParams] = useSearchParams();
-  // The color picked in the gallery. It stays for the next effects however this one is tuned.
-  const [brand] = useState(() => parseBrand((location.state as { brand?: unknown } | null)?.brand));
-  const branded = useMemo(() => (brand ? brandConfig(bgModule, brand) : null), [bgModule, brand]);
+  // The color and background chosen in the gallery. They stay for the next effects however this one is tuned.
+  const [look] = useState(() => lookFromState(location.state));
+  const branded = useMemo(() => (look.brand ? lookConfig(bgModule, look) : null), [bgModule, look]);
   const defaults = bgModule.defaultConfig;
   const [config, setConfig] = useState<ConfigRecord>(() => configFromParams(bgModule.configSchema, defaults, params));
   const [activeTab, setActiveTab] = useState<(typeof TABS)[number]>('config');
@@ -174,10 +173,10 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   // Keep the URL in step with the controls so any state can be shared or bookmarked.
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setParams(configToParams(bgModule.configSchema, defaults, config), { replace: true, state: { brand } });
+      setParams(configToParams(bgModule.configSchema, defaults, config), { replace: true, state: look });
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [config, bgModule.configSchema, defaults, brand, setParams]);
+  }, [config, bgModule.configSchema, defaults, look, setParams]);
 
   // Fetch the snippet generator the first time the code tab is opened or hovered.
   const codeRequested = wantCode || activeTab === 'code';
@@ -211,10 +210,10 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
       () => {}
     );
   }, [bgModule, prev, next]);
-  const viewState: ViewState = { panelOpen, sheetTall, pagePreview, dim, brand };
+  const viewState: ViewState = { panelOpen, sheetTall, pagePreview, dim, ...look };
   const effectLink = (bg: (typeof backgrounds)[number]) => ({
     pathname: localPath(`/bg/${bg.id}`),
-    search: brandSearch(bg as unknown as BackgroundModule<ConfigRecord>, brand),
+    search: lookSearch(bg as unknown as BackgroundModule<ConfigRecord>, look),
   });
 
   // Step from the id in the address bar, not this render's: navigation runs as a
@@ -350,7 +349,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
             />
             <div className="flex items-center gap-2 sm:gap-5">
               <Link
-                to={{ pathname: localPath('/'), search: brand ? `?color=${brand.slice(1)}` : '' }}
+                to={{ pathname: localPath('/'), search: gallerySearch(look) }}
                 className="pointer-events-auto inline-flex whitespace-nowrap items-center gap-1.5 text-[14px]"
               >
                 <ArrowLeft className="h-4 w-4" />
@@ -519,7 +518,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
                   language={language}
                 />
                 <ConfigPanel schema={bgModule.configSchema} config={config} onChange={handleConfigChange} language={language} />
-                <SimilarEffects effectId={bgModule.id} state={{ ...viewState, sheetTall: false }} brand={brand} />
+                <SimilarEffects effectId={bgModule.id} state={{ ...viewState, sheetTall: false }} look={look} />
               </div>
             </div>
           ) : activeTab === 'export' ? (

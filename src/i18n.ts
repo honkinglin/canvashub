@@ -25,6 +25,8 @@ type LocaleText = {
   motionPlay: string;
   resultCount: string;
   filterAll: string;
+  filterLightBackground: string;
+  filterLightBackgroundHint: string;
   filterLightOnly: string;
   filterLightOnlyHint: string;
   sortLabel: string;
@@ -150,6 +152,8 @@ export const localeText: Record<Language, LocaleText> = {
     motionPlay: '播放动画',
     resultCount: '找到 {n} 个效果',
     filterAll: '全部',
+    filterLightBackground: '浅色背景',
+    filterLightBackgroundHint: '只显示有浅色样子的效果，适合白底网站',
     filterLightOnly: '仅轻量',
     filterLightOnlyHint: '只显示每帧开销低的效果，适合手机和低配设备',
     sortLabel: '排序方式',
@@ -272,6 +276,8 @@ export const localeText: Record<Language, LocaleText> = {
     motionPlay: 'Play animations',
     resultCount: '{n} effects found',
     filterAll: 'All',
+    filterLightBackground: 'Light background',
+    filterLightBackgroundHint: 'Only effects with a light look, for sites with a white page',
     filterLightOnly: 'Lightweight',
     filterLightOnlyHint: 'Only effects with a low per-frame cost, good for phones and low-end devices',
     sortLabel: 'Sort by',

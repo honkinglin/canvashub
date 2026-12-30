@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom';
 import { getSimilarBackgrounds } from '../backgrounds';
 import CanvasBackground from './CanvasBackground';
 import { getBackgroundLocalized, localeText } from '../i18n';
-import { brandConfig, brandSearch } from '../lib/brandColor';
+import { lookConfig, lookSearch, type GalleryLook } from '../lib/galleryLook';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import { useUI } from '../ui/UIContext';
 import type { BackgroundModule, ConfigRecord } from '../types';
 
 /** Links to effects with a similar look, as small live previews that run only while in view. */
-export default function SimilarEffects({ effectId, state, brand }: { effectId: string; state: unknown; brand: string | null }) {
+export default function SimilarEffects({ effectId, state, look }: { effectId: string; state: unknown; look: GalleryLook }) {
   const { language, localPath } = useUI();
   const reducedMotion = useReducedMotion();
   // Kept while the controls beside it change, so the previews aren't redrawn for nothing.
@@ -17,9 +17,9 @@ export default function SimilarEffects({ effectId, state, brand }: { effectId: s
     () =>
       (getSimilarBackgrounds(effectId) as unknown as BackgroundModule<ConfigRecord>[]).map((bg) => ({
         bg,
-        config: brand ? brandConfig(bg, brand) : bg.defaultConfig,
+        config: lookConfig(bg, look),
       })),
-    [effectId, brand]
+    [effectId, look]
   );
   if (!similar.length) return null;
 
@@ -31,7 +31,7 @@ export default function SimilarEffects({ effectId, state, brand }: { effectId: s
       <ul className="grid grid-cols-2 gap-x-2 gap-y-3">
         {similar.map(({ bg, config }) => (
           <li key={bg.id}>
-            <Link to={{ pathname: localPath(`/bg/${bg.id}`), search: brandSearch(bg, brand) }} state={state} className="group block rounded-[3px] text-[14px]">
+            <Link to={{ pathname: localPath(`/bg/${bg.id}`), search: lookSearch(bg, look) }} state={state} className="group block rounded-[3px] text-[14px]">
               <span className="relative block aspect-[16/10] overflow-hidden rounded-[3px] bg-black">
                 <CanvasBackground
                   config={config}

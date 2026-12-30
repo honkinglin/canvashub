@@ -26,7 +26,7 @@
 - **42 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
 - **Presets and live controls**: start from one of each effect's curated color schemes, then fine-tune colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
 - **Shareable state**: every change is kept in the URL, so a tuned effect is one link away.
-- **See it in your color**: pick the color of your site in the gallery and every effect is shown in matching shades, on its own page too.
+- **See it on your site's terms**: pick your color in the gallery and every effect is shown in matching shades, or show only light backgrounds if your pages are white. Both follow you to each effect's own page.
 - **Your own shelf**: mark effects as favorites and save tuned looks as named styles, kept in your browser with no account.
 - **Search, filters and sorting**: find effects by name, category, how they react or how light they are, and put the newest or the lightest first. The site is in English and Chinese.
 - **Made for coding agents**: copy a prompt that has your agent add the effect as you tuned it, or give it [llms.txt](https://honkinglin.github.io/canvashub/llms.txt) and let it choose. Each effect has a guide for agents and a self-contained JS file with types.

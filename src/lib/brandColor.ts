@@ -1,6 +1,5 @@
 import type { BackgroundModule, ConfigRecord } from '../types';
 import { hexToRgb } from '../runtime/color';
-import { configToParams } from './effectConfig';
 
 type Effect = Pick<BackgroundModule<ConfigRecord>, 'id' | 'configSchema' | 'defaultConfig'>;
 
@@ -25,6 +24,7 @@ const LEAD: Record<string, string> = {
   'ink-wash': 'inkColor',
   'iso-blocks': 'highColor',
   'meteor-shower': 'skyGlowColor',
+  particles: 'lineColor',
   'pixel-fire': 'midColor',
   'retro-horizon': 'gridColor',
   'spiral-galaxy': 'armColor',
@@ -95,25 +95,24 @@ export const parseBrand = (value: unknown) => (typeof value === 'string' && /^#?
 
 const colorIds = (effect: Effect) => effect.configSchema.filter((item) => item.type === 'color' && item.id !== 'backgroundColor').map((item) => item.id);
 
-/** The setting that takes the visitor's color. */
-export const leadColor = (effect: Effect): string | undefined => {
-  const chroma = (key: string) => toLch(String(effect.defaultConfig[key])).c;
+/** The setting that takes the visitor's color, in the default look or another one. */
+export const leadColor = (effect: Effect, base = effect.defaultConfig): string | undefined => {
+  const chroma = (key: string) => toLch(String(base[key])).c;
   return LEAD[effect.id] ?? colorIds(effect).sort((a, b) => chroma(b) - chroma(a))[0];
 };
 
 /**
- * The effect's default look in the visitor's color. The lead color becomes theirs, moved
+ * The effect's default look, or another one, in the visitor's color. The lead color becomes theirs, moved
  * towards the original's lightness only as far as the effect needs to stay visible. The rest keep their
  * place around it, in hues drawn close, so the picture keeps its depth. Whites stay white.
  */
-export function brandConfig(effect: Effect, brand: string): ConfigRecord {
-  const { configSchema, defaultConfig } = effect;
-  const config: ConfigRecord = { ...defaultConfig };
+export function brandConfig(effect: Effect, brand: string, base = effect.defaultConfig): ConfigRecord {
+  const config: ConfigRecord = { ...base };
   const target = toLch(brand);
   const grey = target.c < 0.02;
 
   // Some effects draw a rainbow of their own unless told to use one color.
-  if (configSchema.some((item) => item.id === 'colorMode')) config.colorMode = 'fixed';
+  if (effect.configSchema.some((item) => item.id === 'colorMode')) config.colorMode = 'fixed';
   if ('hueMin' in config && 'hueMax' in config) {
     const { r, g, b } = hexToRgb(brand);
     const hue = (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI;
@@ -124,9 +123,9 @@ export function brandConfig(effect: Effect, brand: string): ConfigRecord {
   }
 
   const ids = colorIds(effect);
-  const original = (key: string) => toLch(String(defaultConfig[key]));
+  const original = (key: string) => toLch(String(base[key]));
   const ground = original('backgroundColor');
-  const leadId = leadColor(effect);
+  const leadId = leadColor(effect, base);
   const strength = clamp(target.c / 0.16, 0, 1.15);
 
   if (leadId) {
@@ -156,7 +155,3 @@ export function brandConfig(effect: Effect, brand: string): ConfigRecord {
   config.backgroundColor = toHex({ l: ground.l, c: grey ? 0 : ground.c * Math.min(1, strength), h: target.h });
   return config;
 }
-
-/** The query that opens an effect's page in the visitor's color. */
-export const brandSearch = (effect: Effect, brand: string | null) =>
-  brand ? `?${configToParams(effect.configSchema, effect.defaultConfig, brandConfig(effect, brand))}` : '';
