@@ -13,7 +13,7 @@ import { costLabels, getBackgroundLocalized, interactionLabels, localeText } fro
 import { useUI, type Language } from '../ui/UIContext';
 import { agentCatalogUrl, generateAgentPrompt } from '../lib/agentPrompt';
 import { generatePackageCode, type PackageFormat } from '../lib/npmSnippet';
-import { useMotionPaused, useReducedMotion } from '../lib/useReducedMotion';
+import { useReducedMotion } from '../lib/useReducedMotion';
 import { loadRender, preloadRenders } from '../lib/effectLoader';
 import { gallerySearch, lookConfig, lookFromState, lookSearch, type GalleryLook } from '../lib/galleryLook';
 import { configFromParams, configToParams, isDarkColor, randomizeConfig } from '../lib/effectConfig';
@@ -135,7 +135,6 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
   const [codeFailed, setCodeFailed] = useState(false);
   const [wantCode, setWantCode] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
-  const motionPaused = useMotionPaused();
   const reducedMotion = useReducedMotion();
   const prevRef = useRef<HTMLAnchorElement>(null);
   const nextRef = useRef<HTMLAnchorElement>(null);
@@ -328,7 +327,7 @@ function DemoDetailContent({ bgModule, language }: { bgModule: BackgroundModule<
     <div ref={stageRef} className="relative h-[calc(100dvh-65px)] overflow-hidden" style={{ background }}>
       {/* The part the panel leaves free. The effect fills it, so its center is never covered; the tall phone sheet is brief and may overlap. */}
       <div className={`absolute inset-0 overflow-hidden ${panelOpen ? 'max-lg:bottom-[46%] lg:right-[420px]' : ''}`}>
-        <CanvasBackground config={config} effect={bgModule} still={motionPaused} label={`${localized.name}: ${localized.description}`} onLoadError={() => setLoadFailed(true)} />
+        <CanvasBackground config={config} effect={bgModule} still={reducedMotion} label={`${localized.name}: ${localized.description}`} onLoadError={() => setLoadFailed(true)} />
         {loadFailed && (
           <div className={`absolute inset-0 grid place-items-center ${onCanvas}`}>
             <LoadFailed />

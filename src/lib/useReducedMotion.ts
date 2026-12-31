@@ -53,8 +53,3 @@ const subscribe = (onChange: () => void) => {
 export function useReducedMotion() {
   return useSyncExternalStore(subscribe, () => (choice ? choice === 'paused' : query().matches), () => false);
 }
-
-/** For an effect the visitor opened on purpose: only the pause button stops it, not the system setting. */
-export function useMotionPaused() {
-  return useSyncExternalStore(subscribe, () => choice === 'paused', () => false);
-}

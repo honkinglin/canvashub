@@ -3,7 +3,7 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Github, Languages, MoonStar, Pause, Play, SunMedium } from 'lucide-react';
 import { localeText } from '../i18n';
 import { localizePath, saveLanguageChoice } from '../lib/locale';
-import { setMotionPaused, useMotionPaused, useReducedMotion } from '../lib/useReducedMotion';
+import { setMotionPaused, useReducedMotion } from '../lib/useReducedMotion';
 import { useUI, type Language } from '../ui/UIContext';
 
 export default function Layout() {
@@ -14,9 +14,7 @@ export default function Layout() {
   const [atTop, setAtTop] = useState(true);
   const overHero = isHome && atTop;
 
-  const reducedMotion = useReducedMotion();
-  const motionPaused = useMotionPaused();
-  const paused = isHome ? reducedMotion : motionPaused;
+  const paused = useReducedMotion();
 
   // A new page replaces what had focus and says nothing by itself, so move focus to its
   // content and read out its title. Switching language keeps the page, so it does not count.
