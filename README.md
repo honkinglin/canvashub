@@ -23,7 +23,7 @@
 
 ## What you get
 
-- **42 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
+- **46 effects** across gradients, particles, fireworks, nature, lines, geometry, pixels, text and space.
 - **Presets and live controls**: start from one of each effect's curated color schemes, then fine-tune colors, density, speed and more, with a sample landing page overlay to check that text stays readable on top.
 - **Shareable state**: every change is kept in the URL, so a tuned effect is one link away.
 - **See it on your site's terms**: pick your color in the gallery and every effect is shown in matching shades, or show only light backgrounds if your pages are white. Both follow you to each effect's own page.
@@ -43,6 +43,10 @@
 | [Mesh Glow](https://honkinglin.github.io/canvashub/bg/mesh-glow) | Gradient | Pointer | Medium | Large soft color blobs drift and blend like a living mesh gradient, gently following the pointer. Made to sit behind text. |
 | [Liquid Gradient](https://honkinglin.github.io/canvashub/bg/liquid-gradient) | Gradient | Pointer | Medium | Colors pour and fold into each other like slow liquid paint; the pointer stirs a soft whirlpool into the flow. |
 | [Silk Waves](https://honkinglin.github.io/canvashub/bg/silk-waves) | Gradient | Ambient | Light | Translucent ribbons of gradient color ripple across the screen like layers of silk, each with a fine sheen on its edge. |
+| [Morning Mist](https://honkinglin.github.io/canvashub/bg/morning-mist) | Gradient | Ambient | Light | Thin veils of mist slide past each other in front of a low sun, gathering and clearing as they go. Made to sit behind text. |
+| [Soft Bokeh](https://honkinglin.github.io/canvashub/bg/soft-bokeh) | Gradient | Ambient | Light | Out-of-focus lights drift past as pale overlapping discs, slowly swelling and dimming. Made to sit behind text. |
+| [Dandelion Drift](https://honkinglin.github.io/canvashub/bg/dandelion-drift) | Particles | Pointer | Light | Dandelion seeds sail by on a light wind, each hanging from its tuft of fine hairs; move the pointer to stir up a gust. |
+| [Floating Dust](https://honkinglin.github.io/canvashub/bg/floating-dust) | Particles | Ambient | Light | Dust drifts through a shaft of sunlight, glinting as it turns; motes near the lens blur into soft spots. Made to sit behind text. |
 | [Confetti Drift](https://honkinglin.github.io/canvashub/bg/confetti) | Particles | Pointer | Light | Colorful floating particles with gentle wind and mouse-driven horizontal flow. |
 | [Cursor Trail](https://honkinglin.github.io/canvashub/bg/cursor-trail) | Particles | Pointer | Medium | High-density micro particles with mouse-follow turbulence and cinematic trails. |
 | [Magic Dust](https://honkinglin.github.io/canvashub/bg/magic-dust) | Particles | Pointer | Light | Glowing dust blooms follow pointer movement while ambient particles drift softly in the background. |

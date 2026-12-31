@@ -18,6 +18,7 @@ export const FIRST_BRAND_COLOR = '#2563eb';
  * Effects not listed use their most colorful setting besides the background.
  */
 const LEAD: Record<string, string> = {
+  'dandelion-drift': 'horizonColor',
   'edge-link': 'lineColor',
   'glitch-text': 'colorA',
   'glyph-rain': 'glyphColor',

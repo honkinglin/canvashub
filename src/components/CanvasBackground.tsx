@@ -177,18 +177,18 @@ export default function CanvasBackground({
       }
     };
 
-    const resizeObserver = new ResizeObserver((entries) => {
-      if (!entries.length || !entries[0].target) return;
-      const target = entries[0].target as HTMLElement;
+    const parent = canvas.parentElement;
+    const measure = () => {
+      const rect = parent?.getBoundingClientRect();
       const ratio = pixelRatio ?? (window.devicePixelRatio || 1);
-      const rect = target.getBoundingClientRect();
-      const width = rect.width * scale;
-      const height = rect.height * scale;
+      const width = (rect?.width ?? 0) * scale;
+      const height = (rect?.height ?? 0) * scale;
+      return { ratio, width, height, pixelWidth: Math.round(width * ratio), pixelHeight: Math.round(height * ratio) };
+    };
 
-      const pixelWidth = Math.round(width * ratio);
-      const pixelHeight = Math.round(height * ratio);
-      if (isStill && canvas.width === pixelWidth && canvas.height === pixelHeight) return;
-
+    /** Sizes the canvas to its parent, which also clears it. */
+    const fit = () => {
+      const { ratio, width, height, pixelWidth, pixelHeight } = measure();
       canvas.width = pixelWidth;
       canvas.height = pixelHeight;
       canvas.style.width = `${width}px`;
@@ -196,11 +196,16 @@ export default function CanvasBackground({
       canvas.style.transform = scale === 1 ? '' : `scale(${1 / scale})`;
       canvas.style.transformOrigin = '0 0';
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      const { pixelWidth, pixelHeight } = measure();
+      if (canvas.width === pixelWidth && canvas.height === pixelHeight) return;
+      fit();
       // Resizing clears the canvas, so a still is drawn again.
       if (isStill) run();
     });
 
-    const parent = canvas.parentElement;
     if (parent) {
       resizeObserver.observe(parent);
     }
@@ -212,7 +217,11 @@ export default function CanvasBackground({
     }
 
     if (frozen && pictureRef.current === renderFn) isStill = true;
-    else run();
+    else {
+      // Before the first frame: effects spread their particles over the size they start with.
+      fit();
+      run();
+    }
     pictureRef.current = null;
     if (frozen) redrawRef.current = run;
 

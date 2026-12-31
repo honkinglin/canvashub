@@ -40,6 +40,10 @@ import { lowPolyModule } from './lowPoly';
 import { inkWashModule } from './inkWash';
 import { firefliesModule } from './fireflies';
 import { kaleidoscopeModule } from './kaleidoscope';
+import { softBokehModule } from './softBokeh';
+import { morningMistModule } from './morningMist';
+import { floatingDustModule } from './floatingDust';
+import { dandelionDriftModule } from './dandelionDrift';
 import { similarIds } from './similar';
 
 export const backgrounds = [
@@ -54,6 +58,8 @@ export const backgrounds = [
   meshGlowModule,
   liquidGradientModule,
   silkWavesModule,
+  morningMistModule,
+  softBokehModule,
   topoLinesModule,
   retroHorizonModule,
   kaleidoscopeModule,
@@ -63,6 +69,8 @@ export const backgrounds = [
   glyphRainModule,
   glitchTextModule,
   pixelFireModule,
+  dandelionDriftModule,
+  floatingDustModule,
   confettiModule,
   textFlowModule,
   cursorTrailModule,
